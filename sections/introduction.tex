@@ -1,0 +1,113 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Unmanned Aerial Vehicles (UAVs) have become an important resource in
+search-and-rescue (SAR) operations. Their mobility and aerial sensing
+capabilities enable rapid inspection of hazardous or inaccessible
+environments, allowing rescue teams to collect situational information
+and search for victims while reducing the exposure of human operators to
+dangerous conditions \cite{uav_sar_review,uav_disaster_assessment}.
+
+Despite substantial advances in autonomous navigation, perception, and
+flight control, most UAV-based SAR missions still depend on continuous
+human supervision. Operators remain responsible for mission planning,
+vehicle monitoring, sensor interpretation, validation of observations,
+and adapting mission execution whenever unexpected situations arise.
+This dependence becomes increasingly restrictive during long-duration
+missions, where new observations continuously modify the operational
+context.
+
+Recent advances in Large Language Models (LLMs) and Vision-Language
+Models (VLMs) have enabled operators to specify high-level objectives
+using natural language instead of manually defining sequences of
+low-level commands. Although this significantly simplifies mission
+specification, understanding a natural-language instruction is only the
+first step toward autonomous mission execution.
+
+Search-and-rescue missions are inherently iterative. New observations,
+navigation failures, previously unseen areas, and evidence collected
+during flight continuously change the mission state. Consequently, an
+autonomous UAV must reason about the current context, determine whether
+the mission objective has evolved, and decide which robotic capability
+should be invoked next.
+
+Conventional robotic systems address this problem through predefined
+execution pipelines that connect planning, navigation, perception, and
+task-specific algorithms in a fixed sequence. While effective for
+predictable environments, these pipelines offer limited support for
+continuously adapting mission execution as new information becomes
+available.
+
+This raises an important question: \emph{How can an autonomous UAV
+continuously reason about a high-level mission objective while
+dynamically selecting robotic capabilities according to newly acquired
+observations instead of simply following a predefined execution
+pipeline?}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Figure 1 should be inserted here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/pipeline_vs_missionagent.png}
+    \caption{Comparison between the proposed MissionAgent architecture
+    and a conventional robotics pipeline. The proposed architecture
+    organizes mission execution around a reasoning agent that
+    continuously coordinates robotic capabilities, maintains mission
+    knowledge, and incorporates sensor feedback through a closed-loop
+    decision process. The conventional pipeline executes missions
+    through a predefined sequence of planning, navigation, perception,
+    and task-specific modules, providing limited support for adaptation
+    during execution.}
+    \label{fig:pipeline_vs_missionagent}
+\end{figure*}
+
+Figure~\ref{fig:pipeline_vs_missionagent} summarizes the conceptual
+difference between these execution paradigms. Conventional robotic
+systems rely on a fixed workflow, whereas MissionAgent organizes mission
+execution around a reasoning agent that continuously evaluates mission
+context, invokes robotic capabilities, and updates its decisions
+according to sensor feedback acquired during flight.
+
+The distinction illustrated in
+Fig.~\ref{fig:pipeline_vs_missionagent} also highlights an important
+limitation of existing language-driven robotic systems. Several
+approaches translate natural-language instructions into robot commands,
+whereas others generate complete plans before execution or combine
+language models with robotic affordances and visual perception
+\cite{saycan,react,palme,rt2}. Although these approaches demonstrate the
+potential of language models in robotics, they generally provide limited
+support for maintaining mission context throughout long-term autonomous
+missions.
+
+Motivated by these limitations, this paper proposes
+\textit{MissionAgent}\footnote{The reference implementation of
+MissionAgent is the ROS~2 node \texttt{v2\_vlm\_agent}, available in the
+project repository.}, an agent-based architecture for autonomous UAV
+mission execution from natural-language instructions. The architecture
+separates mission-level reasoning from platform-specific execution by
+organizing the complete mission lifecycle around a central reasoning
+agent capable of coordinating robotic capabilities, maintaining mission
+context during execution, and adapting execution according to new
+observations.
+
+The proposed architecture is evaluated in simulated scenarios developed
+in NVIDIA Isaac Sim and integrated with ROS~2 and PX4. The experiments
+evaluate whether MissionAgent can execute complete missions from
+high-level objectives, coordinate robotic capabilities, maintain mission
+context, and adapt its behavior throughout mission execution.
+
+The main contributions of this paper are:
+
+\begin{itemize}
+\item An agent-based architecture for autonomous UAV mission execution
+from natural-language objectives.
+\item A closed-loop execution model integrating reasoning, robotic
+capabilities, persistent mission context, and sensor feedback.
+\item A modular separation between mission reasoning and
+platform-specific execution.
+\item A persistent mission representation supporting long-duration
+autonomous missions.
+\item An experimental evaluation in realistic simulated SAR scenarios.
+\end{itemize}

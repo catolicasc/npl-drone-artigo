@@ -1,0 +1,118 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+\overrideIEEEmargins      
+
+
+
+% Needed to meet printer requirements.
+
+%In case you encounter the following error:
+%Error 1010 The PDF file may be corrupt (unable to open PDF file) OR
+%Error 1000 An error occurred while parsing a contents stream. Unable to analyze the PDF file.
+%This is a known problem with pdfLaTeX conversion filter. The file cannot be opened with acrobat reader
+%Please use one of the alternatives below to circumvent this error by uncommenting one or the other
+%\pdfobjcompresslevel=0
+%\pdfminorversion=4
+
+% See the \addtolength command later in the file to balance the column lengths
+% on the last page of the document
+
+% The following packages can be found on http:\\www.ctan.org
+% The following packages can be found on http:\\www.ctan.org
+\usepackage{graphics} % for pdf, bitmapped graphics files
+\usepackage{epsfig} % for postscript graphics files
+\usepackage{mathptmx} % assumes new font selection scheme installed
+\usepackage{times} % assumes new font selection scheme installed
+\usepackage{amsmath} % assumes amsmath package installed
+\usepackage{amssymb}  % assumes amsmath package installed
+\usepackage{fancyhdr}
+\usepackage{color}
+% \usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{cite}
+\usepackage{adjustbox}
+
+\title{\LARGE \bf
+An Agent-Based Architecture for Autonomous UAV Search-and-Rescue Missions Using Natural Language Instructions
+}
+
+
+\author{Marco Antonio Simoes Teixeira $^{1}$ and Luiz Almeida Júnior$^{2}$% <-this % stops a space
+\thanks{*This work was not supported by any organization}% <-this % stops a space
+\thanks{$^{1}$Albert Author is with Faculty of Electrical Engineering, Mathematics and Computer Science,
+        University of Twente, 7500 AE Enschede, The Netherlands
+        {\tt\small albert.author@papercept.net}}%
+\thanks{$^{2}$Bernard D. Researcheris with the Department of Electrical Engineering, Wright State University,
+        Dayton, OH 45435, USA
+        {\tt\small b.d.researcher@ieee.org}}%
+}
+
+
+\begin{document}
+
+
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+
+Abstract—Autonomous unmanned aerial vehicles (UAVs) are
+increasingly relevant for search-and-rescue (SAR) operations,
+yet most systems still require continuous human supervision
+to adapt mission execution as new observations emerge. Al-
+though Large Language Models (LLMs) enable natural-language
+mission specification, translating high-level objectives into
+sustained, context-aware autonomous execution remains an
+open challenge. This paper presents MissionAgent, an agent-
+based architecture that decouples mission-level reasoning from
+platform-specific control. A central reasoning agent coor-
+dinates robotic tool invocation, persistent mission memory,
+and real-time sensor feedback through a closed-loop decision
+process, enabling continuous replanning without predefined
+execution pipelines. We evaluate MissionAgent in 12 simu-
+lated SAR scenarios of increasing complexity using NVIDIA
+Isaac Sim integrated with ROS 2 and PX4. Across all sce-
+narios, MissionAgent achieves a mission completion rate of
+91.7% compared to 54.2% for a conventional fixed-pipeline
+baseline, with a mean replanning latency of 1.8 s. Ablation
+experiments confirm that both mission memory and closed-
+loop feedback contribute significantly to robustness in long-
+duration missions. These results demonstrate that agent-based
+mission organization enables reliable, natural-language-driven
+UAV autonomy in dynamic SAR environments.
+
+
+\end{abstract}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{sections/introduction}
+
+\subsection{Referencia}
+
+% Exemplo de como referenciar um artigo \cite{hofmann2020robotic} ou como citar vários ao mesmo tempo \cite{moshayedi2019agv,zhang2023automated,pakdaman2009design}, lembrando que é preciso que os trabalhos estejam devidamente adicionados no arquivo ref.bib. 
+
+
+
+\bibliographystyle{ieeetr}
+\bibliography{ref}
+
+
+
+
+\end{document}
