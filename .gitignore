@@ -1,0 +1,21 @@
+# Auxiliares LaTeX (gerados pelo pdflatex/bibtex)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+
+# PDF compilado (opcional — comente se quiser versionar)
+root.pdf
+
+# Exportação para Overleaf
+overleaf-export.zip
