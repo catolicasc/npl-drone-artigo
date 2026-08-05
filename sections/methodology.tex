@@ -1,0 +1,88 @@
+\section{Methodology}
+\label{sec:methodology}
+
+This section describes the proposed MissionAgent architecture, the simulation
+environment used for evaluation, and the experimental protocol. The reference
+implementation is the ROS~2 node \texttt{v2\_vlm\_agent}; the terms are used
+interchangeably in the remainder of this paper.
+
+\subsection{System architecture}
+\label{subsec:architecture}
+
+MissionAgent is organized as a VLM-only agent that receives a mission in
+natural language and executes it through explicit tool calls. The agent does
+not rely on heuristic fallbacks: if the VLM service is unavailable, the node
+aborts startup with a clear error message.
+
+The execution cycle is iterative. At each step, the agent sends the operator
+task, the current mission memory, and the available tools to the VLM and
+receives a tool call (or a final answer). The tool is executed deterministically
+against the robotic stack, its result is appended to the conversation, and the
+cycle repeats until the agent invokes \texttt{complete\_task} or a maximum
+number of steps is reached. A short-term mission memory accumulates the home
+pose, the most recent actions, and the visual findings observed during flight.
+
+The agent exposes the following capabilities as tools:
+
+\begin{itemize}
+  \item \texttt{get\_drone\_status}: reads MAVROS connection state and local
+        pose, and reports the active safety limits.
+  \item \texttt{inspect\_camera}: asks the VLM an open question about the
+        current camera frame.
+  \item \texttt{detect\_person\_in\_frame}: runs a local YOLO detector on the
+        current frame and, optionally, asks the VLM to confirm the detection.
+  \item \texttt{scan\_for\_people}: rotates the drone in yaw over a configurable
+        number of sweeps and step angles, running person detection at each
+        orientation; stops early when a person is found when requested.
+  \item \texttt{takeoff}, \texttt{goto\_position}, \texttt{goto\_relative},
+        \texttt{set\_yaw}, \texttt{rotate\_yaw}, \texttt{hover}: movement
+        commands published as local setpoints to MAVROS.
+  \item \texttt{land}: landing command, always available as a safety action even
+        when MAVROS reports disconnected.
+  \item \texttt{complete\_task}: terminates the mission cycle.
+\end{itemize}
+
+\subsection{Safety limits}
+\label{subsec:safety}
+
+All movement tools enforce three safety limits before publishing a setpoint:
+a minimum altitude, a maximum altitude, and a maximum horizontal radius around
+the home position. Any requested setpoint that would exceed these limits is
+rejected with a diagnostic message indicating the violated bound, and no
+command is sent to the autopilot. Movement tools also refuse to act when MAVROS
+reports the autopilot as disconnected; \texttt{land} is the only exception and
+remains available as a safety action. In the reference configuration the agent
+operates between $0.5$\,m and $10$\,m of altitude and within a $15$\,m radius
+around the home position; all three bounds are ROS~2 parameters and can be
+adjusted for a given experiment without code changes.
+
+\subsection{Simulation environment}
+\label{subsec:simulation}
+
+The system is evaluated in simulation using NVIDIA Isaac Sim with the Pegasus
+extension, PX4 SITL as the autopilot, and MAVROS as the ROS~2 bridge. The
+simulated world is a flat scenario populated with a configurable number of
+person assets placed at ground level, intended to stand in for individuals to
+be located during a mission. A single quadrotor (model \texttt{iris}) is
+spawned at the origin with a forward-facing, downward-tilted camera that
+publishes an RGB image stream consumed by the perception tools.
+
+% TODO(decision): descrever o cenário como SAR motivado ou genérico? Atualmente
+% o texto fala em "indivíduos a serem localizados", evitando afirmar SAR sem
+% lógica específica no código.
+
+\subsection{Experimental protocol}
+\label{subsec:protocol}
+
+% TODO(evidence): esta subseção descreve o protocolo planejado. Antes de citar
+% resultados, é necessário registrar execuções com manifests, logs e métricas
+% (ex.: taxa de detecção, latência por passo, número de passos até localização).
+
+For each mission, the operator issues a natural-language instruction specifying
+the search objective and any movement constraints, for example: ``take off,
+search for a person within the allowed area, and report once one is found.''
+The agent is then expected to plan and execute the mission autonomously: arm and
+take off, traverse or rotate to observe the scene, invoke the person-detection
+tools, and report its findings before landing. A mission is considered
+successful when the agent locates at least one person and terminates with
+\texttt{complete\_task} within the step budget.
