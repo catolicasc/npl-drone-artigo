@@ -78,6 +78,19 @@ person assets placed at ground level, intended to stand in for individuals to
 be located during a mission. A single quadrotor (model \texttt{iris}) is
 spawned at the origin with a forward-facing, downward-tilted camera that
 publishes an RGB image stream consumed by the perception tools.
+Fig.~\ref{fig:ambiente} shows the simulated drone and a person asset in the
+environment.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\columnwidth]{figures/drone.png}\\
+    \vspace{0.3em}
+    \includegraphics[width=0.8\columnwidth]{figures/pessoa.png}
+    \caption{Simulated environment. Top: the quadrotor used in the missions.
+    Bottom: a person asset placed in the world, the target of the
+    person-detection capabilities.}
+    \label{fig:ambiente}
+\end{figure}
 
 % TODO(decision): descrever o cenário como SAR motivado ou genérico? Atualmente
 % o texto fala em "indivíduos a serem localizados", evitando afirmar SAR sem
@@ -91,10 +104,14 @@ publishes an RGB image stream consumed by the perception tools.
 % (ex.: taxa de detecção, latência por passo, número de passos até localização).
 
 For each mission, the operator issues a natural-language instruction specifying
-the search objective and any movement constraints, for example: ``take off,
-search for a person within the allowed area, and report once one is found.''
+the search objective and any movement constraints, for example:
+
+\begin{quote}
+\texttt{decole, procure pessoas girando o drone e me avise quando encontrar}
+\end{quote}
+
 The agent is then expected to plan and execute the mission autonomously: arm and
-take off, traverse or rotate to observe the scene, invoke the person-detection
-tools, and report its findings before landing. A mission is considered
+take off, rotate to observe the scene, invoke the person-detection tools, and
+report its findings before landing. A mission is considered
 successful when the agent locates at least one person and terminates with
 \texttt{complete\_task} within the step budget.
