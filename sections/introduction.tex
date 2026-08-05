@@ -1,22 +1,27 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Unmanned Aerial Vehicles (UAVs) support search-and-rescue (SAR) operations by
+Unmanned Aerial Vehicles (UAVs) support search-and-rescue operations by
 inspecting hazardous or inaccessible areas, which lets rescue teams gather
-situation awareness while reducing the exposure of human operators
-% TODO: citar revisão sobre UAV em SAR
-%\cite{uav_sar_review,uav_disaster_assessment}.
+situation awareness while reducing the exposure of human operators to dangerous
+conditions.
 
-Most UAV-based SAR missions still depend on continuous human supervision. The
+Most UAV-based missions still depend on continuous human supervision. The
 operator plans the mission, monitors the vehicle, interprets sensor data,
 validates observations, and adapts execution when the situation changes. This
 dependence is restrictive during long missions, where each new observation
 modifies the operational context.
 
-Large Language Models (LLMs) and Vision-Language Models (VLMs) let operators
+Large Language Models (LLMs) and Vision-Language Models (VLMs) offer a way to
 specify objectives in natural language rather than as sequences of low-level
-commands. Understanding an instruction, however, is only the first step toward
-autonomous execution. SAR missions are iterative: new observations, navigation
+commands. VLMs in particular learn rich vision--language correlations from
+web-scale image--text pairs and enable predictions across visual tasks with a
+single model~\cite{zhang2024vlm}. More recent Vision-Language-Action (VLA)
+models go one step further and unify perception, language understanding, and
+embodied action within a single framework~\cite{sapkota2025vla}. Understanding
+an instruction, however, is only the first step toward autonomous execution.
+
+Search-and-rescue missions are iterative. New observations, navigation
 failures, previously unseen areas, and evidence collected during flight all
 change the mission state. An autonomous UAV must therefore reason about the
 current context, decide whether the objective has evolved, and choose which
@@ -25,13 +30,16 @@ robotic capability to invoke next.
 Conventional robotic systems address this with predefined pipelines that chain
 planning, navigation, perception, and task-specific algorithms in a fixed
 sequence. These pipelines work in predictable environments but adapt poorly as
-new information arrives during flight. The same limitation appears in
-language-driven robotic systems: several translate instructions into commands,
-others generate complete plans before execution, and some combine language
-models with affordances and visual perception
+new information arrives during flight. Aerial VLA systems such as
+UAV-VLA~\cite{sautenkov2025uavvla} show that language models can generate
+flight paths and action plans from text, but they focus on offline mission
+generation rather than closed-loop execution under sensor feedback. The same
+limitation appears in language-driven robotic systems that translate
+instructions into commands, generate complete plans before execution, or
+combine language models with affordances and visual perception
 % TODO: citar SayCan, ReAct, PaLM-E, RT-2
-%\cite{saycan,react,palme,rt2}.
-These approaches show the potential of language models in robotics, but they
+%\cite{saycan,react,palme,rt2}:
+these approaches show the potential of language models in robotics, but they
 maintain little mission context across long autonomous missions.
 
 This raises a central question: \emph{how can an autonomous UAV reason about a
