@@ -21,6 +21,18 @@ against the robotic stack, its result is appended to the conversation, and the
 cycle repeats until the agent invokes \texttt{complete\_task} or a maximum
 number of steps is reached. A short-term mission memory accumulates the home
 pose, the most recent actions, and the visual findings observed during flight.
+Fig.~\ref{fig:arquitetura} shows the complete architecture, from the
+natural-language task input to the robotic stack.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/arquitetura.png}
+    \caption{Architecture of the MissionAgent reference implementation
+    (\texttt{v2\_vlm\_agent}). A tool-calling loop drives the VLM, which invokes
+    deterministic robotic capabilities over ROS~2/MAVROS; PX4 SITL and Isaac Sim
+    provide the autopilot and the simulated world.}
+    \label{fig:arquitetura}
+\end{figure}
 
 The agent exposes the following capabilities as tools:
 

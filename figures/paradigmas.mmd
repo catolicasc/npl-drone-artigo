@@ -1,0 +1,15 @@
+flowchart LR
+    subgraph convencional["Conventional pipeline"]
+        direction LR
+        P1["Planning"] --> P2["Navigation"] --> P3["Perception"] --> P4["Task-specific"]
+        P1 -. "fixed sequence" .- P4
+    end
+
+    subgraph missionagent["MissionAgent"]
+        direction LR
+        M0["Natural-language objective"] --> M1["Reasoning agent"]
+        M1 -->|"invokes"| M2["Robotic capabilities"]
+        M2 -->|"sensor feedback"| M1
+        M1 -->|"maintains"| M3["Mission context"]
+        M3 --> M1
+    end
