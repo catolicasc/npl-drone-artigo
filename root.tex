@@ -80,17 +80,20 @@ from platform-specific control. A central reasoning agent
 selects and invokes robotic tools, maintains a short-term mission memory,
 and incorporates sensor feedback through a closed-loop decision
 process, without relying on a predefined execution pipeline. We
-report a pilot evaluation of MissionAgent in simulated scenarios built
-in NVIDIA Isaac Sim and integrated with ROS~2 and PX4. In nine search missions
-at a fixed population density, the agent self-reported success in every
-mission, while the mission event log confirmed a person detection in only
-44\% of them. This twofold overreport motivates anchoring the evaluation of
-language-model-driven robots on tool-level evidence rather than on the
-model's own verdict. Under the same criterion, a fixed-sweep baseline without
-language reasoning detected a person in one of three missions.
-% PILOTO(2026-10): numeros da avaliacao piloto de outubro (fonte:
-% missionagent_uav_search.pdf; dados brutos nao recuperaveis).
-% TODO(c01): substituir pelos resultados da campanha c01 (runs/c01_*).
+report a 48-mission campaign in a simulated landslide scenario built in
+NVIDIA Isaac Sim and integrated with ROS~2 and PX4, with four conditions and
+12 seeds each: hybrid perception (YOLO detector with on-demand VLM
+confirmation), VLM-only, YOLO-only, and a fixed-sweep baseline without language
+reasoning. The success rate was 100\% in all four conditions, so it did not
+discriminate perception strategies: the criterion scores a confirmation as
+correct when the drone is within 15\,m of a person, and in every seed the
+nearest victim lay within 12.3\,m of takeoff. Cost differed in direction, not conclusively. The hybrid agent used
+7.2 VLM calls per mission against 8.3 for VLM-only (not tested; intervals
+overlap), and its mission time was 29.0\,s against 21.9\,s for YOLO-only
+($p=0.030$, uncorrected). All agent missions followed the same five-call
+sequence, so adaptive replanning was not exercised. We propose rescoring by
+projecting the detected target onto the terrain, which the recorded data
+permit without repeating the campaign.
 
 \end{abstract}
 

@@ -1,77 +1,136 @@
 \section{Results}
 \label{sec:results}
 
-% PILOTO(2026-10): secao transcrita de missionagent_uav_search.pdf (27/10/2026).
-% Dados brutos (Postgres experiment_events) nao recuperaveis; ver
-% reviews/comparacao-pdf-inicial-2026-12-03.md. TODO(c01): substituir pelas
-% tabelas geradas por agregar_runs.py sobre runs/c01_percepcao_hibrida.
-
-Table~\ref{tab:outcomes} summarizes mission outcomes for both conditions of
-the pilot evaluation; Table~\ref{tab:efficiency} reports efficiency metrics
-for completed missions. Success is reported under two criteria: self-reported
-(the agent's own task-completion verdict) and detection-evidenced (at least
-one person detection recorded in the mission event log), which is the
-criterion defined in Section~\ref{subsec:metrics}.
+We report campaign \texttt{c01\_deslizamento}: 48 valid missions in the
+landslide scenario, four conditions with 12 seeds each (protocol in
+Section~\ref{subsec:protocol}). Two additional missions, both VLM-only runs
+(seeds 3 and 6), ended with an HTTP~503 error from the hosted VLM service
+after a correct confirmation. We classified them as infrastructure failures,
+as the protocol prescribes, excluded them, and re-executed both pairs with the
+same seed and condition; both repeats were valid. One of them (seed 3) hit a further 503 but
+completed through the retry added after those failures, and is counted as
+valid. No run switched to the
+fallback VLM provider. All times are simulation seconds from the \texttt{/clock}
+topic. Dispersion is the sample standard deviation; pairwise tests are
+Mann--Whitney $U$ with Cliff's $\delta$ (positive when the first condition has
+the larger value), uncorrected for multiple comparisons.
 
 \begin{table}[t]
-  \caption{Mission outcomes with ten people in the scenario (pilot
-  evaluation): success rate (SR) under both criteria, with 95\% Wilson
-  confidence intervals in brackets. Two baseline missions were excluded
-  because of autopilot connection dropouts between consecutive missions.}
+  \caption{Outcomes per condition, campaign \texttt{c01\_deslizamento}
+  ($N=12$ missions each, 48 in total): success rate (SR) with 95\% Wilson
+  confidence interval, time to detection (TTD) over successful missions,
+  tool-call steps (scripted sweep points for the fixed sweep), mission time,
+  and path length. Mean $\pm$ s.d.; times in simulation seconds.}
   \label{tab:outcomes}
   \centering
-  \small
-  \begin{tabular}{lccc}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lccccc}
     \toprule
-    Condition & $n$ & Self-reported SR & Detection-evidenced SR \\
+    Condition & SR (\%) & TTD (s) & Steps & Mission (s) & Path (m) \\
     \midrule
-    MissionAgent (hybrid) & 9 & 9/9, 100\% [70, 100] & 4/9, 44\% [19, 73] \\
-    Fixed sweep           & 3 & 1/3, 33\% [6, 79]    & 1/3, 33\% [6, 79]  \\
+    Hybrid      & 100 [76, 100] & 21.1 $\pm$ 5.9 & 5.0 $\pm$ 0.0 & 29.0 $\pm$ 8.5 & 7.1 $\pm$ 1.2 \\
+    VLM-only    & 100 [76, 100] & 19.3 $\pm$ 8.0 & 5.0 $\pm$ 0.0 & 26.1 $\pm$ 8.3 & 7.0 $\pm$ 0.8 \\
+    YOLO-only   & 100 [76, 100] & 16.5 $\pm$ 4.3 & 5.0 $\pm$ 0.0 & 21.9 $\pm$ 6.8 & 6.9 $\pm$ 1.0 \\
+    Fixed sweep & 100 [76, 100] & 19.6 $\pm$ 4.6 & 4.2 $\pm$ 3.0 & 21.9 $\pm$ 4.0 & 4.2 $\pm$ 1.0 \\
     \bottomrule
-  \end{tabular}
+    \end{tabular}
 \end{table}
 
 \begin{table}[t]
-  \caption{Efficiency per condition over completed missions, median [range]:
-  high-level actions, mission duration, and time to detection (TTD). TTD is
-  computed only over missions with a recorded detection ($n=4$ for
-  MissionAgent, $n=1$ for the fixed sweep); the fixed sweep executes a
-  constant number of actions.}
-  \label{tab:efficiency}
+  \caption{VLM cost per mission, campaign \texttt{c01\_deslizamento}
+  ($N=12$ missions per condition): total VLM calls, of which vision calls
+  (confirmation or inspection of a camera frame), mean $\pm$ s.d., and
+  latency of individual calls pooled over the condition (median and 95th
+  percentile). The fixed sweep makes no VLM call.}
+  \label{tab:vlmcost}
   \centering
   \small
-  \begin{tabular}{lccc}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccc}
     \toprule
-    Condition & Actions & Duration (s) & TTD (s) \\
+    Condition & Calls & Vision calls & p50 (s) & p95 (s) \\
     \midrule
-    MissionAgent (hybrid) & 5 [4--13]  & 80 [46--116] & 40 [34--98] \\
-    Fixed sweep           & 2 (const.) & 14 [6--14]   & 6 ($n=1$) \\
+    Hybrid      & 7.2 $\pm$ 1.1 & 2.2 $\pm$ 1.1 & 2.2 & 8.6 \\
+    VLM-only    & 8.3 $\pm$ 1.5 & 3.2 $\pm$ 1.3 & 2.7 & 6.4 \\
+    YOLO-only   & 5.0 $\pm$ 0.0 & 0.0 $\pm$ 0.0 & 1.6 & 5.3 \\
+    Fixed sweep & 0.0           & 0.0           & --  & --  \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Three observations follow. First, the gap between self-reported and
-detection-evidenced success is the central empirical finding: the VLM agent
-terminated every mission reporting success, yet only 44\% of missions contain
-detection evidence. An evaluation anchored on the agent's own verdict would
-have overreported success by a factor of two. Second, all detection-evidenced
-successes were produced by the deterministic \texttt{scan\_for\_people}
-tool rather than by free-form visual inspection; the reliable perception path
-is the detector-anchored tool. Third, the fixed sweep is faster per mission
-(median 14\,s versus 80\,s) because it skips deliberation entirely, but its
-coarse coverage yielded a detection in one of three missions in the same
-scenario. The confidence intervals of the two conditions overlap at this
-sample size (44\%, 95\% CI [19, 73] versus 33\%, 95\% CI [6, 79]), so we
-treat the success-rate difference as indicative, not conclusive.
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{results/c01_deslizamento/c01_deslizamento_sr.pdf}
+    \caption{}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{results/c01_deslizamento/c01_deslizamento_ttd_s.pdf}
+    \caption{}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{results/c01_deslizamento/c01_deslizamento_passos.pdf}
+    \caption{}
+  \end{subfigure}
+  \caption{Campaign \texttt{c01\_deslizamento}, 12 missions per condition.
+  (a) SR with 95\% Wilson interval. (b) TTD in simulation seconds.
+  (c) Steps to completion. Axis labels use the campaign identifiers:
+  \texttt{hibrido} is Hybrid, \texttt{varredura\_fixa} is Fixed sweep,
+  \texttt{vlm\_only} is VLM-only, and \texttt{yolo\_only} is YOLO-only.}
+  \label{fig:c01}
+\end{figure*}
 
-\textbf{Worked example.} A recorded detection-evidenced mission illustrates the
-decision flow. The agent receives the instruction, checks vehicle state
-(\texttt{get\_drone\_status}), and takes off to 2\,m. It runs
-\texttt{scan\_for\_people}; the sweep completes with no detection, and the
-agent runs the scan again. The second sweep detects a person (hybrid perception,
-backend \texttt{yolo+vlm}), with the vehicle pose recorded at the match. The
-agent requests landing; the landing tool rejects the first request because
-the mission state has not yet registered the finding. After the state update,
-the agent retries, lands, and terminates with \texttt{complete\_task},
-summarizing the executed actions. Every action in this trace is a recorded
-event in the mission event log.
+\textbf{Success rate.} All 48 valid missions succeeded: SR is 12/12 (100\%,
+95\% Wilson CI [76, 100]) in each condition (Table~\ref{tab:outcomes},
+Fig.~\ref{fig:c01}a), and every pairwise Fisher exact test gives $p=1.00$. No
+false positive was recorded in any condition. SR therefore does not separate
+the conditions. Section~\ref{sec:discussion} explains why the criterion cannot
+separate them and why identical SR does not imply equal perception quality.
+
+\textbf{Time to detection.} Mean TTD is 21.1\,s for Hybrid, 19.3\,s for
+VLM-only, 16.5\,s for YOLO-only, and 19.6\,s for the fixed sweep
+(Fig.~\ref{fig:c01}b). No difference is detectable at $N=12$: Hybrid versus
+YOLO-only gives $p=0.089$ ($\delta=+0.42$), Hybrid versus the fixed sweep gives
+$p=0.371$ ($\delta=+0.22$), and Hybrid versus VLM-only gives $p=0.371$
+($\delta=+0.22$).
+
+\textbf{Mission time, steps, and path.} Hybrid missions took
+29.0\,s on average, against 26.1\,s for VLM-only and 21.9\,s for both
+YOLO-only and the fixed sweep. The Hybrid--YOLO-only difference is the only
+one of the three comparisons against Hybrid below 0.05 ($p=0.030$,
+$\delta=+0.53$); against the fixed sweep $p=0.053$ ($\delta=+0.47$), and
+against VLM-only $p=0.488$ ($\delta=+0.17$). With three comparisons, the
+$p=0.030$ result would not survive a Bonferroni correction, so we read it as
+indicative. Every agent mission used exactly five tool calls (Steps column; the
+sequence was \texttt{get\_drone\_status}, \texttt{takeoff},
+\texttt{search\_for\_target}, \texttt{land}, \texttt{complete\_task} in all 36
+missions), so steps do not differ between agent conditions ($p=0.977$,
+$\delta=0.00$). The fixed sweep stopped after $4.2\pm3.0$ scripted points
+(Hybrid versus fixed sweep: $p=0.089$, $\delta=+0.42$). Agent missions flew
+longer paths than the fixed sweep (7.1\,m versus 4.2\,m for Hybrid, $p=0.0003$,
+$\delta=+0.88$; 7.0\,m for VLM-only and 6.9\,m for YOLO-only, both $p=0.0004$,
+$\delta=+0.86$).
+
+\textbf{VLM cost and latency.} The conditions differ most in VLM cost
+(Table~\ref{tab:vlmcost}). YOLO-only used no vision call and five planning
+calls per mission. Hybrid added 2.2 vision calls on average (7.2 calls in
+total), VLM-only 3.2 (8.3 in total); the Hybrid mean is 1.0 vision call lower,
+but the 95\% bootstrap intervals of the two conditions overlap ([1.6, 2.8]
+versus [2.4, 4.0]), so we report it as observed, not as tested. Median call
+latency ranged from 1.6\,s (YOLO-only) to 2.7\,s (VLM-only), and the 95th
+percentile from 5.3\,s to 8.6\,s (Hybrid).
+Latency is the wall-clock time of the VLM request over 86 Hybrid, 99
+VLM-only, and 60 YOLO-only calls; mission time is in simulation seconds, so the
+two are not directly comparable.
+
+\textbf{Confirmation semantics.} In Hybrid and VLM-only missions the VLM
+judged the frame against the operator's description of a lying person; in
+YOLO-only and the fixed sweep, any detector hit above the 0.5 confidence floor
+counted as confirmed. All 12 missions of each condition recorded this
+confirmation path (\texttt{yolo+vlm} for Hybrid, \texttt{vlm} for VLM-only,
+\texttt{yolo} for the other two), so the meaning of ``confirmed'' differs across
+conditions while SR does not.

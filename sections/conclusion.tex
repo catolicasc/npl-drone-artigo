@@ -1,25 +1,26 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-% PILOTO(2026-10): transcrito de missionagent_uav_search.pdf; atualizar com a c01.
-
 This paper presented MissionAgent, an agent-based architecture for autonomous
-UAV mission execution from natural-language instructions, and an
-evidence-based evaluation protocol for it. In simulated search missions, the
-pilot evaluation exposed a discrepancy between the agent's self-reported
-success (100\%) and its detection-evidenced success (44\%). Tool-level event
-evidence, not the model's own verdict, must therefore anchor the evaluation
-of language-model-driven robots.
+UAV mission execution from natural-language instructions, and a 48-mission
+campaign in a simulated landslide scenario that compares hybrid, VLM-only, and
+YOLO-only perception with a fixed-sweep baseline. The success rate was 100\%
+in all four conditions; the distance-based criterion does not discriminate
+perception here. Cost differs in direction: the hybrid agent used fewer VLM calls than
+VLM-only (7.2 versus 8.3 per mission; intervals overlap) and a longer mission
+than YOLO-only (29.0\,s versus 21.9\,s; $p=0.030$, uncorrected).
 
 Architecturally, the VLM decides which tool to invoke and when the mission is
 complete, but never publishes setpoints or detections itself; geometric
 safety limits and a local detector bound what model output alone can command.
 
-The immediate next step is the campaign already instrumented in the reference
-implementation: a perception ablation (detector-only, VLM-only, and hybrid
-perception) against the fixed-sweep baseline in the landslide scenario, with
-ground-truth person positions, across population densities and with larger
-samples. Further directions are transfer to physical platforms with the same
+The immediate next step is to rescore the 48 recorded missions by projecting
+the detected target onto the terrain and comparing it with the ground-truth
+victim positions, which separates correct confirmations from confirmations
+made far from any victim. Following that, a second campaign with victims
+beyond the initial confirmation radius, recorded pedestrian positions, and
+larger samples can test the perception conditions on a criterion that is not
+saturated. Further directions are transfer to physical platforms with the same
 tool interface, richer scenarios with obstacles, weather, and sensor
 degradation, multi-vehicle missions with shared mission memory, and
 evaluation of alternative VLM backends under the same protocol.

@@ -75,11 +75,12 @@ mission-level reasoning from platform-specific execution: a central reasoning
 agent coordinates robotic capabilities, maintains mission context during
 execution, and adapts to new observations.
 
-We evaluate MissionAgent in simulated scenarios built in NVIDIA Isaac Sim and
-integrated with ROS~2 and PX4. The experiments assess whether the agent
-executes complete missions from high-level objectives, coordinates robotic
-capabilities, maintains mission context, and adapts its behavior during
-execution.
+We evaluate MissionAgent in a simulated landslide scenario built in NVIDIA Isaac
+Sim and integrated with ROS~2 and PX4. A campaign of 48 missions (four
+conditions, 12 seeds each) compares hybrid, VLM-only, and YOLO-only perception
+with a fixed-sweep baseline, scoring each mission by distance to the ground-truth
+victim positions and measuring the cost of the VLM in calls, latency, and mission time. Success rate is 100\% in all conditions and does not
+discriminate them; the remainder of the paper reports why and what does.
 
 The main contributions of this paper are:
 
@@ -91,5 +92,7 @@ capabilities, mission context, and sensor feedback.
 \item A modular separation between mission reasoning and platform-specific
 execution.
 \item A mission representation supporting long-duration autonomous missions.
-\item An experimental evaluation in simulated scenarios.
+\item A 48-mission closed-loop comparison of perception strategies and a
+fixed-sweep baseline, with an analysis of why a distance-based success
+criterion does not discriminate them.
 \end{itemize}
