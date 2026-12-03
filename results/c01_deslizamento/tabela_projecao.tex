@@ -1,0 +1,15 @@
+\begin{table}[t]
+  \caption{Supplementary re-scoring by target projection (campaign \texttt{c01\_deslizamento}): the box foot is projected onto the terrain; the metric is the fraction of scorable boxes within 3\,m of a victim ($k/n$ and 95\,\% Wilson CI), not victim identification (a box may cover a nearby standing pedestrian). Scorable = boxes with a ground hit that are not ambiguous; ambiguous (nb/mb/ua) = no box / several boxes (hybrid) / box-verdict association unknown (hybrid); the YOLO arms score \texttt{yolo.best}. Pos. err. = mean horizontal distance to the nearest victim over scorable boxes; Trunc. = boxes cut by the bottom frame edge.}
+  \label{tab:c01_deslizamento_proj}
+  \centering
+  \begin{tabular}{lccccrc}
+    \toprule
+    Condition & N & Scorable & Box $\le$ 3\,m of victim, $k/n$ (\%) [CI] & Pos. err. (m) & Ambig. (nb/mb/ua) & Trunc. \\
+    \midrule
+    Hybrid & 12 & 0 & -- & -- & 0/7/5 & 1 \\
+    Fixed sweep & 12 & 12 & 8.3 (1/12) [1, 35] & 9.2 & 0/0/0 & 3 \\
+    VLM-only & 12 & 0 & -- & -- & 12/0/0 & 0 \\
+    YOLO-only & 12 & 12 & 0.0 (0/12) [0, 24] & 11.9 & 0/0/0 & 2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
