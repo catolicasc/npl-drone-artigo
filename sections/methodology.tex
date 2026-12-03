@@ -50,7 +50,7 @@ The agent exposes the following capabilities as tools:
         number of sweeps and step angles, running person detection at each
         orientation; optionally stops at the first detection.
   \item \texttt{search\_for\_target}: closed-loop search that varies yaw, runs
-        the detector on every frame and, on a candidate, asks the VLM to confirm
+        the detector on the sampled frames of the active perception mode and, on a candidate, asks the VLM to confirm
         it against the target description given by the operator; it returns
         when the target is confirmed or on search timeout, low battery, lost
         connection, or exhausted sweeps.
@@ -82,8 +82,8 @@ setpoint: a minimum altitude, a maximum altitude, and a maximum horizontal
 radius around the home position. A requested setpoint outside these bounds is
 projected back onto the allowed envelope rather than executed as asked: the
 horizontal component is scaled to the radius boundary and the altitude is
-clipped to its range. No published command can therefore violate the
-envelope. The tool result reports the active limits so that the agent can
+clipped to its range. No position setpoint published by the movement tools can therefore leave the
+envelope; \texttt{land} and \texttt{safe\_abort} follow their own policies. The tool result reports the active limits so that the agent can
 reason about the correction. Movement tools refuse to act when MAVROS reports the autopilot
 as disconnected. A regular \texttt{land} is accepted only after the target has
 been confirmed, which prevents the agent from ending a search prematurely;
@@ -178,17 +178,17 @@ The design crosses the four conditions with 12 seeds (1--12), 48 missions. A
 seed fixes the initial placement of victims and pedestrians, so the four
 conditions face the same layout. The original runs of a seed share one
 simulator boot, and the seed shuffles the order of the four conditions within
-it. The agent operates under a tool-call budget of 25 (the fixed sweep has 24
-points) or 600 simulation seconds, whichever comes first, and under the safety
-limits of Section~\ref{subsec:safety}. A mission is invalid only for an
+it. The agent operates under a budget of 25 tool calls (the fixed sweep has 24
+scripted points) and, in every condition, a deadline of 600 simulation seconds,
+and under the safety limits of Section~\ref{subsec:safety}. A mission is invalid only for an
 infrastructure failure (simulator, autopilot, MAVROS, or VLM service down),
 which is logged, and the pair of seed and condition is re-executed. The two
 replacements (VLM-only, seeds 3 and 6) kept their seeds but ran in new
 simulator sessions, after an update of the client's retry policy. Every mission
 writes a manifest with the
-configuration, the tool-call counts, the VLM call latencies, and the scoring
+configuration, the tool-call counts, the VLM HTTP attempt counts and latencies, and the scoring
 inputs, versioned with the code. The protocol states three hypotheses: Hybrid
-SR within 10 percentage points of VLM-only with fewer VLM calls (H1); fewer
+SR within 10 percentage points of VLM-only with fewer VLM calls (H1; we operationalize a call as one HTTP attempt); fewer
 false positives for Hybrid than for YOLO-only (H2); and higher SR for Hybrid
 than for the fixed sweep (H3). Table~\ref{tab:params} records the
 implementation parameters.
@@ -212,8 +212,9 @@ implementation parameters.
     Autopilot & PX4-Autopilot v1.14.4 (SITL, lockstep) \\
     Middleware & ROS~2, Fast DDS, MAVROS \\
     Camera & $960\times540$ at 15\,Hz, $25^{\circ}$ down \\
-    Agent tool-call budget & 25 calls or 600 simulation seconds \\
+    Agent tool-call budget & 25 calls \\
     Fixed-sweep points & 24 \\
+    Mission deadline (all) & 600 simulation s \\
     Flight limits & 0.5--10\,m altitude, 15\,m radius \\
     Scenario and seeds & landslide, 12 seeds \\
     \bottomrule
@@ -223,10 +224,12 @@ implementation parameters.
 \subsection{Metrics}
 \label{subsec:metrics}
 
-A mission meets the completion criterion, which we call success, when the agent
-reports a confirmation, the drone is within 15\,m (horizontal distance) of a
-mapped victim at the frame that triggered it, and the mission terminates with
-\texttt{complete\_task} within the budget. A confirmation means YOLO detection
+A mission meets the completion criterion, which we call success, when the
+mission records an eligible confirmation with the drone within 15\,m
+(horizontal distance) of a mapped victim at the frame that triggered it, and
+finishes with a successful \texttt{complete\_task} within 600 simulation
+seconds. The same record is kept for the fixed-sweep script.
+A confirmation means YOLO detection
 with confidence at or above 0.5 (YOLO-only and fixed sweep), a VLM
 \texttt{found} verdict (VLM-only), or both (Hybrid). The scorer compares the
 drone pose with the victim positions the simulator writes at spawn. It does not
@@ -243,16 +246,19 @@ branch is unreachable in this scenario. We report, per condition:
         from the started event of the mission event log to the first eligible confirmation
         frame, over successful missions.
   \item \textbf{Steps}: tool calls until \texttt{complete\_task} (scripted
-        points for the fixed sweep; the two count different operations).
+        points for the fixed sweep; the two count different operations, so
+        the contrast exported for steps is mechanical and we do not interpret
+        it).
   \item \textbf{Mission time}: simulation seconds (\texttt{/clock}) from the
         started event to the terminal event of the mission event log. The
         \texttt{complete\_task} event is earlier than the terminal event.
   \item \textbf{Path length}: summed 3-D displacement of the local position, in
         meters; it includes vertical motion.
-  \item \textbf{VLM calls and attempt latency}: calls per mission, split into
-        planning and vision calls, and the median and 95th percentile of the
+  \item \textbf{VLM HTTP attempts and latency}: attempts per mission,
+        including retries and failed attempts, split into planning and vision
+        purposes, and the median and 95th percentile of the
         wall-clock latency of each HTTP attempt, including failed ones,
-        pooled across missions. Retry backoff is not part of an attempt.
+        pooled across the valid missions. Retry backoff is not part of an attempt.
 \end{itemize}
 
 Tables report the mean and the sample standard deviation (s.d., $N{-}1$) over
@@ -264,9 +270,13 @@ blocking, and with constant series they are degenerate. We therefore analyze
 the 12 matched seeds descriptively and with paired contrasts, Hybrid minus
 each other condition: mean difference, bootstrap interval over pairs, and
 Wilcoxon signed-rank $p$, with Holm's correction over the family of 15
-comparisons (three contrasts, five metrics). The contrasts are post hoc and
-exploratory, and TTD pairs only seeds in which both conditions succeeded. We
-planned a comparison of VLM calls but report it descriptively.
+comparisons (three contrasts, five metrics). The four quantitative outcomes
+(TTD, steps, mission time, path) use the paired Wilcoxon test, and the three SR
+contrasts use Fisher's exact test; the bootstrap intervals in the tables are
+pointwise and unadjusted. The family includes the steps contrasts even though
+the fixed sweep and the agents count different operations. The contrasts are post hoc
+and exploratory, and TTD pairs only seeds in which both conditions succeeded.
+We planned a comparison of VLM calls (counted as HTTP attempts) but report it descriptively.
 
 \subsection{Limitations and threats to validity}
 \label{subsec:limitations}
@@ -291,8 +301,8 @@ execution, so adaptivity is an architectural property, not an experimentally
 demonstrated one.
 
 GPU utilization and obstacle distance were not collected
-(the LiDAR was off in this campaign), and the guards' interceptions were not
-counted. The safety envelope is geometric
+(the LiDAR was off in this campaign). The manifests record geometric setpoint
+clamps; the evaluation did not quantify guard effectiveness. The safety envelope is geometric
 (altitude and radius) and does not reason about dynamic obstacles; the scenario
 has animated pedestrians but no obstacle-avoidance task. The
 October 2026 pilot (nine missions; its raw log was not preserved) is not

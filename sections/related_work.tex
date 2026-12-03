@@ -136,14 +136,16 @@ evaluated in closed loop: a tool-calling agent over PX4 and ROS~2; a cascade
 of a YOLO detector followed by a frame-level VLM verdict against the operator's
 description; deterministic action-level guards; and a person-search task among
 moving pedestrians. PEACE has the
-agent and the guards but is open-loop and unmeasured. Patrol Agent has the
+agent and the guards: it plans from a world-model snapshot and can replan after
+a tool failure, and it reports preliminary qualitative results. Patrol Agent has the
 cascade but no accessible numbers. WareFly-VLA has the task and the
 simulator but evaluates in open loop. OnFly has stronger guards and memory
-but no detector, no tools and no search goal. The hybrid cascade itself is not
+but no detector and no tools, and its tasks are navigation to people and
+pedestrian following, distinct from victim search. The hybrid cascade itself is not
 new. What is missing for UAVs is a closed-loop measurement of detector-only,
 VLM-only and hybrid perception against a fixed-sweep baseline. Our study
 (Sections~\ref{sec:methodology} and~\ref{sec:results}) reports completion, time to detection, mission
-time, path and VLM call cost over 48 simulated missions. False positives with
+time, path and VLM attempt cost over 48 simulated missions. False positives with
 ground truth at the confirmation frame, GPU load, and the unsafe actions the
 guards intercept remain future work.
 
@@ -155,7 +157,10 @@ guards intercept remain future work.
   interface; Mem.: mission memory; Person: person-search task; det: object
   detector; VLA: vision-language-action policy. Evaluation gives the size of
   each paper's reported evaluation. Values are as reported by the respective
-  papers.}
+  papers. In the CL column, $\circ$ marks a partial feedback loop; for
+  example, PEACE replans after a tool failure from a world-model snapshot, and
+  WareFly-VLA proposes closed-loop execution but its published evaluation is
+  open loop (note~$b$).}
   \label{tab:comparativa}
   \centering
   \scriptsize
@@ -175,12 +180,13 @@ guards intercept remain future work.
     See, Point, Fly~\cite{see2025point} & UAV, sim+real & \checkmark & \checkmark & -- & -- & $\circ$ & $\circ$ & VLM & 170 trials \\
     SimpleUAV~\cite{simple2026yet} & UAV, sim & \checkmark & \checkmark & $\circ$ & $\circ$ & $\circ$ & $\circ$ & VLM+depth & benchmarks \\
     Maleti\'c et al.~\cite{spatial2026semantic} & UAV, sim+real & \checkmark & \checkmark & -- & \checkmark & -- & $\circ$ & det+LLM & 120 flights \\
-    OnFly~\cite{onfly2026onboard} & UAV, sim+real (PX4) & \checkmark & \checkmark & -- & \checkmark & $\circ$ & geometric & VLM+depth & 150 tasks $\times$ 3 \\
+    OnFly~\cite{onfly2026onboard} & UAV, sim+real (PX4) & \checkmark & \checkmark & -- & \checkmark & $\circ^{c}$ & geometric & VLM+depth & 150 tasks $\times$ 3 \\
     WareFly-VLA~\cite{warefly2026vla} & UAV, Isaac Sim & \checkmark & $\circ^{b}$ & -- & -- & \checkmark & -- & VLA & 507 episodes \\
     MultiUAV-Plat~\cite{multiuav2026plat} & multi-UAV, symbolic & \checkmark & $\circ$ & \checkmark & \checkmark & $\circ$ & $\circ$ & n/a & 1\,500 tasks \\
     OT-SAR~\cite{evidence2026fusion} & UAV SAR, ? & -- & $\circ$ & -- & $\circ$ & \checkmark & gates & det & Monte Carlo \\
     \textbf{MissionAgent (ours)} & UAV, Isaac Sim (PX4, ROS~2) & \checkmark & \checkmark & \checkmark & $\circ$ & \checkmark & clamp + abort & det$\rightarrow$VLM & 48 simulated missions \\
     \bottomrule
-    \multicolumn{10}{l}{$^{a}$No success, latency or safety metric reported. $^{b}$Open-loop evaluation only.}\\
+    \multicolumn{10}{p{0.97\textwidth}}{$^{a}$No success, latency or safety metric reported. $^{b}$The published evaluation is open loop.
+  $^{c}$Navigation to people and pedestrian following, not victim search.}\\
   \end{tabular}
 \end{table*}

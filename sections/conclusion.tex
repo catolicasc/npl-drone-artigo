@@ -7,16 +7,17 @@ closed-loop execution study in a simulated landslide scenario. The study
 compares hybrid, VLM-only, and YOLO-only perception with a fixed-sweep baseline,
 quantifies mission and VLM costs, and identifies where the distance-based
 completion criterion saturates. All 48 valid missions met it, so
-success did not separate the conditions. The Hybrid agent made 7.2 VLM calls
-per mission against 8.3 for VLM-only, and its mean mission time was 29.0
+success did not separate the conditions. The Hybrid agent made 7.2 VLM HTTP
+attempts per mission against 8.3 for VLM-only, and its mean mission time was 29.0
 simulation seconds against 21.9 for YOLO-only; in a paired exploratory
-analysis, only the longer path of the agent conditions against the fixed sweep
-survived Holm's correction. H1 (Hybrid SR within 10 percentage points of
+analysis, only the Hybrid--fixed sweep contrast in 3-D path length remained
+significant after Holm correction. H1 (Hybrid SR within 10 percentage points of
 VLM-only with fewer VLM calls) is not established.
 
-Architecturally, the VLM decides which tool to invoke and when the mission is
-complete, but never publishes setpoints or detections itself; geometric
-safety limits and a local detector bound what model output alone can command.
+Architecturally, the VLM selects tools and supplies their arguments, and
+decides when the mission is complete. Motion tools project position setpoints
+onto the configured altitude and horizontal-radius limits; this guarantee
+covers only the position-setpoint interface.
 
 The next step is offline target localization and rescoring on the retained
 imagery. Following that, a second campaign with victims beyond the initial

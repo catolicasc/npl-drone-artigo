@@ -86,12 +86,13 @@ conditions and 12 seeds each: hybrid perception (YOLO detector with on-demand
 VLM confirmation), VLM-only, YOLO-only, and a fixed-sweep baseline without
 language reasoning. All 48 valid missions met the completion criterion (the
 drone within 15\,m horizontally of a mapped victim at the confirmation frame,
-and the mission ending within budget), so success rate did not separate the
-conditions, and the criterion cannot show whether the right person was found.
-The hybrid agent made 7.2 VLM calls per mission against 8.3 for VLM-only, and
+and a successful \texttt{complete\_task} within 600 simulation seconds), so
+success rate did not separate the conditions, and the criterion cannot show
+whether the right person was found.
+The hybrid agent made 7.2 VLM HTTP attempts per mission against 8.3 for VLM-only, and
 its mean mission time was 29.0 simulation seconds against 21.9 for YOLO-only;
-in paired exploratory contrasts over 12 seeds, only the longer path against
-the fixed sweep survived Holm's correction. All agent missions used the same
+in paired exploratory contrasts over 12 seeds, only the Hybrid--fixed sweep
+contrast in 3-D path length remained significant after Holm correction. All agent missions used the same
 five tool calls, so replanning was not exercised. The next
 step is offline target localization and rescoring on the retained imagery.
 
