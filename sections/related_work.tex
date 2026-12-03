@@ -131,20 +131,21 @@ our animated pedestrians play.
 \subsection{Positioning}
 Table~\ref{tab:comparativa} summarizes the systems closest to ours in
 capability or task, including OT-SAR as the safety reference without a
-language interface. No work we read combines, in one system evaluated in
-closed loop, a
-tool-calling agent over PX4 and ROS~2, a detector-to-VLM cascade that confirms
-candidates against the operator's description, deterministic action-level
-guards and a person-search task among moving pedestrians. PEACE has the
+language interface. No work we read combines four elements in one system
+evaluated in closed loop: a tool-calling agent over PX4 and ROS~2; a cascade
+of a YOLO detector followed by a frame-level VLM verdict against the operator's
+description; deterministic action-level guards; and a person-search task among
+moving pedestrians. PEACE has the
 agent and the guards but is open-loop and unmeasured. Patrol Agent has the
 cascade but no accessible numbers. WareFly-VLA has the task and the
 simulator but evaluates in open loop. OnFly has stronger guards and memory
 but no detector, no tools and no search goal. The hybrid cascade itself is not
 new. What is missing for UAVs is a closed-loop measurement of detector-only,
-VLM-only and hybrid perception against a fixed-sweep baseline on success
-rate, time to detection, false positives, latency and GPU load, together with
-a count of the unsafe actions the guards intercept. That measurement is the
-goal of the experimental protocol in Section~\ref{sec:methodology}.
+VLM-only and hybrid perception against a fixed-sweep baseline. Our study
+(Sections~\ref{sec:methodology} and~\ref{sec:results}) reports completion, time to detection, mission
+time, path and VLM call cost over 48 simulated missions. False positives with
+ground truth at the confirmation frame, GPU load, and the unsafe actions the
+guards intercept remain future work.
 
 \begin{table*}[t]
   \caption{Language-driven robotic systems closest to MissionAgent, by
@@ -178,7 +179,7 @@ goal of the experimental protocol in Section~\ref{sec:methodology}.
     WareFly-VLA~\cite{warefly2026vla} & UAV, Isaac Sim & \checkmark & $\circ^{b}$ & -- & -- & \checkmark & -- & VLA & 507 episodes \\
     MultiUAV-Plat~\cite{multiuav2026plat} & multi-UAV, symbolic & \checkmark & $\circ$ & \checkmark & \checkmark & $\circ$ & $\circ$ & n/a & 1\,500 tasks \\
     OT-SAR~\cite{evidence2026fusion} & UAV SAR, ? & -- & $\circ$ & -- & $\circ$ & \checkmark & gates & det & Monte Carlo \\
-    \textbf{MissionAgent (ours)} & UAV, Isaac Sim (PX4, ROS~2) & \checkmark & \checkmark & \checkmark & $\circ$ & \checkmark & clamp + abort & det$\rightarrow$VLM & 48 runs \\
+    \textbf{MissionAgent (ours)} & UAV, Isaac Sim (PX4, ROS~2) & \checkmark & \checkmark & \checkmark & $\circ$ & \checkmark & clamp + abort & det$\rightarrow$VLM & 48 simulated missions \\
     \bottomrule
     \multicolumn{10}{l}{$^{a}$No success, latency or safety metric reported. $^{b}$Open-loop evaluation only.}\\
   \end{tabular}

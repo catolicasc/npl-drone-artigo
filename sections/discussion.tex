@@ -1,71 +1,80 @@
 \section{Discussion}
 \label{sec:discussion}
 
-The campaign shows that the success criterion does not discriminate
-perception, that cost and confirmation semantics differ across conditions, and
-that agent missions take longer than scripted ones, all within the bounds of
-Section~\ref{subsec:limitations}.
+\textbf{The completion criterion saturates.} SR is 100\% in all four
+conditions, including the fixed sweep and YOLO-only, which accept any detector
+hit. The experimental question, whether perception strategies differ in
+success, therefore has no answer from this campaign. The criterion accepts a
+confirmation if the drone is within 15\,m horizontally of a mapped victim at
+the confirmation frame and the mission completes within budget. The 15\,m
+flight radius is also the scoring radius, and every seed placed at least one
+victim within that radius of takeoff (nearest victim at 6.5--12.3\,m; in seed 2 another
+victim lies at 16.0\,m, outside it). A confirmation made near takeoff could
+therefore receive credit regardless of which person triggered it, and the
+confirmation-frame poses lay within 0.17\,m horizontally of takeoff in all 48
+valid missions. The scorer labels a confirmation outside every victim's radius
+as unverifiable in a scene with pedestrians. Its false-positive branch cannot
+be reached in this scenario, because pedestrian positions are not recorded at
+the confirmation frame. The observed zero false positives and zero
+unverifiable confirmations refer to these scoring labels. We do not claim that
+the conditions perceive equally well, only that this criterion cannot rank
+them. SR remains a valid measure of protocol completion.
 
-\textbf{The success criterion does not discriminate perception.} SR is 100\%
-in all four conditions, including the fixed sweep and YOLO-only, which
-confirm any person the detector sees. This outcome follows from the criterion
-more than from the perception. A confirmation scores as correct when the drone
-is within 15\,m (horizontal) of a victim, and the 15\,m flight radius is also
-the scoring radius: in every seed, the nearest victim lay 6.5--12.3\,m from the
-takeoff point. A confirmation made at the takeoff point, facing any direction,
-therefore scores as true. The mean paths of 4.2--7.1\,m (Table~\ref{tab:outcomes}) are short
-relative to the 15\,m radius, consistent with confirmations made near the origin.
-The zero false positives share the cause: the scenario also contains ten
-animated pedestrians whose positions the run does not record, so a
-confirmation of a pedestrian cannot be told from a confirmation of a victim
-and is counted as unverifiable, not as a false positive. We therefore do not
-claim that the conditions perceive equally well, only that this criterion
-cannot rank them. The immediate next step is to rescore the 48 existing
-missions offline by projecting the detected target. Each confirmation stores
-the vehicle pose, the YOLO bounding box, the frame time, the VLM answer, and
-the image, and the camera intrinsics and victim positions are versioned; the
-foot of the bounding box can be projected onto the terrain height map and the
-estimated target position compared with the nearest victim at a per-target
-radius. This rescoring does not require repeating the campaign.
+\textbf{Rescoring is the next step, and it is not guaranteed.} We will attempt
+offline rescoring using the recorded frames and drone poses. We will project
+YOLO boxes where the detected instance is the confirmed target. VLM-only
+confirmations require offline localization in the retained images, because the
+verdict is not tied to a box. For Hybrid, the YOLO detection enables the
+query, but the VLM verdict refers to the whole frame: we will verify which
+person it refers to before projecting a box, since projecting the wrong
+instance would localize the wrong person. Ambiguous confirmations will be
+reported separately. Frames, poses, and verdicts are retained, so the campaign
+need not be repeated.
 
-\textbf{What discriminates is cost and confirmation semantics.} The conditions
-differ in VLM usage: Hybrid used 7.2 calls per mission against 8.3 for
-VLM-only, with 1.0 fewer vision call on average, and YOLO-only used none
-(Table~\ref{tab:vlmcost}). The protocol's first hypothesis
-(Hybrid SR within 10 percentage points of VLM-only, with fewer VLM calls) holds
-on the observed means, but the call difference is not tested and the intervals
-overlap. The hypothesis that Hybrid has fewer false positives than YOLO-only,
-and that it has higher SR than the fixed sweep, cannot be assessed: both
-metrics are saturated. The conditions also differ in what ``confirmed''
-means. Hybrid and VLM-only confirm that the frame shows a lying person, as
-the operator asked; YOLO-only and the fixed sweep confirm any person above the
-detector threshold. In this scenario, which includes ten animated
-pedestrians, only the first two conditions can in principle distinguish a victim
-from a pedestrian. The present data cannot show that they do, because of the
-scoring flaw above.
+\textbf{Cost and confirmation semantics differ.} Hybrid made 7.2 VLM calls per
+mission against 8.3 for VLM-only, with 1.0 fewer vision calls on average, and
+YOLO-only made none (Table~\ref{tab:vlmcost}). These are observed means with
+overlapping marginal intervals; we ran no paired test of the call counts. With
+equal SR and no equivalence test, the data do not establish the protocol's
+first hypothesis (H1: Hybrid SR within 10 percentage points of VLM-only with
+fewer VLM calls). The second and third hypotheses (fewer false positives than
+YOLO-only; higher SR than the fixed sweep) cannot be assessed because SR is
+saturated and the scorer's false-positive branch is unreachable in this
+scenario. The conditions also differ in what ``confirmed'' means.
+Hybrid and VLM-only ask the VLM whether the frame shows a lying person, as the
+operator asked; YOLO-only and the fixed sweep accept any detection with
+confidence at or above 0.5. In a scene with ten animated pedestrians, only the
+Hybrid and VLM-only could in principle separate a victim from a pedestrian, and
+the present scoring cannot show whether they do.
 
-\textbf{Reasoning costs time.} Hybrid missions took 29.0\,s against 21.9\,s for
-YOLO-only ($p=0.030$, $\delta=+0.53$) and 21.9\,s for the fixed sweep
-($p=0.053$). The VLM-only mission time (26.1\,s) lies between them. These
-differences are modest in absolute terms, and the Hybrid--YOLO-only result
-does not survive a Bonferroni correction over the three comparisons, so we
-interpret them as the execution-time overhead of VLM-mediated confirmation,
-not as a demonstrated disadvantage. Agent missions also flew longer paths than the fixed sweep
-(7.1\,m versus 4.2\,m, $p=0.0003$). The agent followed the same five-call
-sequence in every mission, so these runs do not exercise adaptive
-replanning; they measure the cost of the tool-calling loop on a
-single-objective search.
+\textbf{Mission time and path are whole-mission observations.} Hybrid had the
+largest mean mission time (29.0 simulation seconds). It exceeds that of
+YOLO-only and the fixed sweep by about 7\,s, but neither paired difference
+survives Holm's correction (Section~\ref{sec:results}). The fixed sweep
+differs from the agent conditions in more than the absence of reasoning: it
+also uses a different takeoff and scan profile, and its mean 3-D path (4.2\,m)
+is shorter than that of the agent conditions (6.9--7.1\,m), a difference that
+survives correction ($+2.90$\,m against Hybrid). Path length
+includes vertical displacement, so comparing it with the horizontal radius does
+not validate localization. These data do not attribute the time difference to
+VLM reasoning. The agent followed the same five-call sequence in every mission,
+so the runs do not exercise adaptive replanning; they measure whole missions
+of a tool-calling loop on a single-objective search.
 
 \textbf{Infrastructure lesson.} The two missions lost to HTTP~503 came from a
-hosted VLM service after a correct confirmation;
-the key pool of the client rotated on rate-limit and authentication errors but
-not on server errors, which we corrected after these two failures. A campaign whose agent depends on a hosted model should therefore log
-infrastructure failures separately from mission outcomes, as the protocol
-does, or availability would be scored as perception failure.
+hosted VLM service after a confirmation already scored as true. The key pool
+of the client rotated on rate-limit and authentication errors but not on
+server errors, which we corrected after these two failures. A campaign whose
+agent depends on a hosted model should log infrastructure failures separately
+from mission outcomes, as the protocol does; otherwise availability would be
+scored as perception failure.
 
 \textbf{External validity.} The results come from one simulated scenario, one
 hosted VLM (Gemini 2.5 Flash), one detector, and 12 seeds per condition, with
-no wind, sensor noise, or dynamic obstacles. Latency and rate-limit behavior
-depend on the provider. The simulation runs at about 0.6 of real time, so the
-wall-clock latency of Table~\ref{tab:vlmcost} and the simulation-second times
-of Table~\ref{tab:outcomes} are on different bases.
+no wind and no sensor noise. The scenario contains animated pedestrians but no
+dynamic-obstacle avoidance task. Seeds fix the layout, not the motion of the
+pedestrians, so conditions are not matched frame by frame. Latency and
+rate-limit behavior depend on the provider, and the effective sampling
+parameters of the VLM were not logged. The simulation ran at about $0.6\times$
+real time on average, so the wall-clock latency of Table~\ref{tab:vlmcost} and the
+simulation-second times of Table~\ref{tab:outcomes} are on different bases.

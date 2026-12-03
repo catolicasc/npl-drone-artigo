@@ -3,24 +3,26 @@
 
 This paper presented MissionAgent, an agent-based architecture for autonomous
 UAV mission execution from natural-language instructions, and a 48-mission
-campaign in a simulated landslide scenario that compares hybrid, VLM-only, and
-YOLO-only perception with a fixed-sweep baseline. The success rate was 100\%
-in all four conditions; the distance-based criterion does not discriminate
-perception here. Cost differs in direction: the hybrid agent used fewer VLM calls than
-VLM-only (7.2 versus 8.3 per mission; intervals overlap) and a longer mission
-than YOLO-only (29.0\,s versus 21.9\,s; $p=0.030$, uncorrected).
+closed-loop execution study in a simulated landslide scenario. The study
+compares hybrid, VLM-only, and YOLO-only perception with a fixed-sweep baseline,
+quantifies mission and VLM costs, and identifies where the distance-based
+completion criterion saturates. All 48 valid missions met it, so
+success did not separate the conditions. The Hybrid agent made 7.2 VLM calls
+per mission against 8.3 for VLM-only, and its mean mission time was 29.0
+simulation seconds against 21.9 for YOLO-only; in a paired exploratory
+analysis, only the longer path of the agent conditions against the fixed sweep
+survived Holm's correction. H1 (Hybrid SR within 10 percentage points of
+VLM-only with fewer VLM calls) is not established.
 
 Architecturally, the VLM decides which tool to invoke and when the mission is
 complete, but never publishes setpoints or detections itself; geometric
 safety limits and a local detector bound what model output alone can command.
 
-The immediate next step is to rescore the 48 recorded missions by projecting
-the detected target onto the terrain and comparing it with the ground-truth
-victim positions, which separates correct confirmations from confirmations
-made far from any victim. Following that, a second campaign with victims
-beyond the initial confirmation radius, recorded pedestrian positions, and
-larger samples can test the perception conditions on a criterion that is not
-saturated. Further directions are transfer to physical platforms with the same
-tool interface, richer scenarios with obstacles, weather, and sensor
-degradation, multi-vehicle missions with shared mission memory, and
-evaluation of alternative VLM backends under the same protocol.
+The next step is offline target localization and rescoring on the retained
+imagery. Following that, a second campaign with victims beyond the initial
+confirmation radius, recorded pedestrian positions, and larger samples can
+test the perception conditions on a criterion that is not saturated. Further
+directions are measuring GPU load and the interception of unsafe actions by the
+guards, longer missions, transfer to physical platforms with the same tool
+interface, and richer scenarios with obstacles, weather, and sensor
+degradation.

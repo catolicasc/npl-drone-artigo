@@ -5,22 +5,31 @@ We report campaign \texttt{c01\_deslizamento}: 48 valid missions in the
 landslide scenario, four conditions with 12 seeds each (protocol in
 Section~\ref{subsec:protocol}). Two additional missions, both VLM-only runs
 (seeds 3 and 6), ended with an HTTP~503 error from the hosted VLM service
-after a correct confirmation. We classified them as infrastructure failures,
-as the protocol prescribes, excluded them, and re-executed both pairs with the
-same seed and condition; both repeats were valid. One of them (seed 3) hit a further 503 but
-completed through the retry added after those failures, and is counted as
-valid. No run switched to the
-fallback VLM provider. All times are simulation seconds from the \texttt{/clock}
-topic. Dispersion is the sample standard deviation; pairwise tests are
-Mann--Whitney $U$ with Cliff's $\delta$ (positive when the first condition has
-the larger value), uncorrected for multiple comparisons.
+after a confirmation scored as true. We classified them as infrastructure
+failures, as the protocol prescribes, excluded them, and re-executed both pairs
+with the same seed and condition in new simulator sessions, after the client
+retry update (Section~\ref{subsec:protocol}). Both repeats were valid; the
+seed-3 repeat received a further 503 but completed through the updated retry.
+No run switched to the fallback VLM
+provider. All times are simulation seconds from the \texttt{/clock} topic,
+except the VLM attempt latency, which is wall-clock.
+
+\textbf{Analysis.} The four conditions are compared descriptively across 12
+matched seeds (Section~\ref{subsec:metrics}): tables give the mean and sample
+s.d.\ over missions, and the contrasts are paired by seed, Hybrid minus each
+other condition. The contrasts are post hoc and exploratory. Holm's correction
+covers the family of 15 comparisons, but SR (Fisher's exact test, $p=1$ against
+every condition) and steps (all $p_\mathrm{Holm}=1.00$) are in the family but
+not listed in Table~\ref{tab:contrasts}, which shows the other nine. The unpaired Mann--Whitney tests, which ignore the seed pairing,
+are kept in the released files and are not reported here.
 
 \begin{table}[t]
   \caption{Outcomes per condition, campaign \texttt{c01\_deslizamento}
   ($N=12$ missions each, 48 in total): success rate (SR) with 95\% Wilson
   confidence interval, time to detection (TTD) over successful missions,
-  tool-call steps (scripted sweep points for the fixed sweep), mission time,
-  and path length. Mean $\pm$ s.d.; times in simulation seconds.}
+  steps (tool calls to completion; scripted sweep points for the fixed sweep),
+  mission time, and 3-D path length. Mean $\pm$ sample s.d.\ over missions;
+  times in simulation seconds.}
   \label{tab:outcomes}
   \centering
   \scriptsize
@@ -29,20 +38,21 @@ the larger value), uncorrected for multiple comparisons.
     \toprule
     Condition & SR (\%) & TTD (s) & Steps & Mission (s) & Path (m) \\
     \midrule
-    Hybrid      & 100 [76, 100] & 21.1 $\pm$ 5.9 & 5.0 $\pm$ 0.0 & 29.0 $\pm$ 8.5 & 7.1 $\pm$ 1.2 \\
-    VLM-only    & 100 [76, 100] & 19.3 $\pm$ 8.0 & 5.0 $\pm$ 0.0 & 26.1 $\pm$ 8.3 & 7.0 $\pm$ 0.8 \\
-    YOLO-only   & 100 [76, 100] & 16.5 $\pm$ 4.3 & 5.0 $\pm$ 0.0 & 21.9 $\pm$ 6.8 & 6.9 $\pm$ 1.0 \\
-    Fixed sweep & 100 [76, 100] & 19.6 $\pm$ 4.6 & 4.2 $\pm$ 3.0 & 21.9 $\pm$ 4.0 & 4.2 $\pm$ 1.0 \\
+    Hybrid      & 100 [76, 100] & 21.1 $\pm$ 6.1 & 5.0 $\pm$ 0.0 & 29.0 $\pm$ 8.8 & 7.1 $\pm$ 1.2 \\
+    VLM-only    & 100 [76, 100] & 19.3 $\pm$ 8.3 & 5.0 $\pm$ 0.0 & 26.1 $\pm$ 8.6 & 7.0 $\pm$ 0.9 \\
+    YOLO-only   & 100 [76, 100] & 16.5 $\pm$ 4.5 & 5.0 $\pm$ 0.0 & 21.9 $\pm$ 7.1 & 6.9 $\pm$ 1.1 \\
+    Fixed sweep & 100 [76, 100] & 19.6 $\pm$ 4.8 & 4.2 $\pm$ 3.2 & 21.9 $\pm$ 4.2 & 4.2 $\pm$ 1.0 \\
     \bottomrule
     \end{tabular}
 \end{table}
 
 \begin{table}[t]
   \caption{VLM cost per mission, campaign \texttt{c01\_deslizamento}
-  ($N=12$ missions per condition): total VLM calls, of which vision calls
-  (confirmation or inspection of a camera frame), mean $\pm$ s.d., and
-  latency of individual calls pooled over the condition (median and 95th
-  percentile). The fixed sweep makes no VLM call.}
+  ($N=12$ missions per condition): total VLM calls and, of these, vision calls
+  (confirmation or inspection of a camera frame), mean $\pm$ sample s.d.\ over
+  missions. Attempt latency (wall-clock s), pooled across missions: median
+  (p50) and 95th percentile (p95) over every HTTP attempt, including failed
+  ones. The fixed sweep makes no VLM call.}
   \label{tab:vlmcost}
   \centering
   \small
@@ -51,10 +61,38 @@ the larger value), uncorrected for multiple comparisons.
     \toprule
     Condition & Calls & Vision calls & p50 (s) & p95 (s) \\
     \midrule
-    Hybrid      & 7.2 $\pm$ 1.1 & 2.2 $\pm$ 1.1 & 2.2 & 8.6 \\
-    VLM-only    & 8.3 $\pm$ 1.5 & 3.2 $\pm$ 1.3 & 2.7 & 6.4 \\
+    Hybrid      & 7.2 $\pm$ 1.2 & 2.2 $\pm$ 1.2 & 2.2 & 8.6 \\
+    VLM-only    & 8.3 $\pm$ 1.6 & 3.2 $\pm$ 1.4 & 2.7 & 6.4 \\
     YOLO-only   & 5.0 $\pm$ 0.0 & 0.0 $\pm$ 0.0 & 1.6 & 5.3 \\
     Fixed sweep & 0.0           & 0.0           & --  & --  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \caption{Paired contrasts per seed, Hybrid minus each other condition
+  (12 pairs; simulation seconds for TTD and mission time, meters for path).
+  $\Delta$: mean difference with 95\% bootstrap interval over pairs;
+  $p$: Wilcoxon signed-rank; $p_\mathrm{Holm}$: Holm over the family of 15
+  comparisons. Exploratory. SR and steps are in the family but not listed
+  (see text).}
+  \label{tab:contrasts}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{llccc}
+    \toprule
+    Hybrid minus & Metric & $\Delta$ [95\% CI] & $p$ & $p_\mathrm{Holm}$ \\
+    \midrule
+    YOLO-only   & TTD     & $+4.62$ [1.58, 8.12]     & 0.027 & 0.349 \\
+                & Mission & $+7.11$ [1.68, 12.91]    & 0.016 & 0.226 \\
+                & Path    & $+0.22$ [$-0.63$, 1.16]  & 0.749 & 1.000 \\
+    VLM-only    & TTD     & $+1.89$ [$-4.96$, 7.76]  & 0.424 & 1.000 \\
+                & Mission & $+2.90$ [$-5.03$, 10.00] & 0.392 & 1.000 \\
+                & Path    & $+0.09$ [$-0.79$, 1.02]  & 0.970 & 1.000 \\
+    Fixed sweep & TTD     & $+1.57$ [$-2.57$, 5.69]  & 0.622 & 1.000 \\
+                & Mission & $+7.15$ [2.16, 12.45]    & 0.027 & 0.349 \\
+                & Path    & $+2.90$ [2.02, 3.85]     & 0.001 & 0.015 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -77,60 +115,64 @@ the larger value), uncorrected for multiple comparisons.
     \caption{}
   \end{subfigure}
   \caption{Campaign \texttt{c01\_deslizamento}, 12 missions per condition.
-  (a) SR with 95\% Wilson interval. (b) TTD in simulation seconds.
-  (c) Steps to completion. Axis labels use the campaign identifiers:
-  \texttt{hibrido} is Hybrid, \texttt{varredura\_fixa} is Fixed sweep,
-  \texttt{vlm\_only} is VLM-only, and \texttt{yolo\_only} is YOLO-only.}
+  (a) SR with 95\% Wilson interval. (b) TTD in simulation seconds, one
+  boxplot per condition over the 12 missions. (c) Agent tool calls
+  (Hybrid, VLM-only, YOLO-only) and fixed-sweep points (Fixed sweep), one
+  boxplot per condition. Condition names match the tables.}
   \label{fig:c01}
 \end{figure*}
 
-\textbf{Success rate.} All 48 valid missions succeeded: SR is 12/12 (100\%,
-95\% Wilson CI [76, 100]) in each condition (Table~\ref{tab:outcomes},
-Fig.~\ref{fig:c01}a), and every pairwise Fisher exact test gives $p=1.00$. No
-false positive was recorded in any condition. SR therefore does not separate
-the conditions. Section~\ref{sec:discussion} explains why the criterion cannot
-separate them and why identical SR does not imply equal perception quality.
+\textbf{Completion.} All 48 valid missions met the completion criterion: the
+drone was within 15\,m horizontally of a mapped victim at the confirmation
+frame, and the mission ended with \texttt{complete\_task} within the
+tool-call budget. SR is 12/12 (100\%, 95\% Wilson confidence interval (CI)
+[76, 100]) in each condition (Table~\ref{tab:outcomes}, Fig.~\ref{fig:c01}a).
+The confirmation-frame poses placed the drone within 0.17\,m horizontally of
+takeoff in all valid missions. The scorer recorded no false positive and no
+unverifiable confirmation, but both counts refer to its own labels
+(Section~\ref{sec:discussion}). With no failure in any condition, SR gives no
+basis for comparison.
 
 \textbf{Time to detection.} Mean TTD is 21.1\,s for Hybrid, 19.3\,s for
 VLM-only, 16.5\,s for YOLO-only, and 19.6\,s for the fixed sweep
-(Fig.~\ref{fig:c01}b). No difference is detectable at $N=12$: Hybrid versus
-YOLO-only gives $p=0.089$ ($\delta=+0.42$), Hybrid versus the fixed sweep gives
-$p=0.371$ ($\delta=+0.22$), and Hybrid versus VLM-only gives $p=0.371$
-($\delta=+0.22$).
+(Fig.~\ref{fig:c01}b). Hybrid was 4.6\,s slower than YOLO-only on average
+(paired $\Delta=+4.62$\,s, CI [1.58, 8.12], $p_\mathrm{Holm}=0.349$); the
+contrasts against VLM-only and the fixed sweep include zero
+(Table~\ref{tab:contrasts}).
 
-\textbf{Mission time, steps, and path.} Hybrid missions took
-29.0\,s on average, against 26.1\,s for VLM-only and 21.9\,s for both
-YOLO-only and the fixed sweep. The Hybrid--YOLO-only difference is the only
-one of the three comparisons against Hybrid below 0.05 ($p=0.030$,
-$\delta=+0.53$); against the fixed sweep $p=0.053$ ($\delta=+0.47$), and
-against VLM-only $p=0.488$ ($\delta=+0.17$). With three comparisons, the
-$p=0.030$ result would not survive a Bonferroni correction, so we read it as
-indicative. Every agent mission used exactly five tool calls (Steps column; the
-sequence was \texttt{get\_drone\_status}, \texttt{takeoff},
-\texttt{search\_for\_target}, \texttt{land}, \texttt{complete\_task} in all 36
-missions), so steps do not differ between agent conditions ($p=0.977$,
-$\delta=0.00$). The fixed sweep stopped after $4.2\pm3.0$ scripted points
-(Hybrid versus fixed sweep: $p=0.089$, $\delta=+0.42$). Agent missions flew
-longer paths than the fixed sweep (7.1\,m versus 4.2\,m for Hybrid, $p=0.0003$,
-$\delta=+0.88$; 7.0\,m for VLM-only and 6.9\,m for YOLO-only, both $p=0.0004$,
-$\delta=+0.86$).
+\textbf{Mission time, steps, and path.} Hybrid had the largest mean mission
+time (29.0 simulation seconds), against 26.1 for VLM-only and 21.9 for both
+YOLO-only and the fixed sweep. The paired differences against YOLO-only and the
+fixed sweep are about 7\,s with intervals above zero, but neither survives the
+Holm correction (Table~\ref{tab:contrasts}). These are whole-mission
+observations; they do not isolate the time spent in VLM reasoning. All 36
+agent missions used the same five tool calls (\texttt{get\_drone\_status},
+\texttt{takeoff}, \texttt{search\_for\_target}, \texttt{land},
+\texttt{complete\_task}), so there is nothing to test between agent
+conditions. The fixed sweep stopped after $4.2\pm3.2$ scripted
+points; points and tool calls count different operations, so we do not compare
+them. The three agent conditions had longer mean 3-D paths than the fixed
+sweep (7.1, 7.0, and 6.9\,m against 4.2\,m), which used a different takeoff and
+scan profile. Only the Hybrid minus fixed-sweep path contrast survives the
+correction ($\Delta=+2.90$\,m, CI [2.02, 3.85], $p_\mathrm{Holm}=0.015$).
 
-\textbf{VLM cost and latency.} The conditions differ most in VLM cost
+\textbf{VLM cost and attempt latency.} The conditions differ most in VLM calls
 (Table~\ref{tab:vlmcost}). YOLO-only used no vision call and five planning
-calls per mission. Hybrid added 2.2 vision calls on average (7.2 calls in
-total), VLM-only 3.2 (8.3 in total); the Hybrid mean is 1.0 vision call lower,
-but the 95\% bootstrap intervals of the two conditions overlap ([1.6, 2.8]
-versus [2.4, 4.0]), so we report it as observed, not as tested. Median call
-latency ranged from 1.6\,s (YOLO-only) to 2.7\,s (VLM-only), and the 95th
-percentile from 5.3\,s to 8.6\,s (Hybrid).
-Latency is the wall-clock time of the VLM request over 86 Hybrid, 99
-VLM-only, and 60 YOLO-only calls; mission time is in simulation seconds, so the
-two are not directly comparable.
+calls per mission. Hybrid made 2.2 vision calls on average (7.2 calls in
+total) and VLM-only 3.2 (8.3 in total). Hybrid used 1.0 fewer vision calls than
+VLM-only on average (95\% bootstrap intervals for the means: [1.6, 2.8] and
+[2.4, 4.0]). We did not compute a paired contrast of VLM calls,
+which departs from the protocol's plan to compare them; the difference is
+descriptive. Attempt latency (wall-clock s), pooled over 86 Hybrid, 99
+VLM-only, and 60 YOLO-only HTTP attempts, had medians from 1.6\,s (YOLO-only)
+to 2.7\,s (VLM-only) and 95th percentiles from 5.3\,s (YOLO-only) to 8.6\,s
+(Hybrid). Latency is wall-clock and mission time is in simulation seconds, so
+the two are not directly comparable.
 
-\textbf{Confirmation semantics.} In Hybrid and VLM-only missions the VLM
-judged the frame against the operator's description of a lying person; in
-YOLO-only and the fixed sweep, any detector hit above the 0.5 confidence floor
-counted as confirmed. All 12 missions of each condition recorded this
-confirmation path (\texttt{yolo+vlm} for Hybrid, \texttt{vlm} for VLM-only,
-\texttt{yolo} for the other two), so the meaning of ``confirmed'' differs across
-conditions while SR does not.
+\textbf{Confirmation paths.} In Hybrid and VLM-only missions the VLM judged the
+frame against the operator's description of a lying person; in YOLO-only and
+the fixed sweep, any detector hit with confidence at or above 0.5 counted as
+confirmed. All 12 missions of each condition recorded the expected confirmation path
+(\texttt{yolo+vlm} for Hybrid, \texttt{vlm} for VLM-only, \texttt{yolo} for the
+other two). The recorded path says which components confirmed, not whom they
+confirmed.

@@ -80,20 +80,20 @@ from platform-specific control. A central reasoning agent
 selects and invokes robotic tools, maintains a short-term mission memory,
 and incorporates sensor feedback through a closed-loop decision
 process, without relying on a predefined execution pipeline. We
-report a 48-mission campaign in a simulated landslide scenario built in
-NVIDIA Isaac Sim and integrated with ROS~2 and PX4, with four conditions and
-12 seeds each: hybrid perception (YOLO detector with on-demand VLM
-confirmation), VLM-only, YOLO-only, and a fixed-sweep baseline without language
-reasoning. The success rate was 100\% in all four conditions, so it did not
-discriminate perception strategies: the criterion scores a confirmation as
-correct when the drone is within 15\,m of a person, and in every seed the
-nearest victim lay within 12.3\,m of takeoff. Cost differed in direction, not conclusively. The hybrid agent used
-7.2 VLM calls per mission against 8.3 for VLM-only (not tested; intervals
-overlap), and its mission time was 29.0\,s against 21.9\,s for YOLO-only
-($p=0.030$, uncorrected). All agent missions followed the same five-call
-sequence, so adaptive replanning was not exercised. We propose rescoring by
-projecting the detected target onto the terrain, which the recorded data
-permit without repeating the campaign.
+report a 48-mission closed-loop execution study in a simulated landslide
+scenario built in NVIDIA Isaac Sim and integrated with ROS~2 and PX4, with four
+conditions and 12 seeds each: hybrid perception (YOLO detector with on-demand
+VLM confirmation), VLM-only, YOLO-only, and a fixed-sweep baseline without
+language reasoning. All 48 valid missions met the completion criterion (the
+drone within 15\,m horizontally of a mapped victim at the confirmation frame,
+and the mission ending within budget), so success rate did not separate the
+conditions, and the criterion cannot show whether the right person was found.
+The hybrid agent made 7.2 VLM calls per mission against 8.3 for VLM-only, and
+its mean mission time was 29.0 simulation seconds against 21.9 for YOLO-only;
+in paired exploratory contrasts over 12 seeds, only the longer path against
+the fixed sweep survived Holm's correction. All agent missions used the same
+five tool calls, so replanning was not exercised. The next
+step is offline target localization and rescoring on the retained imagery.
 
 \end{abstract}
 

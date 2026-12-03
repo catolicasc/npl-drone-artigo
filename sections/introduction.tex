@@ -73,14 +73,23 @@ project repository.}, an agent-based architecture for autonomous UAV mission
 execution from natural-language instructions. The architecture separates
 mission-level reasoning from platform-specific execution: a central reasoning
 agent coordinates robotic capabilities, maintains mission context during
-execution, and adapts to new observations.
+execution, and can act on new observations. The evaluation does not exercise
+replanning, so adaptivity here is an architectural property, not an
+experimental result.
 
-We evaluate MissionAgent in a simulated landslide scenario built in NVIDIA Isaac
-Sim and integrated with ROS~2 and PX4. A campaign of 48 missions (four
-conditions, 12 seeds each) compares hybrid, VLM-only, and YOLO-only perception
-with a fixed-sweep baseline, scoring each mission by distance to the ground-truth
-victim positions and measuring the cost of the VLM in calls, latency, and mission time. Success rate is 100\% in all conditions and does not
-discriminate them; the remainder of the paper reports why and what does.
+We report a 48-mission closed-loop execution study in a simulated landslide
+scenario built in NVIDIA Isaac Sim and integrated with ROS~2 and PX4. Four
+conditions with 12 seeds each (hybrid, VLM-only, and YOLO-only perception, and
+a fixed-sweep baseline) run the same search task. A mission meets the
+completion criterion when it ends with \texttt{complete\_task} inside the
+tool-call budget and the drone was within 15\,m horizontally of a mapped victim
+at the confirmation frame. The
+study quantifies mission and VLM costs (calls, attempt latency, mission time,
+path). It also shows where this distance-based criterion saturates: all 48
+valid missions met it, so it does not separate the conditions, and it cannot
+show that the person found was the intended one. Detection quality, GPU load,
+and the interception of unsafe actions by the safety guards are not measured
+here.
 
 The main contributions of this paper are:
 
@@ -91,8 +100,19 @@ natural-language objectives.
 capabilities, mission context, and sensor feedback.
 \item A modular separation between mission reasoning and platform-specific
 execution.
-\item A mission representation supporting long-duration autonomous missions.
-\item A 48-mission closed-loop comparison of perception strategies and a
-fixed-sweep baseline, with an analysis of why a distance-based success
-criterion does not discriminate them.
+\item A short-term mission memory that carries the home position, target
+description, confirmation state, recent actions, and visual findings across
+tool calls; long-duration operation is future work.
+\item A 48-mission closed-loop execution study of three perception modes and a
+fixed-sweep baseline, which quantifies mission and VLM costs and identifies
+where the distance-based completion criterion saturates.
 \end{itemize}
+
+
+The remainder of this paper is organized as follows.
+Section~\ref{sec:related} positions the work against language-driven robotic
+systems. Section~\ref{sec:methodology} describes the architecture, the
+simulation environment, and the experimental protocol.
+Section~\ref{sec:results} reports campaign \texttt{c01\_deslizamento},
+Section~\ref{sec:discussion} discusses what it does and does not show, and
+Section~\ref{sec:conclusion} concludes.
