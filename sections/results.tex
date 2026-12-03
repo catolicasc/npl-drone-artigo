@@ -14,36 +14,38 @@ one person detection recorded in the mission event log), which is the
 criterion defined in Section~\ref{subsec:metrics}.
 
 \begin{table}[t]
-  \caption{Mission outcomes at ten people (pilot evaluation): success rate
-  under both criteria with 95\% Wilson confidence intervals. Two baseline
-  missions were excluded due to autopilot connection dropouts between
-  consecutive missions.}
+  \caption{Mission outcomes with ten people in the scenario (pilot
+  evaluation): success rate (SR) under both criteria, with 95\% Wilson
+  confidence intervals in brackets. Two baseline missions were excluded
+  because of autopilot connection dropouts between consecutive missions.}
   \label{tab:outcomes}
   \centering
   \small
   \begin{tabular}{lccc}
     \toprule
-    Condition & $n$ & Self-reported & Detection-backed \\
+    Condition & $n$ & Self-reported SR & Detection-evidenced SR \\
     \midrule
-    MissionAgent (full) & 9 & 9/9 (100\%) & 4/9 (44\%) \\
-    Fixed pipeline      & 3 & 1/3 (33\%)  & 1/3 (33\%) \\
+    MissionAgent (hybrid) & 9 & 9/9, 100\% [70, 100] & 4/9, 44\% [19, 73] \\
+    Fixed sweep           & 3 & 1/3, 33\% [6, 79]    & 1/3, 33\% [6, 79]  \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{table}[t]
-  \caption{Efficiency per condition (median [range]) over completed missions:
-  high-level actions, mission duration (s), and time to first detection (s),
-  defined only for missions with a recorded detection.}
+  \caption{Efficiency per condition over completed missions, median [range]:
+  high-level actions, mission duration, and time to detection (TTD). TTD is
+  computed only over missions with a recorded detection ($n=4$ for
+  MissionAgent, $n=1$ for the fixed sweep); the fixed sweep executes a
+  constant number of actions.}
   \label{tab:efficiency}
   \centering
   \small
   \begin{tabular}{lccc}
     \toprule
-    Condition & Actions & Duration & 1st detection \\
+    Condition & Actions & Duration (s) & TTD (s) \\
     \midrule
-    MissionAgent   & 5 [4--13] & 80 [46--116] & 40 [34--98] \\
-    Fixed pipeline & 2         & 14 [6--14]   & 6 \\
+    MissionAgent (hybrid) & 5 [4--13]  & 80 [46--116] & 40 [34--98] \\
+    Fixed sweep           & 2 (const.) & 14 [6--14]   & 6 ($n=1$) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -54,23 +56,22 @@ terminated every mission reporting success, yet only 44\% of missions contain
 detection evidence. An evaluation anchored on the agent's own verdict would
 have overreported success by a factor of two. Second, all detection-evidenced
 successes were produced by the deterministic \texttt{scan\_for\_people}
-capability rather than by free-form visual inspection, indicating that the
-reliable perception path is the detector-anchored tool. Third, the fixed
-pipeline is faster per mission (14\,s versus 80\,s median) because it skips
-deliberation entirely, but its coarse coverage yields detection in one of
-three runs under the same world; the confidence intervals of the two
-conditions overlap at this sample size (44\% [19, 73]\% versus 33\%
-[6, 79]\%), so we treat the success-rate difference as indicative, not
-conclusive.
+tool rather than by free-form visual inspection; the reliable perception path
+is the detector-anchored tool. Third, the fixed sweep is faster per mission
+(median 14\,s versus 80\,s) because it skips deliberation entirely, but its
+coarse coverage yielded a detection in one of three missions in the same
+scenario. The confidence intervals of the two conditions overlap at this
+sample size (44\%, 95\% CI [19, 73] versus 33\%, 95\% CI [6, 79]), so we
+treat the success-rate difference as indicative, not conclusive.
 
 \textbf{Worked example.} A recorded detection-evidenced mission illustrates the
 decision flow. The agent receives the instruction, checks vehicle state
 (\texttt{get\_drone\_status}), and takes off to 2\,m. It runs
 \texttt{scan\_for\_people}; the sweep completes with no detection, and the
-agent runs the scan again. The second sweep detects a person (back-end
-\texttt{yolo+vlm}), with the drone pose recorded at the match. The agent
-requests landing; the landing tool rejects the first request because the
-mission state has not yet registered the finding, the agent retries after the
-state update, lands, and terminates with \texttt{complete\_task}, summarizing
-the executed steps. Every action in this trace is a recorded event in the
-experiment database.
+agent runs the scan again. The second sweep detects a person (hybrid perception,
+backend \texttt{yolo+vlm}), with the vehicle pose recorded at the match. The
+agent requests landing; the landing tool rejects the first request because
+the mission state has not yet registered the finding. After the state update,
+the agent retries, lands, and terminates with \texttt{complete\_task},
+summarizing the executed actions. Every action in this trace is a recorded
+event in the mission event log.

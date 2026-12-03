@@ -6,24 +6,20 @@
 This paper presented MissionAgent, an agent-based architecture for autonomous
 UAV mission execution from natural-language instructions, and an
 evidence-based evaluation protocol for it. In simulated search missions, the
-architecture exposed an observed discrepancy between the agent's self-reported
-success (100\%) and detection-evidenced success (44\%), showing that
-tool-level event evidence, not the model's own verdict, must anchor the
-evaluation of LLM-driven robots.
+pilot evaluation exposed a discrepancy between the agent's self-reported
+success (100\%) and its detection-evidenced success (44\%). Tool-level event
+evidence, not the model's own verdict, must therefore anchor the evaluation
+of language-model-driven robots.
 
-The architecture separates mission-level reasoning from platform-specific
-control: a VLM reasoning agent selects and invokes deterministic robotic
-capabilities, maintains mission context across the mission, and incorporates
-sensor feedback through a closed-loop, tool-calling execution cycle, while
-geometric safety limits and a local detector bound what model output alone can
-command.
+Architecturally, the VLM decides which tool to invoke and when the mission is
+complete, but never publishes setpoints or detections itself; geometric
+safety limits and a local detector bound what model output alone can command.
 
-The main directions for future work are: the perception ablation
-(detector-only, VLM-only and hybrid confirmation) against a fixed-sweep
-baseline in the landslide scenario with ground-truth person positions, which
-is the campaign already instrumented in the reference implementation;
-evaluation across population densities and larger samples; transfer to
-physical platforms with the same tool interface; richer worlds with obstacles,
-weather, and sensor degradation; multi-vehicle missions with shared mission
-context; and systematic evaluation of alternative VLM backends under the same
-protocol.
+The immediate next step is the campaign already instrumented in the reference
+implementation: a perception ablation (detector-only, VLM-only, and hybrid
+perception) against the fixed-sweep baseline in the landslide scenario, with
+ground-truth person positions, across population densities and with larger
+samples. Further directions are transfer to physical platforms with the same
+tool interface, richer scenarios with obstacles, weather, and sensor
+degradation, multi-vehicle missions with shared mission memory, and
+evaluation of alternative VLM backends under the same protocol.

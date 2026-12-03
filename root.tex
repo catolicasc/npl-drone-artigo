@@ -28,8 +28,7 @@
 
 % The following packages can be found on http:\\www.ctan.org
 % The following packages can be found on http:\\www.ctan.org
-\usepackage{graphics} % for pdf, bitmapped graphics files
-\usepackage{epsfig} % for postscript graphics files
+\usepackage{graphicx}
 \usepackage{mathptmx} % assumes new font selection scheme installed
 \usepackage{times} % assumes new font selection scheme installed
 \usepackage{amsmath} % assumes amsmath package installed
@@ -78,16 +77,16 @@ high-level objectives into context-aware autonomous execution
 remains an open problem. This paper presents MissionAgent, an
 agent-based architecture that separates mission-level reasoning
 from platform-specific control. A central reasoning agent
-coordinates robotic tool invocations, maintains mission context,
+selects and invokes robotic tools, maintains a short-term mission memory,
 and incorporates sensor feedback through a closed-loop decision
-process, without relying on predefined execution pipelines. We
-report a preliminary evaluation of MissionAgent in simulated scenarios built
+process, without relying on a predefined execution pipeline. We
+report a pilot evaluation of MissionAgent in simulated scenarios built
 in NVIDIA Isaac Sim and integrated with ROS~2 and PX4. In nine search missions
 at a fixed population density, the agent self-reported success in every
-mission, while event-log evidence confirmed person detection in only 44\% of
-them, a two-fold overreport that motivates anchoring the evaluation of
-LLM-driven robots on tool-level evidence rather than on the model's own
-verdict; under the same evidence criterion, a fixed-sweep baseline without
+mission, while the mission event log confirmed a person detection in only
+44\% of them. This twofold overreport motivates anchoring the evaluation of
+language-model-driven robots on tool-level evidence rather than on the
+model's own verdict. Under the same criterion, a fixed-sweep baseline without
 language reasoning detected a person in one of three missions.
 % PILOTO(2026-10): numeros da avaliacao piloto de outubro (fonte:
 % missionagent_uav_search.pdf; dados brutos nao recuperaveis).
@@ -96,8 +95,8 @@ language reasoning detected a person in one of three missions.
 \end{abstract}
 
 \noindent\textbf{\textit{Index Terms}}---autonomous aerial vehicles,
-vision-language models, LLM-based agents, search missions, robotics
-simulation, PX4.
+LLM-based agents, PX4, robotics simulation, search missions,
+vision-language models.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -18,22 +18,23 @@ with pose metadata, is a minimal and reproducible correction, and the planned
 campaign strengthens it with the spawn position of every person as ground
 truth.
 
-\textbf{Where detection actually happens.} Every detection-evidenced success
+\textbf{Where detection happens.} Every detection-evidenced success
 was produced by \texttt{scan\_for\_people}, the deterministic sweep tool with
 local YOLO detection, never by free-form VLM inspection. In these runs, the
 contribution of the reasoning layer was deciding when and how to invoke a
-reliable perception capability and terminate the mission afterwards, rather
+reliable perception tool and terminate the mission afterwards, rather
 than substituting the model's own perception for the detector. This is also
-why the planned campaign compares detector-only, VLM-only and hybrid
-perception under the same protocol, which the related work has not measured
-for UAVs in closed loop (Section~\ref{sec:related}).
+why the planned campaign compares detector-only, VLM-only, and hybrid
+perception under the same protocol, a measurement not yet reported for UAVs
+in closed loop (Section~\ref{sec:related}).
 
-\textbf{Reasoning costs time; the comparison stays open.} The fixed pipeline
+\textbf{Reasoning costs time; the comparison stays open.} The fixed sweep
 completes its sweep in a median of 14\,s versus 80\,s for the agent, the price
 of multi-step VLM deliberation and confirmation. On success rate, the two
-conditions overlap at this sample size (44\% [19, 73] versus 33\% [6, 79]). We
+conditions overlap at this sample size (44\%, 95\% CI [19, 73] versus 33\%,
+95\% CI [6, 79]). We
 therefore interpret the comparison as illustrating the execution-time overhead
 of VLM-mediated tool orchestration, rather than demonstrating a performance or
-adaptability advantage over the fixed pipeline. Density sweeps, larger samples,
-and the perception ablation are left to the planned campaign, as recorded in
-Section~\ref{sec:conclusion}.
+adaptability advantage over the fixed sweep. Density sweeps, larger samples,
+and the perception ablation are left to the planned campaign
+(Section~\ref{sec:conclusion}).
