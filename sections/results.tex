@@ -1,24 +1,22 @@
-\section{Results and Discussion}
+\section{Results}
 \label{sec:results}
 
 Campaign \texttt{c01\_deslizamento} yielded 48 valid missions, four conditions
 with 12 seeds each. Two additional VLM-only missions (seeds 3 and 6) ended with
 an HTTP~503 error from the hosted VLM service after a confirmation scored as
 true and were replaced as the protocol prescribes
-(Section~\ref{subsec:protocol}). All times are simulation seconds from
-\texttt{/clock}, except VLM attempt latency, which is wall-clock.
-Table~\ref{tab:outcomes} gives means and sample s.d.\ over missions and
-Table~\ref{tab:contrasts} the nine paired contrasts for TTD, mission time, and
-path; SR (Fisher's exact test, $p=1$ against every condition) and steps (all
-$p_\mathrm{Holm}=1.00$) belong to the Holm family of 15 but are not listed.
+(Section~\ref{subsec:protocol}). Times are simulation seconds, except VLM
+attempt latency (wall-clock). Table~\ref{tab:outcomes} gives the protocol
+outcomes; the paired contrasts are exploratory, within the Holm family of 15
+comparisons (Section~\ref{subsec:metrics}).
 
 \begin{table}[t]
-  \caption{Outcomes and VLM cost per condition ($N=12$ missions each; mean
-  $\pm$ sample s.d.; times in simulation seconds). SR is 12/12 in every
+  \caption{Protocol outcomes and VLM cost per condition ($N=12$ missions each;
+  mean $\pm$ sample s.d.; times in simulation seconds). SR is 12/12 in every
   condition (95\% Wilson interval 76--100\%) and is omitted; TTD over
-  successful missions; Time is mission
-  time; Att.\ and Vision are VLM HTTP attempts per mission (total and vision
-  purpose), including retries and failures; Lat.\ is the median / 95th percentile attempt latency (wall-clock
+  successful missions; Time is mission time; Att.\ and Vision are VLM HTTP
+  attempts per mission (total and vision purpose), including retries and
+  failures; Lat.\ is the median / 95th percentile attempt latency (wall-clock
   s). Steps were $5.0\pm0.0$ tool calls in the agent conditions and
   $4.2\pm3.2$ scripted points for the fixed sweep.}
   \label{tab:outcomes}
@@ -37,93 +35,79 @@ $p_\mathrm{Holm}=1.00$) belong to the Holm family of 15 but are not listed.
   \end{tabular}
 \end{table}
 
+\textbf{Protocol criterion.} All 48 valid missions met the completion
+criterion, so SR is 100\% in each condition, including the fixed sweep and
+YOLO-only, which accept any detector hit, and the scorer recorded no false
+positive and no unverifiable confirmation. The confirmation-frame poses lay
+within 0.17\,m horizontally of takeoff in all valid missions, and every seed
+placed at least one victim within the 15\,m scoring radius. Fisher's exact test
+gives $p=1$ for SR against every condition.
+
+\textbf{Time, steps, and path.} Hybrid had the longest mean TTD (21.1\,s) and
+mission time (29.0\,s). Against YOLO-only it was slower by 4.62\,s in TTD
+[95\% bootstrap interval 1.58, 8.12] and 7.11\,s in mission time [1.68,
+12.91]; against the fixed sweep by 7.15\,s in mission time [2.16, 12.45].
+None survives the Holm correction ($p_\mathrm{Holm}\ge0.226$), and the
+contrasts against VLM-only include zero. All 36 agent missions used the same
+five tool calls (\tool{get\_drone\_status}, \tool{takeoff},
+\tool{search\_for\_target}, \tool{land}, \tool{complete\_task}), so the runs do
+not exercise replanning. The agent conditions flew longer 3-D paths than the
+fixed sweep (6.9--7.1\,m against 4.2\,m; a different takeoff and scan
+profile); the Hybrid minus fixed-sweep path contrast is the only one that
+survives the correction ($+2.90$\,m [2.02, 3.85],
+$p_\mathrm{Holm}=0.015$).
+
+\textbf{VLM cost.} YOLO-only used five planning attempts and no vision
+attempts per mission. Hybrid made 2.2 vision attempts per mission (7.2 including
+planning) and VLM-only 3.2 (8.3), i.e., 1.0 fewer for Hybrid (95\% bootstrap
+intervals for the means [1.6, 2.8] and [2.4, 4.0]); no paired test was run, so
+the difference is descriptive. Attempt latency, pooled over 86 Hybrid, 99
+VLM-only, and 60 YOLO-only attempts, had medians of 1.6--2.7\,s and 95th
+percentiles of 5.3--8.6\,s (wall-clock; the simulation ran at about
+$0.6\times$ real time).
+
 \begin{table}[t]
-  \caption{Paired contrasts per seed, Hybrid minus each other condition (12
-  pairs; simulation seconds for TTD and mission time, meters for path).
-  $\Delta$: mean difference with 95\% bootstrap interval over pairs; $p$:
-  Wilcoxon signed-rank; $p_\mathrm{Holm}$: Holm correction over the family of
-  15 comparisons. Exploratory.}
-  \label{tab:contrasts}
+  \caption{Supplementary re-scoring by target projection (Section~\ref{subsec:projection};
+  $N=12$ per condition). Scorable: boxes with a terrain hit that are not
+  ambiguous. $k/n$: scorable boxes within 3\,m of a victim, with 95\% Wilson
+  interval; this is proximity, not victim identification. Pos.\ err.: mean
+  distance to the nearest victim over scorable boxes. Ambig.: no box / several
+  boxes / box--verdict association unknown. Trunc.: boxes cut by the bottom
+  frame edge.}
+  \label{tab:c01_deslizamento_proj}
   \centering
   \scriptsize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{llccc}
+  \setlength{\tabcolsep}{2.8pt}
+  \begin{tabular}{lcccrc}
     \toprule
-    Hybrid minus & Metric & $\Delta$ [95\% CI] & $p$ & $p_\mathrm{Holm}$ \\
+    Condition & Scorable & $\le$ 3\,m, $k/n$ (\%) [CI] & Pos.\ err.\ (m) & Ambig. & Trunc. \\
     \midrule
-    YOLO-only   & TTD     & $+4.62$ [1.58, 8.12]     & 0.027 & 0.349 \\
-                & Mission & $+7.11$ [1.68, 12.91]    & 0.016 & 0.226 \\
-                & Path    & $+0.22$ [$-0.63$, 1.16]  & 0.749 & 1.000 \\
-    VLM-only    & TTD     & $+1.89$ [$-4.96$, 7.76]  & 0.424 & 1.000 \\
-                & Mission & $+2.90$ [$-5.03$, 10.00] & 0.392 & 1.000 \\
-                & Path    & $+0.09$ [$-0.79$, 1.02]  & 0.970 & 1.000 \\
-    Fixed sweep & TTD     & $+1.57$ [$-2.57$, 5.69]  & 0.622 & 1.000 \\
-                & Mission & $+7.15$ [2.16, 12.45]    & 0.027 & 0.349 \\
-                & Path    & $+2.90$ [2.02, 3.85]     & 0.001 & 0.015 \\
+    Hybrid      & 0  & --                    & --   & 0/7/5  & 1 \\
+    Fixed sweep & 12 & 1/12 (8.3) [1, 35]    & 9.2  & 0/0/0  & 3 \\
+    VLM-only    & 0  & --                    & --   & 12/0/0 & 0 \\
+    YOLO-only   & 12 & 0/12 (0.0) [0, 24]    & 11.9 & 0/0/0  & 2 \\
+    All         & 24 & 1/24 (4.2) [1, 20] & 10.6 & 12/7/5 & 6 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\textbf{Completion: the criterion saturates.} All 48 valid missions met the
-completion criterion, so SR is 100\% in each condition, including the fixed
-sweep and YOLO-only, which accept any detector hit; this campaign cannot tell
-whether the perception strategies differ in success. The 15\,m flight radius
-is also the scoring radius, and every seed placed at least one victim within
-it; since the confirmation-frame poses lay within 0.17\,m horizontally of
-takeoff in all valid missions, a confirmation made near takeoff received credit
-regardless of which person triggered it. The scorer recorded no false positive
-and no unverifiable confirmation, but both counts refer to its own labels, and
-its false-positive branch cannot be reached here because pedestrian positions
-are not recorded at the confirmation frame. We do not claim that the
-conditions perceive equally well, only that this criterion cannot rank them;
-SR remains a valid measure of protocol completion. Every mission recorded the
-confirmation path expected for its condition, which records which components
-confirmed, not which person.
+\begin{figure}[t]
+    \centering
+    \figorph{figures/fig3_confirmacao_c01.pdf}{4.2cm}
+    \caption{Confirmation frame of \texttt{run\_015\_4} (fixed sweep, seed 4):
+    the YOLO box (confidence 0.77) projects 1.58\,m from the nearest victim,
+    yet it covers a standing pedestrian beside the lying victim.}
+    \label{fig:confirmacao}
+\end{figure}
 
-\textbf{Time, steps, and path.} Hybrid had the longest mean TTD (21.1\,s) and
-mission time (29.0\,s): it was 4.6\,s slower to detect than YOLO-only, and its
-mission time exceeded YOLO-only and the fixed sweep by about 7\,s with
-intervals above zero, but none of these contrasts survives the Holm correction
-(Table~\ref{tab:contrasts}), and the contrasts against VLM-only include zero.
-These are whole-mission observations and do not isolate the time spent in VLM
-reasoning. All 36 agent missions used the same five tool calls
-(\tool{get\_drone\_status}, \tool{takeoff}, \tool{search\_for\_target},
-\tool{land}, \tool{complete\_task}), so the runs do not exercise adaptive
-replanning and there is nothing to test between agent conditions; the fixed
-sweep stopped after $4.2\pm3.2$ scripted points, a different operation. The
-agent conditions had longer mean 3-D paths than the fixed sweep (6.9--7.1\,m
-against 4.2\,m), which uses a different takeoff and scan profile; the Hybrid
-minus Fixed sweep path contrast is the only one in the family that survives
-the correction ($+2.90$\,m, $p_\mathrm{Holm}=0.015$).
-
-\textbf{VLM cost and confirmation semantics.} YOLO-only used five planning
-attempts and zero vision attempts per mission. Hybrid made 2.2 vision attempts
-per mission (7.2 attempts including planning) and VLM-only 3.2 (8.3 including
-planning), i.e., 1.0 fewer vision attempts for Hybrid (95\% bootstrap
-intervals for the means [1.6, 2.8] and [2.4, 4.0]); we ran no paired test of
-the attempt counts, departing from the protocol's plan, so the difference is
-descriptive. Attempt latency, pooled over 86 Hybrid, 99 VLM-only, and 60
-YOLO-only HTTP attempts, had medians of 1.6--2.7\,s and 95th percentiles of
-5.3--8.6\,s; latency is wall-clock and mission time is in simulation seconds
-(the simulation ran at about $0.6\times$ real time), so the two are not
-directly comparable. The equal completion rates and the descriptive counts do
-not establish noninferiority within the prespecified 10-percentage-point
-margin or a reduction in VLM calls, so H1 remains open; H2 and H3 cannot be
-assessed because SR is saturated and the false-positive branch is unreachable.
-The conditions also differ in what ``confirmed'' means: Hybrid and VLM-only ask
-the VLM whether the frame shows a lying person, as the operator asked, whereas
-YOLO-only and the fixed sweep accept any detection with confidence at or above
-0.5. Among ten animated pedestrians, only Hybrid and VLM-only could in
-principle separate a victim from a pedestrian, and the present scoring cannot
-show whether they do.
-
-\textbf{Rescoring and lessons.} The next step is offline rescoring from the
-retained frames, poses, and verdicts: for YOLO confirmations, projecting the
-detected instance; for VLM confirmations, first identifying which person the
-frame-level verdict refers to, since the verdict is not tied to a box.
-Coverage and ambiguous cases will be reported separately, and the outcome is
-not guaranteed. The two missions lost to HTTP~503 exposed a client that
-rotated its key pool on rate-limit and authentication errors but not on server
-errors, which we corrected; a campaign whose agent depends on a hosted model
-should log infrastructure failures separately from mission outcomes, as the
-protocol does.
+\textbf{Projection criterion.} The re-scoring can score 24 of the 48
+confirmations: Hybrid has none (seven frames with several boxes and five single
+boxes whose association with the verdict is unknown) and VLM-only returns no box
+(Table~\ref{tab:c01_deslizamento_proj}). Of the 24 scorable boxes, 1 lies
+within 3\,m of a victim, 1/24 (4.2\%, interval 1--20\%), against 100\% under
+the protocol. The two YOLO conditions have 12 scorable boxes each; their mean distance to
+the nearest victim is 9.2\,m (fixed sweep) and 11.9\,m (YOLO-only). The single
+box within 3\,m, from the fixed sweep, covers a standing pedestrian beside the
+lying victim (Fig.~\ref{fig:confirmacao}). Without truncated boxes the fraction
+is 1/19, and admitting the box chosen for each Hybrid confirmation, 2 of 36
+boxes lie within 3\,m (5.6\%).

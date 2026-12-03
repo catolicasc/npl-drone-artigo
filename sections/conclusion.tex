@@ -3,17 +3,14 @@
 
 MissionAgent executes natural-language UAV missions through a VLM that selects
 tools and decides completion while motion tools project setpoints onto the
-configured altitude and radius limits. In a 48-mission closed-loop study in a
-simulated landslide, every valid mission met the distance-based completion
-criterion, so success rate did not separate the Hybrid, VLM-only, YOLO-only,
-and Fixed sweep conditions. Hybrid saved about one VLM vision attempt per
-mission relative to VLM-only (7.2 against 8.3 HTTP attempts in total) at the
-cost of roughly 7 simulation seconds of mission time relative to YOLO-only, and
-only its path-length contrast with the fixed sweep survived the Holm
-correction; H1 therefore remains open. The immediate next step is offline
-target localization and rescoring of the retained imagery, followed by a second
-campaign with victims beyond the confirmation radius, recorded pedestrian
-positions, and larger samples; further directions are measuring GPU load and
-guard interceptions, longer missions, transfer to physical platforms with the
-same tool interface, and scenarios with obstacles, weather, and sensor
-degradation.
+configured altitude and radius limits. In a 48-mission closed-loop study of
+person search in a simulated landslide, every mission met the distance-based
+completion criterion, so success rate did not separate the four conditions. A
+supplementary projection places only 1 of 24 scorable boxes within 3\,m of a
+victim, and that box covers a pedestrian. Descriptively, Hybrid made 1.0 fewer
+VLM vision attempts per mission than VLM-only and took about 7 simulation
+seconds longer than YOLO-only; H1 remains open. The next step is a second campaign with a
+semantic per-instance target, a structured verdict--box return, synchronized
+6-DoF pose and per-frame ground truth, and victims beyond the initial radius;
+further directions are GPU load, guard interceptions, and transfer to physical
+platforms.

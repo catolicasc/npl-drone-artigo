@@ -1,55 +1,57 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Unmanned Aerial Vehicles (UAVs) support search-and-rescue (SAR) operations by
-inspecting hazardous or inaccessible areas, but most UAV missions still depend
+Unmanned Aerial Vehicles (UAVs) can inspect hazardous or inaccessible areas, but
+most UAV missions still depend
 on continuous human supervision: the operator plans, monitors, interprets
 sensor data, and adapts execution as the situation changes. Large Language
 Models (LLMs) and Vision-Language Models (VLMs) let operators state objectives
 in natural language~\cite{zhang2024vlm}, and Vision-Language-Action (VLA)
 models unify perception, language, and action~\cite{sapkota2025vla}, but
 understanding an instruction is only the first step toward autonomous
-execution. Search missions are iterative: new observations, navigation
-failures, and evidence collected in flight change the mission state, so the
-vehicle must decide which capability to invoke next. Conventional pipelines
-chain planning, navigation, and perception in a fixed sequence. Aerial VLA
+execution. Search missions are iterative: observations collected in flight change the
+mission state, so the vehicle must decide which capability to invoke next, and
+conventional pipelines chain planning, navigation, and perception in a fixed
+sequence. Aerial VLA
 systems such as UAV-VLA~\cite{sautenkov2025uavvla} generate flight plans from
-text offline rather than executing in closed loop under sensor feedback, and
-language-driven robotic systems that translate instructions into commands or
+text offline rather than executing in closed loop under sensor feedback.
+Language-driven robotic systems that translate instructions into commands or
 plans before execution~\cite{saycan,react,palme,rt2} keep little mission
 context during execution. The central question is therefore \emph{how an
 autonomous UAV can reason about a high-level objective while selecting robotic
 capabilities from new observations, instead of following a predefined
 pipeline}.
 
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\columnwidth]{figures/paradigmas.pdf}
-    \caption{The proposed MissionAgent architecture (a reasoning agent that
-    coordinates robotic capabilities, keeps mission knowledge, and closes the
-    loop on sensor feedback) against a conventional pipeline that executes a
-    predefined sequence of planning, navigation, perception, and task modules.}
-    \label{fig:pipeline_vs_missionagent}
-\end{figure}
-
 This paper proposes \textit{MissionAgent}\footnote{The reference implementation
 is the ROS~2 node \texttt{v2\_vlm\_agent}, available in the project
 repository.}, an agent-based architecture for UAV mission execution from
-natural-language instructions (Fig.~\ref{fig:pipeline_vs_missionagent}): a
-central reasoning agent selects and invokes robotic tools, keeps a short-term
-mission memory, and incorporates sensor feedback in a closed loop, with
-mission-level reasoning separated from platform-specific execution. We report a 48-mission
-closed-loop execution study in a simulated landslide built in NVIDIA Isaac Sim
-with ROS~2 and PX4, in which four conditions (hybrid, VLM-only, and YOLO-only
-perception, and a fixed-sweep baseline) with 12 seeds each run the same search
-task under a distance-based completion criterion
-(Section~\ref{subsec:metrics}). The study quantifies mission and VLM costs and
-shows where the criterion saturates: all 48 valid missions met it, so it does
-not separate the conditions and cannot show that the person found was the
-intended one; detection quality, GPU load, and the interception of unsafe
-actions by the guards are not measured. The contributions are (i)
-MissionAgent, an agent-based architecture that executes natural-language UAV
-missions in closed loop through deterministic tools under action-level safety
-limits, and (ii) a 48-mission closed-loop study of three perception modes and a fixed-sweep
-baseline that quantifies mission and VLM costs and identifies where the
-completion criterion saturates.
+natural-language instructions (Fig.~\ref{fig:arquitetura}): a central VLM
+selects and invokes robotic tools, keeps a short-term mission memory, and
+incorporates sensor feedback in a closed loop, with mission-level reasoning
+separated from platform-specific execution.
+
+\begin{figure}[t]
+    \centering
+    \figorph{figures/fig1_arquitetura.pdf}{4.6cm}
+    \caption{MissionAgent architecture. A tool-calling loop drives the VLM,
+    which invokes deterministic tools over ROS~2/MAVROS behind serial safety
+    guards; PX4 SITL and Isaac Sim provide the autopilot and the simulated
+    world.}
+    \label{fig:arquitetura}
+\end{figure}
+
+We evaluate it in a 48-mission closed-loop execution study of person search in a
+simulated landslide built in NVIDIA Isaac Sim with ROS~2 and PX4. Four
+conditions (hybrid, VLM-only, and YOLO-only perception, and a fixed-sweep
+baseline) with 12 seeds each run the same task under a distance-based
+completion criterion (Section~\ref{subsec:metrics}), and a supplementary offline
+re-scoring projects each confirmed detection box onto the terrain
+(Section~\ref{subsec:projection}). The contributions are (i) MissionAgent, an
+architecture that executes natural-language UAV missions in closed loop through
+deterministic tools under action-level safety limits; (ii) this
+study, which quantifies mission and VLM costs of three
+perception modes against a fixed sweep, and shows where the spatial criterion
+saturates: 48 of 48 missions succeed under the protocol, yet 1 of 24 scorable
+boxes lies within 3\,m of a victim under the projection; and (iii) a
+supplementary re-scoring method with declared association rules, together with
+the diagnosis that guides the next campaign.

@@ -1,0 +1,43 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{Saturation and contrast.} The protocol criterion saturates: 48 of 48
+missions succeed because the 15\,m scoring radius contains a victim from
+takeoff, and a confirmation made on the spot receives credit whichever person
+triggered it. Re-scoring the same missions by target projection yields 1/24
+scorable boxes within 3\,m of a victim, and the remaining 24 of 48 confirmations are
+ambiguous or have no box. The two figures answer different questions: the first
+measures completion of the protocol, the second the spatial proximity of the
+confirmed box to a victim. Success under the first therefore does not show that
+a victim was found, and the contrast is the central result of this campaign.
+
+\textbf{Diagnosis.} The only box within 3\,m covers a standing pedestrian next
+to the victim, so even this hit is not a confirmation of the lying person. The
+data are consistent with agents that confirm a person in the first views from
+takeoff, but they do not establish it: the projection does not estimate
+identification per instance and cannot rank the four conditions on this metric,
+because the denominators differ (Hybrid and VLM-only have no scorable box) and
+the interval at 24 boxes is wide. The sensitivity checks (1/19 without truncated
+boxes; 2/36 admitting the Hybrid box that the agent chose) do not change the
+reading. The estimates carry the limitations of
+Section~\ref{subsec:projection}: a level drone, an assumed PX4--Isaac frame
+alignment, the box foot as the ground point, and pedestrian spawn positions as a
+weak reference for moving people.
+
+\textbf{Path to the second campaign.} A second campaign needs a target that is
+semantic and per instance. The agent should return a structured verdict tied to
+one box in the same frame (posture, description, and abstention), the pose should
+be a synchronized 6-DoF estimate with the camera calibration, the ground truth
+should be recorded per frame and per instance, including pedestrian positions,
+and the victims should lie beyond the initial scoring radius so that a
+confirmation near takeoff cannot score.
+
+\textbf{Costs and open hypotheses.} Hybrid made 7.2 VLM HTTP attempts per
+mission against 8.3 for VLM-only, at about 7 simulation seconds more mission time
+than YOLO-only. Equal completion rates and descriptive counts do not establish
+non-inferiority within the prespecified 10-percentage-point margin or a reduction
+in VLM calls, so H1 remains open; H2 and H3 cannot be assessed because SR
+saturates and the false-positive branch is unreachable. The conditions also
+differ in what ``confirmed'' means: Hybrid and VLM-only ask the VLM whether the frame
+shows a lying person, whereas the other two accept any detection with
+confidence at or above 0.5.
