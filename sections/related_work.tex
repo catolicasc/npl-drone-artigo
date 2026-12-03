@@ -140,8 +140,9 @@ agent and the guards: it plans from a world-model snapshot and can replan after
 a tool failure, and it reports preliminary qualitative results. Patrol Agent has the
 cascade but no accessible numbers. WareFly-VLA has the task and the
 simulator but evaluates in open loop. OnFly has stronger guards and memory
-but no detector and no tools, and its tasks are navigation to people and
-pedestrian following, distinct from victim search. The hybrid cascade itself is not
+but no detector and no tools, and its tasks include navigation to people,
+pedestrian following, corridor navigation, and precision navigation, which
+differ from victim search. The hybrid cascade itself is not
 new. What is missing for UAVs is a closed-loop measurement of detector-only,
 VLM-only and hybrid perception against a fixed-sweep baseline. Our study
 (Sections~\ref{sec:methodology} and~\ref{sec:results}) reports completion, time to detection, mission

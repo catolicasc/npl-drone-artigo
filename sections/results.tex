@@ -16,10 +16,10 @@ except the VLM attempt latency, which is wall-clock.
 
 \textbf{Analysis.} The four conditions are compared descriptively across 12
 matched seeds (Section~\ref{subsec:metrics}): tables give the mean and sample
-s.d.\ over missions, and the contrasts are paired by seed, Hybrid minus each
-other condition. The contrasts are post hoc and exploratory. TTD, steps, mission
-time, and path use the paired Wilcoxon signed-rank test, and SR uses Fisher's
-exact test; the bootstrap intervals in Table~\ref{tab:contrasts} are pointwise
+s.d.\ over missions. Each contrast is Hybrid minus another condition, and all
+are post hoc and exploratory. For TTD, steps, mission time, and path they are
+paired by seed and use the Wilcoxon signed-rank test. The three SR contrasts
+use Fisher's exact test. The bootstrap intervals in Table~\ref{tab:contrasts} are pointwise
 and unadjusted. Holm's correction covers the family of 15 comparisons, but SR
 (Fisher's exact test, $p=1$ against every condition) and steps (all
 $p_\mathrm{Holm}=1.00$) are in the family but not listed in

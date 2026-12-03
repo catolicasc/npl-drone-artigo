@@ -81,7 +81,7 @@ We report a 48-mission closed-loop execution study in a simulated landslide
 scenario built in NVIDIA Isaac Sim and integrated with ROS~2 and PX4. Four
 conditions with 12 seeds each (hybrid, VLM-only, and YOLO-only perception, and
 a fixed-sweep baseline) run the same search task. A mission meets the
-completion criterion when it records an eligible confirmation with the drone
+completion criterion when it records an eligible confirmation (defined in Section~\ref{subsec:metrics}) with the drone
 within 15\,m horizontally of a mapped victim and finishes with a successful
 \texttt{complete\_task} within 600 simulation seconds. The
 study quantifies mission and VLM costs (VLM HTTP attempts, attempt latency, mission time,

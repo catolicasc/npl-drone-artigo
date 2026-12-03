@@ -49,9 +49,9 @@ The agent exposes the following capabilities as tools:
   \item \texttt{scan\_for\_people}: rotates the vehicle in yaw over a configurable
         number of sweeps and step angles, running person detection at each
         orientation; optionally stops at the first detection.
-  \item \texttt{search\_for\_target}: closed-loop search that varies yaw, runs
-        the detector on the sampled frames of the active perception mode and, on a candidate, asks the VLM to confirm
-        it against the target description given by the operator; it returns
+  \item \texttt{search\_for\_target}: closed-loop search that varies yaw and
+        applies the active perception mode to the frames sampled during the yaw
+        search, checking the target description given by the operator; it returns
         when the target is confirmed or on search timeout, low battery, lost
         connection, or exhausted sweeps.
   \item \texttt{takeoff}, \texttt{goto\_position}, \texttt{goto\_relative},
@@ -229,9 +229,17 @@ mission records an eligible confirmation with the drone within 15\,m
 (horizontal distance) of a mapped victim at the frame that triggered it, and
 finishes with a successful \texttt{complete\_task} within 600 simulation
 seconds. The same record is kept for the fixed-sweep script.
-A confirmation means YOLO detection
-with confidence at or above 0.5 (YOLO-only and fixed sweep), a VLM
-\texttt{found} verdict (VLM-only), or both (Hybrid). The scorer compares the
+An eligible confirmation is a
+positive observation (\texttt{found} true) from a successful detection-tool
+result that carries the evidence required by the active perception mode. For
+YOLO-only and the fixed sweep, the evidence is a YOLO box with numeric
+confidence of at least 0.5, and a record that also carries a VLM confirmation
+is ineligible. For VLM-only and Hybrid, it is a VLM confirmation; in Hybrid, a
+YOLO candidate triggers the VLM query, and a candidate without VLM confirmation
+is not scored. The pose is a separate step: the
+distance rule needs a measured pose with finite horizontal coordinates at the
+confirmation frame. An eligible confirmation without such a pose has no spatial class
+and cannot make the mission successful. The scorer compares the
 drone pose with the victim positions the simulator writes at spawn. It does not
 identify which person triggered the confirmation. A confirmation farther than
 15\,m from every victim is a false positive when the scene has no pedestrians;
@@ -244,7 +252,8 @@ branch is unreachable in this scenario. We report, per condition:
         95\% Wilson confidence intervals.
   \item \textbf{Time to detection (TTD)}: simulation seconds (\texttt{/clock})
         from the started event of the mission event log to the first eligible confirmation
-        frame, over successful missions.
+        frame, over successful missions. That frame is not necessarily the one
+        that satisfies the distance rule.
   \item \textbf{Steps}: tool calls until \texttt{complete\_task} (scripted
         points for the fixed sweep; the two count different operations, so
         the contrast exported for steps is mechanical and we do not interpret
@@ -267,12 +276,12 @@ resamples) over missions, and SR uses a Wilson interval. The protocol
 planned Fisher's exact test for SR against Hybrid, with Holm's correction, and
 Mann--Whitney $U$ for TTD, steps, and calls. Those tests ignore the seed
 blocking, and with constant series they are degenerate. We therefore analyze
-the 12 matched seeds descriptively and with paired contrasts, Hybrid minus
-each other condition: mean difference, bootstrap interval over pairs, and
-Wilcoxon signed-rank $p$, with Holm's correction over the family of 15
-comparisons (three contrasts, five metrics). The four quantitative outcomes
-(TTD, steps, mission time, path) use the paired Wilcoxon test, and the three SR
-contrasts use Fisher's exact test; the bootstrap intervals in the tables are
+the 12 matched seeds descriptively and with contrasts of Hybrid minus
+each other condition. For the four quantitative outcomes (TTD, steps, mission
+time, path) the contrasts are paired by seed: mean difference, bootstrap
+interval over pairs, and Wilcoxon signed-rank $p$. The three SR contrasts use
+Fisher's exact test. Holm's correction covers the family of 15
+comparisons (three contrasts, five metrics). The bootstrap intervals in the tables are
 pointwise and unadjusted. The family includes the steps contrasts even though
 the fixed sweep and the agents count different operations. The contrasts are post hoc
 and exploratory, and TTD pairs only seeds in which both conditions succeeded.
