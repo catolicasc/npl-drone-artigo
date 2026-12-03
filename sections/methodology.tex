@@ -19,10 +19,11 @@ task, the current mission memory, and the available tools to the VLM and
 receives a tool call (or a final answer). The tool is executed deterministically
 against the robotic stack, its result is appended to the conversation, and the
 cycle repeats until the agent invokes \texttt{complete\_task} or a maximum
-number of steps is reached. A short-term mission memory accumulates the home
-pose, the most recent actions, and the visual findings observed during flight.
-Fig.~\ref{fig:arquitetura} shows the complete architecture, from the
-natural-language task input to the robotic stack.
+number of steps (25 in the reference configuration) is reached. A short-term
+mission memory accumulates the home pose, the target description and its
+confirmation state, the most recent actions, and the visual findings observed
+during flight. Fig.~\ref{fig:arquitetura} shows the complete architecture,
+from the natural-language task input to the robotic stack.
 
 \begin{figure}[t]
     \centering
@@ -46,62 +47,102 @@ The agent exposes the following capabilities as tools:
   \item \texttt{scan\_for\_people}: rotates the drone in yaw over a configurable
         number of sweeps and step angles, running person detection at each
         orientation; stops early when a person is found when requested.
+  \item \texttt{search\_for\_target}: closed-loop search that varies yaw, runs
+        the detector on every frame and, on a candidate, asks the VLM to confirm
+        it against the target description given by the operator; it returns
+        when the target is confirmed or on search timeout, low battery, lost
+        connection or exhausted sweeps.
   \item \texttt{takeoff}, \texttt{goto\_position}, \texttt{goto\_relative},
         \texttt{set\_yaw}, \texttt{rotate\_yaw}, \texttt{hover}: movement
         commands published as local setpoints to MAVROS.
-  \item \texttt{land}: landing command, always available as a safety action even
-        when MAVROS reports disconnected.
+  \item \texttt{land}: landing command, accepted after the target has been
+        confirmed or when explicitly forced as an emergency action.
+  \item \texttt{safe\_abort}: safety termination (return-to-launch with
+        fallback to landing) that ends the mission as a controlled failure.
   \item \texttt{complete\_task}: terminates the mission cycle.
 \end{itemize}
+
+The division of labor between the reasoning layer and the tool layer is
+explicit. The VLM decides which tool to invoke and with which arguments, reads
+the returned results, and decides when the mission is complete; it never
+publishes setpoints or detections itself. Tools execute deterministically:
+movement tools clamp setpoints to the geometric limits, detection runs the
+local detector, and the landing policy can refuse a landing request based on
+mission state. Every tool result is appended to the conversation and to the
+mission memory, which is what the next reasoning step observes. Invalid
+requests are rejected with a diagnostic message, whereas geometrically
+out-of-range setpoints are clamped to the admissible flight envelope before
+execution.
 
 \subsection{Safety limits}
 \label{subsec:safety}
 
-All movement tools enforce three safety limits before publishing a setpoint:
-a minimum altitude, a maximum altitude, and a maximum horizontal radius around
-the home position. Any requested setpoint that would exceed these limits is
-rejected with a diagnostic message indicating the violated bound, and no
-command is sent to the autopilot. Movement tools also refuse to act when MAVROS
-reports the autopilot as disconnected; \texttt{land} is the only exception and
-remains available as a safety action. In the reference configuration the agent
-operates between $0.5$\,m and $10$\,m of altitude and within a $15$\,m radius
-around the home position; all three bounds are ROS~2 parameters and can be
-adjusted for a given experiment without code changes.
+All movement tools enforce three geometric limits before publishing a
+setpoint: a minimum altitude, a maximum altitude, and a maximum horizontal
+radius around the home position. A requested setpoint outside these bounds is
+projected back onto the allowed envelope rather than executed as asked: the
+horizontal component is scaled to the radius boundary and the altitude is
+clipped to its range, so no published command can violate the envelope, and
+the tool result reports the active limits so that the agent can reason about
+the correction. Movement tools refuse to act when MAVROS reports the autopilot
+as disconnected. A regular \texttt{land} is accepted only after the target has
+been confirmed, which prevents the agent from ending a search prematurely;
+emergency termination is handled by \texttt{safe\_abort}, which stops setpoint
+streaming and commands return-to-launch with automatic fallback to landing,
+and by \texttt{land} with \texttt{force=true}. In the reference configuration
+the agent operates between $0.5$\,m and $10$\,m of altitude and within a
+$15$\,m radius around the home position; all three bounds are ROS~2 parameters
+and can be adjusted for a given experiment without code changes.
 
 \subsection{Simulation environment}
 \label{subsec:simulation}
 
 The system is evaluated in simulation using NVIDIA Isaac Sim with the Pegasus
-extension, PX4 SITL as the autopilot, and MAVROS as the ROS~2 bridge. The
-simulated world is a flat scenario populated with a configurable number of
-person assets placed at ground level, intended to stand in for individuals to
-be located during a mission. A single quadrotor (model \texttt{iris}) is
-spawned at the origin with a forward-facing, downward-tilted camera that
-publishes an RGB image stream consumed by the perception tools.
-Fig.~\ref{fig:ambiente} shows the simulated drone and a person asset in the
-environment.
+extension, PX4 SITL (PX4-Autopilot v1.14.4) as the autopilot, and MAVROS as
+the ROS~2 bridge over Fast DDS. A single quadrotor (model \texttt{iris})
+spawns at the origin carrying a forward-facing RGB-D camera tilted
+$25^{\circ}$ downward that publishes a $960\times540$ RGB stream at 15\,Hz on
+\texttt{/drone/camera/image\_raw}, consumed by the perception tools; a
+32-channel rotating LiDAR and a downward range finder are also published as
+ROS~2 topics and reserved for the obstacle guard (future work).
+Fig.~\ref{fig:ambiente} shows the simulated vehicle and a recorded person
+detection from the onboard camera.
+
+Two worlds are available. The pilot evaluation reported in
+Section~\ref{sec:results} used a flat scenario in which ten person assets are
+spawned within a $40$\,m~$\times$~$40$\,m area centered at the origin and
+animated with a wandering routine, standing in for individuals moving through
+the search area; people spawn over the whole area while flight is limited to a
+$15$\,m radius, so the effective search volume is the part of the spawn area
+within camera reach at the mission altitude. The current reference world is a
+$160$\,m~$\times$~$120$\,m landslide scenario generated procedurally (terrain,
+debris block, collapsed house, overturned pickup, rubble piles and a tree line)
+with mesh collision for the vehicle and a navigation mesh for animated
+pedestrians, in which a seeded set of static person assets (``victims'') is
+placed in named zones of the terrain using its height map.
+% TODO(c01): a campanha c01 roda nos dois cenarios (A plano, B deslizamento).
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.8\columnwidth]{figures/drone.png}\\
-    \vspace{0.3em}
-    \includegraphics[width=0.8\columnwidth]{figures/pessoa.png}
-    \caption{Simulated environment. Top: the quadrotor used in the missions.
-    Bottom: a person asset placed in the world, the target of the
-    person-detection capabilities.}
+    \begin{subfigure}[b]{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/drone_d455.jpg}
+        \caption{}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/deteccao_yolo.png}
+        \caption{}
+    \end{subfigure}
+    \caption{MissionAgent in action. (a) The simulated quadrotor (Iris with
+    an Intel RealSense D455 camera model). (b) Onboard camera frame with a
+    recorded person detection (green box, detector confidence 0.81), taken
+    from the mission evidence log.}
     \label{fig:ambiente}
 \end{figure}
 
-% TODO(decision): descrever o cenário como SAR motivado ou genérico? Atualmente
-% o texto fala em "indivíduos a serem localizados", evitando afirmar SAR sem
-% lógica específica no código.
-
 \subsection{Experimental protocol}
 \label{subsec:protocol}
-
-% TODO(evidence): esta subseção descreve o protocolo planejado. Antes de citar
-% resultados, é necessário registrar execuções com manifests, logs e métricas
-% (ex.: taxa de detecção, latência por passo, número de passos até localização).
 
 For each mission, the operator issues a natural-language instruction specifying
 the search objective and any movement constraints, for example:
@@ -113,6 +154,110 @@ you find one}
 
 The agent is then expected to plan and execute the mission autonomously: arm and
 take off, rotate to observe the scene, invoke the person-detection tools, and
-report its findings before landing. A mission is considered
-successful when the agent locates at least one person and terminates with
-\texttt{complete\_task} within the step budget.
+report its findings before landing. A mission is considered successful when the
+agent locates at least one person and terminates with \texttt{complete\_task}
+within the step budget.
+
+% PILOTO(2026-10): protocolo da avaliacao piloto (fonte: missionagent_uav_search.pdf).
+% TODO(c01): substituir pelo protocolo c01 (4 condicoes x 2 cenarios x 10 seeds).
+The pilot evaluation compares two conditions: (i) MissionAgent (full system:
+VLM reasoning with local YOLO detection and optional VLM confirmation) and
+(ii) a fixed-pipeline baseline that executes a predetermined full-sweep
+takeoff--scan--land sequence with no language model in the loop. All
+conditions run at a fixed population density of ten people in the world, with
+randomized person placement per mission: nine completed missions for
+MissionAgent and five for the baseline, of which two were excluded from
+analysis due to autopilot connection dropouts between consecutive missions
+($n=3$ analyzed). The agent operates under a budget of 25 tool calls per
+mission and the safety limits of Section~\ref{subsec:safety}. Every mission
+event is persisted to an experiment database keyed by condition and run
+index. Table~\ref{tab:params} records the implementation parameters of the
+pilot evaluation.
+
+\begin{table}[t]
+  \caption{Implementation parameters recorded for the pilot evaluation
+  (October 2026).}
+  \label{tab:params}
+  \centering
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Component & Configuration \\
+    \midrule
+    VLM & GLM-4.5V (hosted API) \\
+    Sampling params & not logged (see Section~\ref{subsec:limitations}) \\
+    Detector & YOLOv8n, confidence 0.35 \\
+    Simulator & Isaac Sim 6.0.1, Pegasus \\
+    Autopilot & PX4-Autopilot v1.14.4 (SITL) \\
+    Middleware & ROS~2, Fast DDS, MAVROS \\
+    Camera & $960\times540$ at 15\,Hz, $25^{\circ}$ down \\
+    Budget & 25 actions per mission \\
+    Flight limits & 0.5--10\,m altitude, 15\,m radius \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Metrics}
+\label{subsec:metrics}
+
+Mission outcomes are evaluated under two explicitly defined criteria:
+
+\begin{itemize}
+  \item \textbf{Self-reported success}: the agent terminated the mission
+        through \texttt{complete\_task} with its own success flag set.
+  \item \textbf{Detection-evidenced success}: the mission record contains at
+        least one detection event (a \texttt{scan\_for\_people} or
+        \texttt{detect\_person\_in\_frame} result reporting a detection)
+        \emph{and} the mission terminated within the action budget.
+\end{itemize}
+
+A recorded detection evidences that the detection tool fired on a camera frame
+with confidence above threshold; detections are not validated against
+simulator ground truth in the pilot evaluation
+(Section~\ref{subsec:limitations}). We report, per condition:
+
+\begin{itemize}
+  \item \textbf{Success rate}: fraction of missions successful under each
+        criterion above (unitless, reported with 95\% Wilson confidence
+        intervals).
+  \item \textbf{Actions to completion}: recorded high-level action events per
+        mission (VLM tool calls for MissionAgent; scripted actions for the
+        fixed baseline).
+  \item \textbf{Mission duration}: wall-clock time from mission start to
+        termination (seconds).
+  \item \textbf{Time to first detection}: wall-clock time from takeoff to the
+        first recorded detection event (seconds; defined only for missions
+        with a recorded detection, reported separately).
+\end{itemize}
+
+Spatial detection accuracy against simulator ground truth was not recorded in
+the pilot evaluation because runtime ground-truth instrumentation of person
+positions was not in place; the current implementation records the spawn
+position of every person and scores a detection as true when the vehicle is
+within 15\,m of a real person, which is the criterion of the planned campaign.
+
+\subsection{Limitations and threats to validity}
+\label{subsec:limitations}
+
+The pilot evaluation is conducted entirely in simulation, at a single
+population density, with a modest number of missions per condition, and
+without an ablation of the perception backend; density effects, larger
+samples, and the detector-only and VLM-only ablations are the object of the
+planned campaign. The world does not model wind, sensor failure, GPS denial,
+or adverse illumination, and people wander over a flat, obstacle-free area;
+these simplifications bound the transfer of conclusions to physical SAR
+operations. The scenario is motivated by search and rescue but is not a SAR
+system: there is no injury triage or rescue logic; the task is locating
+people. Reasoning depends on a third-party VLM subject to availability,
+latency variation, and sampling nondeterminism; randomization of person
+placement and repeated missions bound this variance empirically. The
+evaluation does not test adaptive replanning: instructions were
+single-objective and no perturbation was applied during execution, so
+adaptivity is an architectural property, not an experimentally demonstrated
+one. VLM sampling parameters (e.g., temperature) were not logged during the
+pilot runs and are declared as a reproducibility limitation. The safety
+envelope is geometric (altitude and radius) and does not reason about dynamic
+obstacles. Finally, the raw event database of the pilot runs was not
+preserved; the figures reported in Section~\ref{sec:results} are those of the
+October 2026 evaluation and will be superseded by the planned campaign, whose
+per-mission manifests are versioned with the code.

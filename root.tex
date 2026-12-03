@@ -48,14 +48,11 @@ An Agent-Based Architecture for Autonomous UAV Search-and-Rescue Missions Using 
 }
 
 
-\author{Marco Antonio Simoes Teixeira $^{1}$ and Luiz Almeida Júnior$^{2}$% <-this % stops a space
-\thanks{*This work was not supported by any organization}% <-this % stops a space
-\thanks{$^{1}$Albert Author is with Faculty of Electrical Engineering, Mathematics and Computer Science,
-        University of Twente, 7500 AE Enschede, The Netherlands
-        {\tt\small albert.author@papercept.net}}%
-\thanks{$^{2}$Bernard D. Researcheris with the Department of Electrical Engineering, Wright State University,
-        Dayton, OH 45435, USA
-        {\tt\small b.d.researcher@ieee.org}}%
+\author{Luiz Almeida Júnior$^{1}$ and Marco Antonio Simoes Teixeira$^{2}$% <-this % stops a space
+\thanks{$^{1}$L. Almeida Júnior is with Pontifícia Universidade Católica do Paraná (PUCPR), Brazil
+        {\tt\small almeida.luiz@pucpr.edu.br}}%
+\thanks{$^{2}$M. A. S. Teixeira is with Pontifícia Universidade Católica do Paraná (PUCPR), Brazil
+        {\tt\small marco.simoes@pucpr.edu.br}}%
 }
 
 
@@ -84,14 +81,23 @@ from platform-specific control. A central reasoning agent
 coordinates robotic tool invocations, maintains mission context,
 and incorporates sensor feedback through a closed-loop decision
 process, without relying on predefined execution pipelines. We
-evaluate MissionAgent in simulated scenarios built in NVIDIA
-Isaac Sim and integrated with ROS~2 and PX4.
-% TODO(evidência): preencher com os resultados reais quando os
-% experimentos forem executados (ex.: taxa de conclusão de missão,
-% latência de replanejamento, comparação com pipeline fixo, ablações).
-
+report a preliminary evaluation of MissionAgent in simulated scenarios built
+in NVIDIA Isaac Sim and integrated with ROS~2 and PX4. In nine search missions
+at a fixed population density, the agent self-reported success in every
+mission, while event-log evidence confirmed person detection in only 44\% of
+them, a two-fold overreport that motivates anchoring the evaluation of
+LLM-driven robots on tool-level evidence rather than on the model's own
+verdict; under the same evidence criterion, a fixed-sweep baseline without
+language reasoning detected a person in one of three missions.
+% PILOTO(2026-10): numeros da avaliacao piloto de outubro (fonte:
+% missionagent_uav_search.pdf; dados brutos nao recuperaveis).
+% TODO(c01): substituir pelos resultados da campanha c01 (runs/c01_*).
 
 \end{abstract}
+
+\noindent\textbf{\textit{Index Terms}}---autonomous aerial vehicles,
+vision-language models, LLM-based agents, search missions, robotics
+simulation, PX4.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -99,10 +105,9 @@ Isaac Sim and integrated with ROS~2 and PX4.
 \input{sections/introduction}
 \input{sections/related_work}
 \input{sections/methodology}
-
-\subsection{Referencia}
-
-% Exemplo de como referenciar um artigo \cite{hofmann2020robotic} ou como citar vários ao mesmo tempo \cite{moshayedi2019agv,zhang2023automated,pakdaman2009design}, lembrando que é preciso que os trabalhos estejam devidamente adicionados no arquivo ref.bib. 
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
 
 
 

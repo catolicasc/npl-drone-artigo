@@ -1,0 +1,39 @@
+\section{Discussion}
+\label{sec:discussion}
+
+% PILOTO(2026-10): transcrito de missionagent_uav_search.pdf. TODO(c01): revisar
+% as tres afirmacoes contra os resultados da campanha c01.
+
+The results support three claims, within the bounds of
+Section~\ref{subsec:limitations}.
+
+\textbf{Self-report is not evidence.} The agent declared every mission
+successful, yet 56\% of missions ended without any recorded detection. The
+agent's \texttt{complete\_task} verdict reflects the VLM's belief that the
+mission was fulfilled, not a verified world state. This gap is the paper's
+central empirical contribution: evaluations of LLM-driven robots that score
+missions by the model's own completion report can inflate success by a factor
+of two. Anchoring success on tool-level events, such as a detection record
+with pose metadata, is a minimal and reproducible correction, and the planned
+campaign strengthens it with the spawn position of every person as ground
+truth.
+
+\textbf{Where detection actually happens.} Every detection-evidenced success
+was produced by \texttt{scan\_for\_people}, the deterministic sweep tool with
+local YOLO detection, never by free-form VLM inspection. In these runs, the
+contribution of the reasoning layer was deciding when and how to invoke a
+reliable perception capability and terminate the mission afterwards, rather
+than substituting the model's own perception for the detector. This is also
+why the planned campaign compares detector-only, VLM-only and hybrid
+perception under the same protocol, which the related work has not measured
+for UAVs in closed loop (Section~\ref{sec:related}).
+
+\textbf{Reasoning costs time; the comparison stays open.} The fixed pipeline
+completes its sweep in a median of 14\,s versus 80\,s for the agent, the price
+of multi-step VLM deliberation and confirmation. On success rate, the two
+conditions overlap at this sample size (44\% [19, 73] versus 33\% [6, 79]). We
+therefore interpret the comparison as illustrating the execution-time overhead
+of VLM-mediated tool orchestration, rather than demonstrating a performance or
+adaptability advantage over the fixed pipeline. Density sweeps, larger samples,
+and the perception ablation are left to the planned campaign, as recorded in
+Section~\ref{sec:conclusion}.

@@ -1,0 +1,76 @@
+\section{Results}
+\label{sec:results}
+
+% PILOTO(2026-10): secao transcrita de missionagent_uav_search.pdf (27/10/2026).
+% Dados brutos (Postgres experiment_events) nao recuperaveis; ver
+% reviews/comparacao-pdf-inicial-2026-12-03.md. TODO(c01): substituir pelas
+% tabelas geradas por agregar_runs.py sobre runs/c01_percepcao_hibrida.
+
+Table~\ref{tab:outcomes} summarizes mission outcomes for both conditions of
+the pilot evaluation; Table~\ref{tab:efficiency} reports efficiency metrics
+for completed missions. Success is reported under two criteria: self-reported
+(the agent's own task-completion verdict) and detection-evidenced (at least
+one person detection recorded in the mission event log), which is the
+criterion defined in Section~\ref{subsec:metrics}.
+
+\begin{table}[t]
+  \caption{Mission outcomes at ten people (pilot evaluation): success rate
+  under both criteria with 95\% Wilson confidence intervals. Two baseline
+  missions were excluded due to autopilot connection dropouts between
+  consecutive missions.}
+  \label{tab:outcomes}
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Condition & $n$ & Self-reported & Detection-backed \\
+    \midrule
+    MissionAgent (full) & 9 & 9/9 (100\%) & 4/9 (44\%) \\
+    Fixed pipeline      & 3 & 1/3 (33\%)  & 1/3 (33\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \caption{Efficiency per condition (median [range]) over completed missions:
+  high-level actions, mission duration (s), and time to first detection (s),
+  defined only for missions with a recorded detection.}
+  \label{tab:efficiency}
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Condition & Actions & Duration & 1st detection \\
+    \midrule
+    MissionAgent   & 5 [4--13] & 80 [46--116] & 40 [34--98] \\
+    Fixed pipeline & 2         & 14 [6--14]   & 6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Three observations follow. First, the gap between self-reported and
+detection-evidenced success is the central empirical finding: the VLM agent
+terminated every mission reporting success, yet only 44\% of missions contain
+detection evidence. An evaluation anchored on the agent's own verdict would
+have overreported success by a factor of two. Second, all detection-evidenced
+successes were produced by the deterministic \texttt{scan\_for\_people}
+capability rather than by free-form visual inspection, indicating that the
+reliable perception path is the detector-anchored tool. Third, the fixed
+pipeline is faster per mission (14\,s versus 80\,s median) because it skips
+deliberation entirely, but its coarse coverage yields detection in one of
+three runs under the same world; the confidence intervals of the two
+conditions overlap at this sample size (44\% [19, 73]\% versus 33\%
+[6, 79]\%), so we treat the success-rate difference as indicative, not
+conclusive.
+
+\textbf{Worked example.} A recorded detection-evidenced mission illustrates the
+decision flow. The agent receives the instruction, checks vehicle state
+(\texttt{get\_drone\_status}), and takes off to 2\,m. It runs
+\texttt{scan\_for\_people}; the sweep completes with no detection, and the
+agent runs the scan again. The second sweep detects a person (back-end
+\texttt{yolo+vlm}), with the drone pose recorded at the match. The agent
+requests landing; the landing tool rejects the first request because the
+mission state has not yet registered the finding, the agent retries after the
+state update, lands, and terminates with \texttt{complete\_task}, summarizing
+the executed steps. Every action in this trace is a recorded event in the
+experiment database.

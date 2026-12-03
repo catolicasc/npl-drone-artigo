@@ -2,6 +2,10 @@
 \label{sec:related}
 
 \subsection{Language-model agents for robots}
+Two design patterns precede closed-loop agents: an API library of robot
+primitives that the language model calls~\cite{vemprala2024chatgpt}, and
+code-generating policies that write robot programs directly from
+instructions~\cite{liang2023code}. Both plan before execution.
 Closed-loop agents that let a VLM choose among robot
 primitives and observe the outcome are now established on ground robots.
 COME-robot~\cite{closed2024loop} drives a mobile manipulator with GPT-4V
@@ -41,7 +45,9 @@ and the authors list closed-loop evaluation and safety envelopes as future
 work.
 
 The second group keeps an LLM as a planner over an
-explicit tool interface. Agentic UAVs~\cite{agentic2025uavs} describes
+explicit tool interface. Liu~et~al.~\cite{liu2026natural} translate
+natural-language commands into UAV tasks with semantic interpretation and
+logic-guided planning, without a perception loop. Agentic UAVs~\cite{agentic2025uavs} describes
 tool-calling GPT-4 over ROS~2 and PX4 with a YOLO11 detector and a
 fallen-person scenario, but the reported evaluation is scene classification
 on 44 samples per system rather than executed missions.
@@ -92,7 +98,12 @@ measurements, and PEACE~\cite{peace2026planner} treats detector and VLM as
 alternatives rather than a cascade.
 
 \subsection{Safety of language-driven robots}
-Formal guards act at the action level: Safety Chip~\cite{plug2023safety}
+Surveys of attacks on large VLMs catalog a growing attack surface across
+adversarial prompts, visual perturbations and jailbreaks~\cite{liu2025attacks},
+and of the alignment and evaluation gaps of the models
+themselves~\cite{wu2025survey}; for safety-critical autonomy this motivates
+architectural containment, in which the model proposes and deterministic
+tools dispose. Formal guards act at the action level: Safety Chip~\cite{plug2023safety}
 checks each proposed action against an automaton built from LTL constraints
 and reaches 100\% safety on a Spot robot where natural-language constraints
 alone reach 34\%. For drones, an LLM classifier over generated flight code
