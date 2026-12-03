@@ -1,29 +1,19 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper presented MissionAgent, an agent-based architecture for autonomous
-UAV mission execution from natural-language instructions, and a 48-mission
-closed-loop execution study in a simulated landslide scenario. The study
-compares hybrid, VLM-only, and YOLO-only perception with a fixed-sweep baseline,
-quantifies mission and VLM costs, and identifies where the distance-based
-completion criterion saturates. All 48 valid missions met it, so
-success did not separate the conditions. The Hybrid agent made 7.2 VLM HTTP
-attempts per mission against 8.3 for VLM-only, and its mean mission time was 29.0
-simulation seconds against 21.9 for YOLO-only; in a paired exploratory
-analysis, only the Hybrid--fixed sweep contrast in 3-D path length remained
-significant after Holm correction. H1 (Hybrid SR within 10 percentage points of
-VLM-only with fewer VLM calls) is not established.
-
-Architecturally, the VLM selects tools and supplies their arguments, and
-decides when the mission is complete. Motion tools project position setpoints
-onto the configured altitude and horizontal-radius limits; this guarantee
-covers only the position-setpoint interface.
-
-The next step is offline target localization and rescoring on the retained
-imagery. Following that, a second campaign with victims beyond the initial
-confirmation radius, recorded pedestrian positions, and larger samples can
-test the perception conditions on a criterion that is not saturated. Further
-directions are measuring GPU load and the interception of unsafe actions by the
-guards, longer missions, transfer to physical platforms with the same tool
-interface, and richer scenarios with obstacles, weather, and sensor
+MissionAgent executes natural-language UAV missions through a VLM that selects
+tools and decides completion while motion tools project setpoints onto the
+configured altitude and radius limits. In a 48-mission closed-loop study in a
+simulated landslide, every valid mission met the distance-based completion
+criterion, so success rate did not separate the Hybrid, VLM-only, YOLO-only,
+and Fixed sweep conditions. Hybrid saved about one VLM vision attempt per
+mission relative to VLM-only (7.2 against 8.3 HTTP attempts in total) at the
+cost of roughly 7 simulation seconds of mission time relative to YOLO-only, and
+only its path-length contrast with the fixed sweep survived the Holm
+correction; H1 therefore remains open. The immediate next step is offline
+target localization and rescoring of the retained imagery, followed by a second
+campaign with victims beyond the confirmation radius, recorded pedestrian
+positions, and larger samples; further directions are measuring GPU load and
+guard interceptions, longer missions, transfer to physical platforms with the
+same tool interface, and scenarios with obstacles, weather, and sensor
 degradation.

@@ -27,20 +27,29 @@
 % on the last page of the document
 
 % The following packages can be found on http:\\www.ctan.org
-% The following packages can be found on http:\\www.ctan.org
 \usepackage{graphicx}
 \usepackage{mathptmx} % assumes new font selection scheme installed
-\usepackage{times} % assumes new font selection scheme installed
-\usepackage{amsmath} % assumes amsmath package installed
-\usepackage{amssymb}  % assumes amsmath package installed
-\usepackage{fancyhdr}
-\usepackage{color}
-% \usepackage{hyperref}
-\usepackage{caption}
+\usepackage{amssymb}  % \checkmark da Table I
+\usepackage[T1]{fontenc}
 \usepackage{booktabs}
+% caption: devolve o formato ieeeconf ("Fig. 1." / "TABLE I" + legenda em versalete) que o
+% subcaption sobrescreveria; subcaption so para a Fig. 3.
+\usepackage[labelsep=period,font=footnotesize]{caption}
+\captionsetup[table]{labelsep=newline,justification=centering,textfont=sc}
 \usepackage{subcaption}
 \usepackage{cite}
-\usepackage{adjustbox}
+% \tool: nome de tool em \texttt com quebra de linha permitida apos cada '_'
+\newcommand{\tool}[1]{{\def\_{\textunderscore\allowbreak}\texttt{#1}}}
+
+% \bstctlcite (do IEEEtran.cls) para ieeeconf: so grava \citation no .aux, sem imprimir.
+\makeatletter
+\def\bstctlcite{\@ifnextchar[{\@bstctlcite}{\@bstctlcite[@auxout]}}
+\def\@bstctlcite[#1]#2{\@bsphack
+  \@for\@citeb:=#2\do{%
+    \edef\@citeb{\expandafter\@firstofone\@citeb}%
+    \if@filesw\immediate\write\csname #1\endcsname{\string\citation{\@citeb}}\fi}%
+  \@esphack}
+\makeatother
 
 \title{\LARGE \bf
 An Agent-Based Architecture for Autonomous UAV Search-and-Rescue Missions Using Natural Language Instructions
@@ -56,8 +65,7 @@ An Agent-Based Architecture for Autonomous UAV Search-and-Rescue Missions Using 
 
 
 \begin{document}
-
-
+\bstctlcite{IEEEexample:BSTcontrol}
 
 \maketitle
 \thispagestyle{empty}
@@ -67,34 +75,29 @@ An Agent-Based Architecture for Autonomous UAV Search-and-Rescue Missions Using 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{abstract}
 
-Autonomous unmanned aerial vehicles (UAVs) support
-search-and-rescue (SAR) operations, yet most systems still
-depend on continuous human supervision to adapt mission
-execution as new observations emerge. Large Language Models
-(LLMs) and Vision-Language Models (VLMs) allow operators to
-specify missions in natural language, but translating
-high-level objectives into context-aware autonomous execution
-remains an open problem. This paper presents MissionAgent, an
-agent-based architecture that separates mission-level reasoning
-from platform-specific control. A central reasoning agent
-selects and invokes robotic tools, maintains a short-term mission memory,
-and incorporates sensor feedback through a closed-loop decision
-process, without relying on a predefined execution pipeline. We
-report a 48-mission closed-loop execution study in a simulated landslide
-scenario built in NVIDIA Isaac Sim and integrated with ROS~2 and PX4, with four
-conditions and 12 seeds each: hybrid perception (YOLO detector with on-demand
-VLM confirmation), VLM-only, YOLO-only, and a fixed-sweep baseline without
-language reasoning. All 48 valid missions met the completion criterion (the
-drone within 15\,m horizontally of a mapped victim at the confirmation frame,
-and a successful \texttt{complete\_task} within 600 simulation seconds), so
-success rate did not separate the conditions, and the criterion cannot show
-whether the right person was found.
-The hybrid agent made 7.2 VLM HTTP attempts per mission against 8.3 for VLM-only, and
-its mean mission time was 29.0 simulation seconds against 21.9 for YOLO-only;
-in paired exploratory contrasts over 12 seeds, only the Hybrid--fixed sweep
-contrast in 3-D path length remained significant after Holm correction. All agent missions used the same
-five tool calls, so replanning was not exercised. The next
-step is offline target localization and rescoring on the retained imagery.
+Autonomous unmanned aerial vehicles (UAVs) support search-and-rescue (SAR)
+operations, yet most systems depend on continuous human supervision to adapt
+mission execution as observations emerge. Large Language Models (LLMs) and
+Vision-Language Models (VLMs) let operators specify missions in natural
+language, but translating high-level objectives into context-aware autonomous
+execution remains open. This paper presents MissionAgent, an agent-based
+architecture in which a reasoning agent selects and invokes robotic tools,
+keeps a short-term mission memory, and incorporates sensor feedback in a closed
+loop, separating mission-level reasoning from platform-specific control. We
+report a 48-mission closed-loop execution study in a simulated landslide built
+in NVIDIA Isaac Sim with ROS~2 and PX4, with four conditions and 12 seeds each:
+hybrid perception (YOLO detector with on-demand VLM confirmation), VLM-only,
+YOLO-only, and a fixed-sweep baseline. All 48 valid missions met the completion
+criterion (drone within 15\,m horizontally of a mapped victim at the
+confirmation frame and a successful task-completion call within 600 simulation
+seconds). Success rate therefore did not separate the conditions, and the
+criterion cannot show whether the right person was found. The hybrid agent made
+7.2 VLM HTTP attempts per mission against 8.3 for VLM-only, and its mean mission
+time was 29.0 simulation seconds against 21.9 for YOLO-only. In paired
+exploratory contrasts over 12 seeds, only the Hybrid--Fixed sweep contrast in
+3-D path length remained significant after the Holm correction. All agent missions
+used the same five tool calls, so replanning was not exercised. The next step is
+offline target localization and rescoring on the retained imagery.
 
 \end{abstract}
 
@@ -109,12 +112,11 @@ vision-language models.
 \input{sections/related_work}
 \input{sections/methodology}
 \input{sections/results}
-\input{sections/discussion}
 \input{sections/conclusion}
 
 
 
-\bibliographystyle{ieeetr}
+\bibliographystyle{IEEEtran}
 \bibliography{ref}
 
 

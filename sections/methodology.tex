@@ -1,132 +1,77 @@
 \section{Methodology}
 \label{sec:methodology}
 
-This section describes the proposed MissionAgent architecture, the simulation
-environment used for evaluation, and the experimental protocol. The reference
-implementation is the ROS~2 node \texttt{v2\_vlm\_agent}; the two names are used
-interchangeably in the remainder of this paper.
-
-\subsection{System architecture}
+\subsection{System architecture and safety limits}
 \label{subsec:architecture}
 
-MissionAgent receives a mission in natural language and executes it through
-explicit tool calls decided by a VLM. There is no heuristic fallback for
-reasoning: if the VLM service is unavailable, the node aborts startup with a
-diagnostic error.
-
-The execution cycle is iterative. At each iteration, the agent sends the
-operator instruction, the current mission memory, and the available tools to the VLM and
-receives a tool call (or a final answer). The tool is executed deterministically
-against the robotic stack, its result is appended to the conversation, and the
-cycle repeats until the agent invokes \texttt{complete\_task} or the budget
-of tool calls (25 in the reference configuration) is exhausted. A short-term
-mission memory accumulates the home position, the target description and its
-confirmation state, the most recent actions, and the visual findings observed
-during flight. Fig.~\ref{fig:arquitetura} shows the resulting architecture: the operator
-instruction enters the tool-calling loop at the top, the VLM selects tools,
-and only the tool layer talks to MAVROS, PX4 SITL, and Isaac Sim at the
-bottom.
+MissionAgent (reference implementation: the ROS~2 node
+\texttt{v2\_vlm\_agent}) receives a mission in natural language and executes it
+through explicit tool calls decided by a VLM, with no heuristic fallback. At
+each iteration the agent sends the operator instruction, the mission memory,
+and the available tools to the VLM and receives a tool call (or a final
+answer); the tool runs deterministically against the robotic stack, its result
+is appended to the conversation and to the memory, and the cycle repeats until
+the agent invokes \texttt{complete\_task} or exhausts the tool-call budget (25).
+The short-term memory holds the home position, the target description and its
+confirmation state, the most recent actions, and the visual findings.
+Fig.~\ref{fig:arquitetura} shows the architecture: the VLM selects tools, and
+only the tool layer talks to MAVROS, PX4 software-in-the-loop (SITL), and Isaac
+Sim.
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{figures/arquitetura.pdf}
-    \caption{Architecture of the MissionAgent reference implementation
-    (\texttt{v2\_vlm\_agent}). A tool-calling loop drives the VLM, which invokes
-    deterministic robotic tools over ROS~2/MAVROS; PX4 SITL and Isaac Sim
-    provide the autopilot and the simulated world.}
+    \caption{Architecture of the MissionAgent reference implementation. A
+    tool-calling loop drives the VLM, which invokes deterministic robotic
+    tools over ROS~2/MAVROS; PX4 SITL and Isaac Sim provide the autopilot and
+    the simulated world.}
     \label{fig:arquitetura}
 \end{figure}
 
-The agent exposes the following capabilities as tools:
-
-\begin{itemize}
-  \item \texttt{get\_drone\_status}: reads MAVROS connection state and local
-        pose, and reports the active safety limits.
-  \item \texttt{inspect\_camera}: asks the VLM an open question about the
-        current camera frame.
-  \item \texttt{detect\_person\_in\_frame}: runs a local YOLO detector on the
-        current frame and, optionally, asks the VLM to confirm the detection.
-  \item \texttt{scan\_for\_people}: rotates the vehicle in yaw over a configurable
-        number of sweeps and step angles, running person detection at each
-        orientation; optionally stops at the first detection.
-  \item \texttt{search\_for\_target}: closed-loop search that varies yaw and
-        applies the active perception mode to the frames sampled during the yaw
-        search; in the modes that query the VLM, the query checks the target
-        description given by the operator, whereas YOLO-only confirms the presence
-        of a person from the detection alone; it returns
-        when the target is confirmed or on search timeout, low battery, lost
-        connection, or exhausted sweeps.
-  \item \texttt{takeoff}, \texttt{goto\_position}, \texttt{goto\_relative},
-        \texttt{set\_yaw}, \texttt{rotate\_yaw}, \texttt{hover}: movement
-        commands published as local setpoints to MAVROS.
-  \item \texttt{land}: landing command, accepted after the target has been
-        confirmed or when explicitly forced as an emergency action.
-  \item \texttt{safe\_abort}: safety termination (return-to-launch with
-        fallback to landing) that ends the mission as a controlled failure.
-  \item \texttt{complete\_task}: terminates the mission cycle.
-\end{itemize}
-
-The division of labor between the reasoning layer and the tool layer is
-explicit. The VLM decides which tool to invoke and with which arguments, reads
-the returned results, and decides when the mission is complete; it never
-publishes setpoints or detections itself. Tools execute deterministically:
-movement tools enforce the safety limits of Section~\ref{subsec:safety},
-detection runs the local detector, and the landing policy can refuse a
-landing request based on mission state. Every tool result is appended to the
-conversation and to the mission memory, which is what the next reasoning
-iteration observes. Invalid requests are rejected with a diagnostic message.
-
-\subsection{Safety limits}
-\label{subsec:safety}
-
-All movement tools enforce three geometric limits before publishing a
-setpoint: a minimum altitude, a maximum altitude, and a maximum horizontal
-radius around the home position. A requested setpoint outside these bounds is
-projected back onto the allowed envelope rather than executed as asked: the
-horizontal component is scaled to the radius boundary and the altitude is
-clipped to its range. No position setpoint published by the movement tools can therefore leave the
-envelope; \texttt{land} and \texttt{safe\_abort} follow their own policies. The tool result reports the active limits so that the agent can
-reason about the correction. Movement tools refuse to act when MAVROS reports the autopilot
-as disconnected. A regular \texttt{land} is accepted only after the target has
-been confirmed, which prevents the agent from ending a search prematurely;
-emergency termination is handled by \texttt{safe\_abort}, which stops setpoint
-streaming and commands return-to-launch with automatic fallback to landing,
-and by \texttt{land} with \texttt{force=true}. In the reference configuration
-the agent operates between 0.5\,m and 10\,m of altitude and within a
-15\,m radius around the home position; all three bounds are ROS~2 parameters
-and can be adjusted for a given experiment without code changes.
+The tools fall into four groups. \emph{State}: \tool{get\_drone\_status}
+returns the MAVROS connection, the local pose, and the active safety limits.
+\emph{Perception}: \tool{inspect\_camera}, \tool{detect\_person\_in\_frame},
+\tool{scan\_for\_people}, and \tool{search\_for\_target}; the last is a
+closed-loop search that varies yaw and applies the active perception mode to
+the sampled frames, so the modes that query the VLM check the operator's
+target description, whereas YOLO-only confirms a person from the detection
+alone. \emph{Motion}: \tool{takeoff}, \tool{goto\_position},
+\tool{goto\_relative}, \tool{set\_yaw}, \tool{rotate\_yaw}, and \tool{hover},
+published as local setpoints to MAVROS. \emph{Termination}: \tool{land},
+accepted after the target is confirmed or when forced as an emergency;
+\tool{safe\_abort}, return-to-launch with fallback to landing; and
+\tool{complete\_task}. The VLM decides which tool to invoke, with which
+arguments, and when the mission is complete; it never publishes setpoints or
+detections itself. All motion tools enforce a minimum altitude, a maximum
+altitude, and a maximum horizontal radius around home: a requested setpoint
+outside these bounds is projected back onto the envelope (horizontal component
+scaled to the radius, altitude clipped), so no position setpoint published by a
+motion tool can leave it. Motion tools refuse to act when MAVROS reports the
+autopilot as disconnected. The reference configuration is 0.5--10\,m of
+altitude and a 15\,m radius; the bounds are ROS~2 parameters.
 
 \subsection{Simulation environment}
 \label{subsec:simulation}
 
-The system is evaluated in simulation using NVIDIA Isaac Sim with the Pegasus
-Simulator extension, PX4-Autopilot v1.14.4 in software-in-the-loop (SITL)
-mode as the autopilot, and MAVROS as the ROS~2 bridge over Fast DDS; the
-autopilot and the simulator run in lockstep (Table~\ref{tab:params}). A single quadrotor (model
-\texttt{iris}) spawns at the origin with a forward-facing RGB-D camera tilted
-$25^{\circ}$ downward, which publishes a $960\times540$ RGB stream at 15\,Hz
-on \texttt{/drone/camera/image\_raw} for the perception tools. The simulator can
-also publish a 32-channel rotating light detection and ranging (LiDAR) sensor
-and a downward range finder as ROS~2 topics, reserved for the obstacle guard
-(future work). In this campaign the range finder was enabled and the LiDAR was
-disabled; the tools did not use either.
-Fig.~\ref{fig:ambiente} shows the simulated vehicle and a recorded person
-detection from the onboard camera.
-
-Campaign \texttt{c01\_deslizamento} uses a single scenario, a procedurally generated
-$160 \times 120$\,m landslide (terrain, debris block, collapsed house,
-overturned pickup, rubble piles, and a tree line) with mesh collision for the
-vehicle and a navigation mesh for animated pedestrians. Each mission has ten
-animated pedestrians placed in the clearing, road, and forest-edge zones, and
-four static victims lying on the ground in the slope, mud fan, and southern
-clearing zones, placed with the terrain height map. Only the victims are
-targets, but the scorer classifies a confirmation by the drone pose and the
-nearest mapped victim, not by the person seen (Section~\ref{subsec:metrics}).
-A seed fixes the initial placement of both groups; pedestrian motion is not
-matched across conditions. Flight is limited to a 15\,m radius. At least one
-victim lies within 15\,m of takeoff in every seed (the nearest at
-6.5--12.3\,m), and in seed 2 another victim lies at 16.0\,m. A flat scenario with wandering pedestrians was
-used in the October 2026 pilot, which this campaign supersedes.
+The system runs in NVIDIA Isaac Sim 6.2 (headless) with the Pegasus Simulator
+extension, PX4-Autopilot v1.14.4 in SITL mode, and MAVROS as the ROS~2 bridge
+over Fast DDS; autopilot and simulator run in lockstep, with rendering at
+30\,Hz and physics at 250\,Hz. A single Iris quadrotor spawns at the origin
+with a forward-facing RGB-D camera tilted $25^{\circ}$ downward, which
+publishes a $960\times540$ RGB stream at 15\,Hz for the perception tools
+(Fig.~\ref{fig:ambiente}); a downward range finder is enabled and the light
+detection and ranging (LiDAR) sensor disabled, and no tool uses either.
+Campaign \texttt{c01\_deslizamento} uses a procedurally generated
+$160\times120$\,m landslide (terrain, debris, collapsed house, overturned
+pickup, tree line) with a navigation mesh for animated pedestrians. Each mission
+has ten animated pedestrians in the clearing, road, and forest-edge zones and
+four static victims lying on the slope, mud fan, and southern clearing, placed
+with the terrain height map. Only the victims are targets, but the scorer
+classifies a confirmation by the drone pose and the nearest mapped victim, not
+by the person seen (Section~\ref{subsec:metrics}). A seed fixes the initial
+placement of both groups; pedestrian motion is not matched across conditions.
+At least one victim lies within the 15\,m flight radius of takeoff in every
+seed (nearest at 6.5--12.3\,m); in seed 2 another lies at 16.0\,m.
 
 \begin{figure}[t]
     \centering
@@ -140,181 +85,98 @@ used in the October 2026 pilot, which this campaign supersedes.
         \includegraphics[width=\linewidth]{figures/deteccao_yolo.png}
         \caption{}
     \end{subfigure}
-    \caption{Simulation environment. (a) The simulated quadrotor (Iris with
-    an Intel RealSense D455 camera model). (b) Onboard camera frame with a
-    recorded person detection (green box, YOLOv8n confidence 0.81), taken
-    from the mission event log.}
+    \caption{(a) The simulated quadrotor (Iris with an Intel RealSense D455
+    camera model). (b) On-board frame with a recorded person detection (green
+    box, YOLOv8n confidence 0.81), from the mission event log.}
     \label{fig:ambiente}
 \end{figure}
 
 \subsection{Experimental protocol}
 \label{subsec:protocol}
 
-The three agent conditions receive the same natural-language instruction. The
-fixed sweep records the same task text as metadata but implements the search
-objective as a predefined scan, so only the agent conditions act on the instruction:
+All conditions receive the same instruction, \emph{``Take off to 5 meters and
+search for a person lying on the ground, possibly injured, wearing light
+clothes, in the landslide area. When you confirm the person, land.''} The
+three agent conditions execute it; the fixed sweep records it as metadata and
+implements the search as a predefined scan. The perception factor has four
+conditions. \textbf{Hybrid}: YOLO detection with on-demand VLM confirmation of
+the positive frame. \textbf{VLM-only}: the VLM judges each frame against the
+description; the detector is off. \textbf{YOLO-only}: YOLO detection without
+VLM confirmation; VLM frame inspection is blocked. \textbf{Fixed sweep}: a
+deterministic script with no VLM that takes off to 3\,m and steps through eight
+$45^{\circ}$ yaw angles at 3, 6, and 9\,m (24 points), running YOLO at each
+point with the same tools and safety limits. The VLM is Gemini 2.5 Flash
+through a hosted API, with GPT-5 mini declared as fallback (never used); the
+detector is YOLOv8n on CPU with confidence threshold 0.5.
 
-\begin{quote}
-\texttt{Take off to 5 meters and search for a person lying on the ground,
-possibly injured, wearing light clothes, in the landslide area. When you
-confirm the person, land.}
-\end{quote}
-
-Campaign \texttt{c01\_deslizamento} compares four conditions of the perception
-factor:
-
-\begin{itemize}
-  \item \textbf{Hybrid}: MissionAgent with YOLO detection and on-demand VLM
-        confirmation of the positive frame.
-  \item \textbf{VLM-only}: MissionAgent with the VLM judging each frame
-        against the description; the YOLO detector is off.
-  \item \textbf{YOLO-only}: MissionAgent with YOLO detection and no VLM
-        confirmation; frame inspection by the VLM is blocked.
-  \item \textbf{Fixed sweep}: a deterministic script with no VLM. It takes
-        off to 3\,m and steps through a grid of eight $45^{\circ}$ yaw
-        angles at heights of 3, 6, and 9\,m (24 points), running YOLO at each
-        point, with the same tools and safety limits as the agent.
-\end{itemize}
-
-The design crosses the four conditions with 12 seeds (1--12), 48 missions. A
-seed fixes the initial placement of victims and pedestrians, so the four
-conditions face the same layout. The original runs of a seed share one
-simulator boot, and the seed shuffles the order of the four conditions within
-it. The agent operates under a budget of 25 tool calls (the fixed sweep has 24
-scripted points) and, in every condition, a deadline of 600 simulation seconds,
-and under the safety limits of Section~\ref{subsec:safety}. A mission is invalid only for an
-infrastructure failure (simulator, autopilot, MAVROS, or VLM service down),
-which is logged, and the pair of seed and condition is re-executed. The two
-replacements (VLM-only, seeds 3 and 6) kept their seeds but ran in new
-simulator sessions, after an update of the client's retry policy. Every mission
-writes a manifest with the
-configuration, the tool-call counts, the VLM HTTP attempt counts and latencies, and the scoring
-inputs, versioned with the code. The protocol states three hypotheses: Hybrid
-SR within 10 percentage points of VLM-only with fewer VLM calls (H1; we operationalize a call as one HTTP attempt); fewer
-false positives for Hybrid than for YOLO-only (H2); and higher SR for Hybrid
-than for the fixed sweep (H3). Table~\ref{tab:params} records the
-implementation parameters.
-
-\begin{table}[t]
-  \caption{Implementation parameters of campaign
-  \texttt{c01\_deslizamento}.}
-  \label{tab:params}
-  \centering
-  \small
-  \begin{tabular}{ll}
-    \toprule
-    Component & Configuration \\
-    \midrule
-    VLM & Gemini 2.5 Flash (hosted API) \\
-    Fallback VLM & GPT-5 mini (declared, never used) \\
-    Sampling parameters & not logged (Section~\ref{subsec:limitations}) \\
-    Detector & YOLOv8n, confidence $\geq 0.5$, CPU \\
-    Simulator & Isaac Sim 6.2 (headless), Pegasus Simulator \\
-    Rendering and physics & 30\,Hz and 250\,Hz \\
-    Autopilot & PX4-Autopilot v1.14.4 (SITL, lockstep) \\
-    Middleware & ROS~2, Fast DDS, MAVROS \\
-    Camera & $960\times540$ at 15\,Hz, $25^{\circ}$ down \\
-    Agent tool-call budget & 25 calls \\
-    Fixed-sweep points & 24 \\
-    Mission deadline (all) & 600 simulation s \\
-    Flight limits & 0.5--10\,m altitude, 15\,m radius \\
-    Scenario and seeds & landslide, 12 seeds \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+The design crosses the four conditions with 12 seeds (1--12), 48 missions; the
+original runs of a seed share one simulator boot, and the seed shuffles the
+order of the conditions. Every condition runs under a deadline of 600
+simulation seconds and the safety limits above; the agent has a budget of 25
+tool calls (the fixed sweep has 24 scripted points). A mission is invalid only
+for a logged infrastructure failure (simulator, autopilot, MAVROS, or VLM
+service down), and the seed--condition pair is re-executed; two VLM-only
+missions (seeds 3 and 6) were replaced this way, keeping their seeds but
+running in new simulator sessions. Every mission writes a manifest with the
+scoring inputs, versioned with the code. The protocol states three hypotheses:
+Hybrid success rate (SR) within 10 percentage points of VLM-only with fewer
+VLM calls (H1; a call is one HTTP attempt); fewer false positives for Hybrid
+than for YOLO-only (H2); and higher SR for Hybrid than for the fixed sweep
+(H3).
 
 \subsection{Metrics}
 \label{subsec:metrics}
 
-A mission meets the completion criterion, which we call success, when the
-mission records an eligible confirmation with the drone within 15\,m
-(horizontal distance) of a mapped victim at the frame that triggered it, and
-finishes with a successful \texttt{complete\_task} within 600 simulation
-seconds. The same record is kept for the fixed-sweep script.
-An eligible confirmation is a
-positive observation (\texttt{found} true) from a successful detection-tool
-result that carries the evidence required by the active perception mode. For
-YOLO-only and the fixed sweep, the evidence is a YOLO box with numeric
-confidence of at least 0.5, and a record that also carries a VLM confirmation
-is ineligible. For VLM-only and Hybrid, it is a VLM confirmation; in Hybrid, a
-YOLO candidate triggers the VLM query, and a candidate without VLM confirmation
-is not scored. The pose is a separate step: the
-distance rule needs a measured pose with finite horizontal coordinates at the
-confirmation frame. An eligible confirmation without such a pose has no spatial class
-and cannot make the mission successful. The scorer compares the
-drone pose with the victim positions the simulator writes at spawn. It does not
-identify which person triggered the confirmation. A confirmation farther than
-15\,m from every victim is a false positive when the scene has no pedestrians;
-with pedestrians, as here, it is labeled unverifiable, because pedestrian
-positions at the confirmation frame are not recorded, so the false-positive
-branch is unreachable in this scenario. We report, per condition:
+A mission meets the completion criterion, which we call success, when it
+records an eligible confirmation with the drone within 15\,m (horizontal
+distance) of a mapped victim at the frame that triggered it and finishes with a
+successful \texttt{complete\_task} within 600 simulation seconds. An eligible
+confirmation is a positive observation (\texttt{found} true) from a successful
+detection-tool result that carries the evidence required by the active mode.
+For YOLO-only and the fixed sweep, the evidence is a YOLO box with numeric
+confidence of at least 0.5; a record that also carries a VLM confirmation is
+ineligible. For VLM-only and Hybrid, it is a VLM confirmation; in Hybrid, a
+YOLO candidate triggers the query, and a candidate without VLM confirmation is
+not scored. The scorer compares the drone pose with the victim positions the
+simulator writes at spawn and does not identify which person triggered the
+confirmation. A confirmation farther than 15\,m from every victim is a false
+positive when the scene has no pedestrians; with pedestrians, as here, it is
+labeled unverifiable, because pedestrian positions at the confirmation frame
+are not recorded, so the false-positive branch is unreachable in this scenario.
 
-\begin{itemize}
-  \item \textbf{Success rate (SR)}: fraction of missions successful, with
-        95\% Wilson confidence intervals.
-  \item \textbf{Time to detection (TTD)}: simulation seconds (\texttt{/clock})
-        from the started event of the mission event log to the first eligible confirmation
-        frame, over successful missions. That frame is not necessarily the one
-        that satisfies the distance rule.
-  \item \textbf{Steps}: tool calls until \texttt{complete\_task} (scripted
-        points for the fixed sweep; the two count different operations, so
-        the contrast exported for steps is mechanical and we do not interpret
-        it).
-  \item \textbf{Mission time}: simulation seconds (\texttt{/clock}) from the
-        started event to the terminal event of the mission event log. The
-        \texttt{complete\_task} event is earlier than the terminal event.
-  \item \textbf{Path length}: summed 3-D displacement of the local position, in
-        meters; it includes vertical motion.
-  \item \textbf{VLM HTTP attempts and latency}: attempts per mission,
-        including retries and failed attempts, split into planning and vision
-        purposes, and the median and 95th percentile of the
-        wall-clock latency of each HTTP attempt, including failed ones,
-        pooled across the valid missions. Retry backoff is not part of an attempt.
-\end{itemize}
-
-Tables report the mean and the sample standard deviation (s.d., $N{-}1$) over
-missions. Intervals on means are 95\% percentile bootstrap intervals (2\,000
-resamples) over missions, and SR uses a Wilson interval. The protocol
-planned Fisher's exact test for SR against Hybrid, with Holm's correction, and
-Mann--Whitney $U$ for TTD, steps, and calls. Those tests ignore the seed
-blocking, and with constant series they are degenerate. We therefore analyze
-the 12 matched seeds descriptively and with contrasts of Hybrid minus
-each other condition. For the four quantitative outcomes (TTD, steps, mission
-time, path) the contrasts are paired by seed: mean difference, bootstrap
-interval over pairs, and Wilcoxon signed-rank $p$. The three SR contrasts use
-Fisher's exact test. Holm's correction covers the family of 15
-comparisons (three contrasts, five metrics). The bootstrap intervals in the tables are
-pointwise and unadjusted. The family includes the steps contrasts even though
-the fixed sweep and the agents count different operations. The contrasts are post hoc
-and exploratory, and TTD pairs only seeds in which both conditions succeeded.
-We planned a comparison of VLM calls (counted as HTTP attempts) but report it descriptively.
+Per condition we report: SR (95\% Wilson interval); time to detection (TTD),
+the simulation seconds from the started event of the mission log to the first
+eligible confirmation frame, over successful missions; steps, i.e., tool calls
+until \texttt{complete\_task} (scripted points for the fixed sweep, a different
+operation); mission time, from the started to the terminal event; 3-D path
+length; and VLM HTTP attempts and latency, i.e., attempts per mission including
+retries and failures, split into planning and vision, with the median and 95th
+percentile of the wall-clock latency per attempt pooled across valid missions.
+Tables give the mean and sample standard deviation (s.d.) over missions, with
+95\% percentile bootstrap intervals (2\,000 resamples) on means. The unpaired
+tests the protocol planned (Fisher's exact test for SR, Mann--Whitney $U$ for
+TTD, steps, and calls) ignore the seed blocking and are degenerate with
+constant series. We therefore analyze the 12 matched seeds descriptively and
+with post hoc, exploratory contrasts of Hybrid minus each other condition:
+paired by seed for TTD, steps, mission time, and path (mean difference,
+bootstrap interval over pairs, Wilcoxon signed-rank $p$) and Fisher's exact
+test for SR. The Holm correction covers the family of 15 comparisons (three
+contrasts, five metrics, including steps); the bootstrap intervals are
+pointwise and unadjusted, TTD pairs only seeds in which both conditions
+succeeded, and VLM attempts are reported descriptively.
 
 \subsection{Limitations and threats to validity}
 \label{subsec:limitations}
 
-The campaign was conducted entirely in simulation, in one scenario, with 12
-seeds per condition and one hosted VLM. The scenario does not model wind,
-sensor failure, GPS denial, or adverse illumination. The task is motivated by
-SAR, but MissionAgent is not a SAR system: there is no injury triage or rescue
-logic, only person search. Reasoning depends on a third-party VLM subject
-to availability, latency variation, and sampling nondeterminism; a seed fixes
-the scene layout but not the model output. Sampling parameters were not logged
-per mission, which limits reproducibility; the nominal temperature is set in
-the code.
-
-The completion criterion is distance-based and, as
-Section~\ref{sec:discussion} shows, saturates in this scene and does not
-identify the person confirmed; the positions of the pedestrians at the
-confirmation frames are not recorded. The evaluation does not test adaptive
-replanning: the
-instruction is single-objective and no perturbation is applied during
-execution, so adaptivity is an architectural property, not an experimentally
-demonstrated one.
-
-GPU utilization and obstacle distance were not collected
-(the LiDAR was off in this campaign). The manifests record geometric setpoint
-clamps; the evaluation did not quantify guard effectiveness. The safety envelope is geometric
-(altitude and radius) and does not reason about dynamic obstacles; the scenario
-has animated pedestrians but no obstacle-avoidance task. The
-October 2026 pilot (nine missions; its raw log was not preserved) is not
-reported.
+The campaign ran entirely in simulation, in one scenario, with 12 seeds per
+condition and one hosted VLM. The task is motivated by SAR, but MissionAgent is
+not a SAR system: there is no triage or rescue logic, only person search.
+Reasoning depends on a third-party VLM subject to availability, latency
+variation, and sampling nondeterminism; a seed fixes the scene but not the
+model output, and sampling parameters were not logged per mission. The
+completion criterion is distance-based and, as Section~\ref{sec:results}
+shows, saturates in this scene and does not identify the person confirmed. The
+evaluation does not test adaptive replanning: the instruction is
+single-objective and no perturbation is applied. GPU utilization and obstacle
+distance were not collected; the manifests record geometric setpoint clamps,
+but guard effectiveness was not quantified.

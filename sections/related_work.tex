@@ -1,167 +1,98 @@
 \section{Related Work}
 \label{sec:related}
 
-\subsection{Language-model agents for robots}
-Two design patterns precede closed-loop agents: an API library of robot
-primitives that the language model calls~\cite{vemprala2024chatgpt}, and
-code-generating policies that write robot programs directly from
-instructions~\cite{liang2023code}. Both plan before execution.
-Closed-loop agents that let a VLM choose among robot
-primitives and observe the outcome are now established on ground robots.
-COME-robot~\cite{closed2024loop} drives a mobile manipulator with GPT-4V
-through an API of exploration and manipulation primitives, verifies each
-action from wrist-camera images and recovers hierarchically; it reaches
-65\% success on mobile tasks against 30\% for an open-loop code-generation
-baseline over 60 real runs. ExploreVLM~\cite{explorevlm2025closed} adds a
-scene-graph validator between perception and planning and reports 94\%
-success under 50\% injected primitive failures. Neither system addresses
-aerial vehicles, person search or flight safety, and both leave safety to the
-operator. SELP~\cite{selp2024generating} constrains plan decoding with a
-B\"uchi automaton derived from linear temporal logic (LTL) and reaches a 95.2\%
-safety rate on a simulated drone navigation domain, but plans are open-loop
-and the authors state that no feedback mechanism is implemented.
+\textbf{Language-model agents for robots.} Two patterns precede closed-loop
+agents: an API of robot primitives that the language model
+calls~\cite{vemprala2024chatgpt}, and code-generating policies that write robot
+programs from instructions~\cite{liang2023code}; both plan before execution.
+Closed-loop agents in which a VLM chooses among primitives and observes the
+outcome are established on ground robots: COME-robot~\cite{closed2024loop}
+drives a mobile manipulator with GPT-4V and recovers hierarchically (65\%
+success against 30\% for an open-loop baseline over 60 real runs), and
+ExploreVLM~\cite{explorevlm2025closed} adds a scene-graph validator between
+perception and planning; neither addresses aerial vehicles, person search, or
+flight safety. SELP~\cite{selp2024generating} constrains plan decoding with a
+linear temporal logic (LTL) automaton on a simulated drone domain, but its
+plans are open-loop.
 
-\subsection{Language-driven UAV missions}
-Aerial systems commanded in natural language fall into two groups. The first
-replaces the controller with a VLM. See, Point, Fly~\cite{see2025point} asks
-the VLM for a 2-D waypoint at every iteration and completes 93.9\% of 115
-simulated and 92.7\% of 55 real tasks, with no tool interface, memory or
-target confirmation. SimpleUAV~\cite{simple2026yet} keeps the VLM frozen,
-validates four discrete actions programmatically and shows that a
-deterministic collision check is decisive (collision rate of 61\% without the
-check against 10\% with it). OnFly~\cite{onfly2026onboard} runs a 4B-parameter VLM on
-a Jetson Orin NX with a semantic-geometric verifier and a keyframe memory,
-raising success from 26.4\% to 67.8\% over 150 tasks, and flies a real
-quadrotor on PX4. Pedestrian tracking appears as one real-world task, but
-there is no dedicated detector and no search objective. ViSA~\cite{visa2026enhanced}
-verifies VLM target proposals in three stages before committing, and
-Look-then-Guide~\cite{look2026then} reports that handing navigation to a
-deterministic controller after VLM detection lifts CityNav success from
-35.5\% to 49.0\%; both are evaluated only on benchmarks. WareFly-VLA~\cite{warefly2026vla}
-is the closest in task and platform: a vision-language-action policy that
-locates and follows a described worker in Isaac Sim with the Pegasus
-extension. Its evaluation is open-loop (per-step error over 507 episodes)
-and the authors list closed-loop evaluation and safety envelopes as future
-work.
-
-The second group keeps an LLM as a planner over an
-explicit tool interface. Liu~et~al.~\cite{liu2026natural} translate
-natural-language commands into UAV tasks with semantic interpretation and
-logic-guided planning, without a perception loop. Agentic UAVs~\cite{agentic2025uavs} describes
-tool-calling GPT-4 over ROS~2 and PX4 with a YOLO11 detector and a
-fallen-person scenario, but the reported evaluation is scene classification
-on 44 samples per system rather than executed missions.
-PEACE~\cite{peace2026planner} binds each tool to MAVLink through ROS~2,
-clamps altitude targets and aborts on geofence violation independently of
-the LLM, and accepts either a detector or a VLM as the perception module. It
-releases 108 prompts and code, but plans in a single pass and reports no
-success, latency or safety metric. MultiUAV-Plat~\cite{multiuav2026plat} evaluates
-tool-calling agents over 1\,500 tasks with a shared blackboard memory, in a
-symbolic simulator without physics, cameras or people.
-Maleti\'c~et~al.~\cite{spatial2026semantic} use an LLM as a Bayesian
-estimator over YOLO11 detections and beat a lawn-mower baseline in 120
-flights (3 scenarios $\times$ 20 starts $\times$ 2 methods); the LLM never
-sees images and the robot has no tool interface. Patrol
+\textbf{Language-driven UAV missions.} One group replaces the controller with
+a VLM: See, Point, Fly~\cite{see2025point} asks the VLM for a waypoint at every
+iteration, without tool interface, memory, or target confirmation;
+SimpleUAV~\cite{simple2026yet} shows that a deterministic collision check
+around a frozen VLM is decisive; OnFly~\cite{onfly2026onboard} runs a
+4B-parameter VLM on board with a geometric verifier and a keyframe memory and
+flies a real quadrotor on PX4, without a dedicated detector or a search
+objective; and WareFly-VLA~\cite{warefly2026vla}, the closest in task and
+platform (a VLA policy that follows a described worker in Isaac Sim with
+Pegasus), is evaluated open-loop. A second group keeps an LLM as a planner over
+an explicit tool interface: Liu~\cite{liu2026natural} translates commands
+into UAV tasks without a perception loop; Agentic UAVs~\cite{agentic2025uavs}
+describes tool-calling GPT-4 over ROS~2 and PX4 with a YOLO11 detector but
+evaluates scene classification, not executed missions;
+PEACE~\cite{peace2026planner} binds tools to MAVLink, clamps altitude and
+aborts on geofence violation independently of the LLM, and accepts a detector
+or a VLM as perception, but plans in a single pass and reports no success,
+latency, or safety metric; and
+Maleti\'c~et~al.~\cite{spatial2026semantic} use an LLM as a Bayesian estimator
+over YOLO11 detections, without images or tools. Patrol
 Agent~\cite{patrol2024agent} triggers an on-board VLM only when a coarse
-detector fires and sends captions to a cloud LLM for decisions; the abstract
-claims lower compute than VLM-only patrol, but the platform, numbers and
-safety mechanism are not available to us.
+detector fires, but its platform, numbers, and safety mechanism are not
+reported.
 
-\subsection{Person detection for UAV search and rescue}
-The search-and-rescue (SAR) literature fixes the detector but not the agent.
-The SARD dataset~\cite{automatic2021person} (1\,981 images, 6\,532 persons at
-5--50\,m) establishes YOLOv4 at 832$\times$832 as a strong baseline
-(AP~97.15\%, 46 false positives in 2\,611 persons). It also documents the
-failure modes that motivate a second opinion: dark vegetation, shadows and
-overlapping bodies, with AP$_{50}$ falling from 96\% to 66\% under weather and
-blur. On the same dataset, YOLOv8s reaches mAP$_{50\text{--}95}$~0.606 and
-YOLOv8n runs in 7.83\,ms~\cite{comparative2025analysis}. Field systems
-stream frames to a ground station for off-board YOLOv12s detection and
-geolocate victims within 1.7--6.0\,m~\cite{wi2026fi}.
-OT-SAR~\cite{evidence2026fusion} is the only SAR stack we found with
-deterministic safety gates (18 pre-flight checks, battery abort) and an
-evaluated false-positive reduction (41.3\% through detection fusion), but it is
-a finite-state machine with no language interface.
+\textbf{Person detection and hybrid perception.} The SAR literature fixes the
+detector but not the agent: the SARD dataset~\cite{automatic2021person}
+establishes YOLOv4 as a strong baseline and documents the failure modes that
+motivate a second opinion (dark vegetation, shadows, overlapping bodies);
+YOLOv8n runs in 7.83\,ms on it~\cite{comparative2025analysis}; field systems
+geolocate victims within 1.7--6.0\,m with off-board YOLOv12s~\cite{wi2026fi};
+and OT-SAR~\cite{evidence2026fusion}, the only SAR stack we found with
+deterministic safety gates and an evaluated false-positive reduction, has no
+language interface. Cascading a fast detector with a VLM verifier is documented
+outside robotics, in endoscopy~\cite{adaptive2025detector} and license-plate
+recognition~\cite{blpr2026robust}, where the fallback invokes the VLM in about
+a third of the frames and outperforms both extremes; for UAVs, the only
+published cascade is Patrol Agent.
 
-\subsection{Hybrid detector--VLM perception}
-Cascading a fast detector with a VLM verifier is documented outside
-robotics. An adaptive detector--verifier for endoscopy~\cite{adaptive2025detector}
-raises recall by 22 points at near-constant precision with a mean of 78\,ms
-per frame (95th percentile 124\,ms) and 2.3\,GB of GPU memory. A confidence-driven VLM
-fallback for license plates~\cite{blpr2026robust} invokes a 4B-parameter VLM
-in about a third of the frames. It outperforms both extremes: similarity
-0.896 at 402\,ms, against 0.725 at 18\,ms for the detector alone and 0.881
-at 1\,205\,ms for the VLM on every frame. Uni-YOLO~\cite{uni2024yolo} instead
-distills CLIP guidance into a single-stage detector. For UAVs, the only
-published cascade is Patrol Agent~\cite{patrol2024agent}, without accessible
-measurements, and PEACE~\cite{peace2026planner} treats detector and VLM as
-alternatives rather than a cascade.
+\textbf{Safety and simulation.} Surveys of attacks on large
+VLMs~\cite{liu2025attacks} and of their alignment gaps~\cite{wu2025survey}
+motivate architectural containment, in which the model proposes and
+deterministic tools dispose. Safety Chip~\cite{plug2023safety} checks each
+proposed action against an LTL automaton (100\% safety on a Spot robot where
+language constraints alone reach 34\%); an LLM classifier over drone flight
+code separates safe from unsafe programs with at best 70\%
+accuracy~\cite{how2024can}; AuthGuard-R~\cite{authguard2026r} adds a
+deterministic authorization gate before the controller; text-level guards flag
+only 0--6\% of instructions with implied harm while the policy still executes
+them~\cite{what2026guard}; and a blocking ``safety brain'' for VLM policies
+remains a proposal~\cite{generating2025robot}. Together they argue for guards
+at the execution level. We build on the Pegasus
+Simulator~\cite{pegasus2023simulator}, which couples Isaac Sim with PX4 through
+MAVLink; GRADE~\cite{grade2023generating} shows the gain that animated
+pedestrians in Isaac Sim bring to human detectors.
 
-\subsection{Safety of language-driven robots}
-Surveys of attacks on large VLMs catalog a growing attack surface across
-adversarial prompts, visual perturbations and jailbreaks~\cite{liu2025attacks},
-and of the alignment and evaluation gaps of the models
-themselves~\cite{wu2025survey}; for safety-critical autonomy this motivates
-architectural containment, in which the model proposes and deterministic
-tools dispose. Formal guards act at the action level: Safety Chip~\cite{plug2023safety}
-checks each proposed action against an automaton built from LTL constraints
-and reaches 100\% safety on a Spot robot where natural-language constraints
-alone reach 34\%. For drones, an LLM classifier over generated flight code
-reaches at best 70\% accuracy in separating safe from unsafe
-programs~\cite{how2024can}, which argues against relying on the model to
-audit its own output. AuthGuard-R~\cite{authguard2026r} adds a deterministic
-authorization gate before the controller and rejects 109 of 109 hijacked
-actions, assuming a separate physical safety gate exists. Two recent studies
-make the case for a guard at the execution level: text-level guards flag only 0--6\% of instructions
-with implied harm while the policy still executes them~\cite{what2026guard},
-and a constitution prepended to a VLM judge improves alignment to 84.3\% but
-the blocking ``safety brain'' remains a proposal~\cite{generating2025robot}.
-
-\subsection{Simulation infrastructure}
-We build on the Pegasus Simulator~\cite{pegasus2023simulator}, which couples
-Isaac Sim with PX4 through MAVLink; its original paper validates two quadrotors on
-a relay trajectory and does not state simulator versions or lockstep
-behavior, so we report ours in Section~\ref{sec:methodology}.
-OmniDrones~\cite{omnidrones2023efficient} targets reinforcement learning
-throughput on the same engine, and GRADE~\cite{grade2023generating}
-demonstrates animated SMPL pedestrians in Isaac Sim and the gain they bring to
-human detectors (YOLOv5s mAP$_{50}$ from 0.753 to 0.801), which is the role
-our animated pedestrians play.
-
-\subsection{Positioning}
-Table~\ref{tab:comparativa} summarizes the systems closest to ours in
-capability or task, including OT-SAR as the safety reference without a
-language interface. No work we read combines four elements in one system
-evaluated in closed loop: a tool-calling agent over PX4 and ROS~2; a cascade
-of a YOLO detector followed by a frame-level VLM verdict against the operator's
-description; deterministic action-level guards; and a person-search task among
-moving pedestrians. PEACE has the
-agent and the guards: it plans from a world-model snapshot and can replan after
-a tool failure, and it reports preliminary qualitative results. Patrol Agent has the
-cascade but no accessible numbers. WareFly-VLA has the task and the
-simulator but evaluates in open loop. OnFly has stronger guards and memory
-but no detector and no tools, and its tasks include navigation to people,
-pedestrian following, corridor navigation, and precision navigation, which
-differ from victim search. The hybrid cascade itself is not
-new. What is missing for UAVs is a closed-loop measurement of detector-only,
-VLM-only and hybrid perception against a fixed-sweep baseline. Our study
-(Sections~\ref{sec:methodology} and~\ref{sec:results}) reports completion, time to detection, mission
-time, path and VLM attempt cost over 48 simulated missions. False positives with
-ground truth at the confirmation frame, GPU load, and the unsafe actions the
-guards intercept remain future work.
+\textbf{Positioning.} Table~\ref{tab:comparativa} summarizes the closest
+systems. No work we found combines, in one system evaluated in closed loop, a
+tool-calling agent over PX4 and ROS~2, a cascade of a YOLO detector followed by
+a frame-level VLM verdict against the operator's description, deterministic
+action-level guards, and a person-search task among moving pedestrians: PEACE
+has the agent and the guards but reports preliminary qualitative results;
+Patrol Agent has the cascade but no accessible numbers; WareFly-VLA has the
+task and the simulator but evaluates in open loop; OnFly has stronger guards
+and memory but no detector and no tools. The hybrid cascade itself is not new;
+what is missing for UAVs is a closed-loop measurement of detector-only,
+VLM-only, and hybrid perception against a fixed-sweep baseline, which
+Sections~\ref{sec:methodology} and~\ref{sec:results} report over 48 simulated
+missions.
 
 \begin{table*}[t]
-  \caption{Language-driven robotic systems closest to MissionAgent, by
-  capability. \checkmark: supported; $\circ$: partial; --: not supported;
-  ?: not reported in the material available to us; n/a: not applicable.
-  NL: natural-language input; CL: closed-loop execution; Tools: tool-calling
-  interface; Mem.: mission memory; Person: person-search task; det: object
-  detector; VLA: vision-language-action policy. Evaluation gives the size of
-  each paper's reported evaluation. Values are as reported by the respective
-  papers. In the CL column, $\circ$ marks a partial feedback loop; for
-  example, PEACE replans after a tool failure from a world-model snapshot, and
-  WareFly-VLA proposes closed-loop execution but its published evaluation is
-  open loop (note~$b$).}
+  \caption{Language-driven robotic systems closest to MissionAgent.
+  \checkmark: supported; $\circ$: partial; --: not supported; ?: not reported;
+  n/a: not applicable. NL: natural-language input; CL: closed-loop execution;
+  Tools: tool-calling interface; Mem.: mission memory; Person: person-search
+  task; det: object detector; VLA: vision-language-action policy.
+  $^{a}$No success, latency, or safety metric.
+  $^{b}$Closed loop proposed; published evaluation is open loop.
+  $^{c}$Navigation to people and pedestrian following, not victim search.}
   \label{tab:comparativa}
   \centering
   \scriptsize
@@ -187,7 +118,5 @@ guards intercept remain future work.
     OT-SAR~\cite{evidence2026fusion} & UAV SAR, ? & -- & $\circ$ & -- & $\circ$ & \checkmark & gates & det & Monte Carlo \\
     \textbf{MissionAgent (ours)} & UAV, Isaac Sim (PX4, ROS~2) & \checkmark & \checkmark & \checkmark & $\circ$ & \checkmark & clamp + abort & det$\rightarrow$VLM & 48 simulated missions \\
     \bottomrule
-    \multicolumn{10}{p{0.97\textwidth}}{$^{a}$No success, latency or safety metric reported. $^{b}$The published evaluation is open loop.
-  $^{c}$Navigation to people and pedestrian following, not victim search.}\\
   \end{tabular}
 \end{table*}
