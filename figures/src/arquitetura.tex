@@ -1,0 +1,59 @@
+% largura: coluna
+% Fig. 2 — implementacao de referencia (v2_vlm_agent). TikZ standalone:
+%   python3 .zcode/skills/figuras-artigo/scripts/render.py npl-drone-artigo/figures/src/arquitetura.tex
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{times}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!80,fill=white,minimum height=7mm,minimum width=19mm,inner sep=2pt,align=center},
+  agent/.style={box,draw=blue!60!black,line width=0.8pt,fill=blue!6,rounded corners=2pt},
+  data/.style={box,cylinder,shape border rotate=90,aspect=0.25,fill=black!4,draw=black!60,minimum height=8mm},
+  ext/.style={box,dashed,draw=orange!70!black,fill=orange!8,rounded corners=2pt},
+  guard/.style={box,draw=red!70!black,fill=red!6,rounded corners=2pt},
+  layer/.style={draw=black!40,fill=black!3,rounded corners=3pt,inner sep=2.5pt},
+  title/.style={font=\scriptsize\bfseries,text=black!60,anchor=north west,inner sep=2pt},
+  lab/.style={font=\scriptsize\itshape,fill=white,inner sep=1pt},
+  flow/.style={-{Latex[length=1.8mm]},draw=blue!50!black,line width=0.6pt},
+  fb/.style={flow,dashed},
+]
+% --- linha 1: entrada
+\node[box] (op) {Operator task};
+
+% --- linha 2: no do agente (VLM externo a esquerda)
+\node[agent,below=9mm of op] (loop) {Tool-calling\\loop};
+\node[data,right=10mm of loop] (mem) {Mission\\memory};
+\node[ext,left=9mm of loop] (vlm) {VLM service};
+\coordinate (nodetop) at ($(loop.north)+(0,4.5mm)$);
+\begin{scope}[on background layer]
+  \node[layer,fit=(loop)(mem)(nodetop)] (nodebox) {};
+\end{scope}
+\node[title,anchor=north east] at (nodebox.north east) {\texttt{v2\_vlm\_agent}};
+
+% --- linha 3: capacidades
+\node[box,below=11mm of loop,xshift=-2mm] (fly) {Flight\\tools};
+\node[box,left=3mm of fly] (perc) {Perception\\tools};
+\node[guard,right=3mm of fly] (guard) {Safety\\guards};
+\coordinate (capstop) at ($(fly.north)+(0,4.5mm)$);
+\begin{scope}[on background layer]
+  \node[layer,fit=(perc)(fly)(guard)(capstop)] (capsbox) {};
+\end{scope}
+\node[title] at (capsbox.north west) {Robotic capabilities};
+
+% --- linha 4: autopiloto e simulacao
+\node[box,below=10mm of perc,xshift=4mm] (ros) {ROS 2 /\\MAVROS};
+\node[ext,right=11mm of ros] (sim) {PX4 SITL + Isaac Sim\\(lockstep)};
+
+% --- arestas
+\draw[flow] (op) -- node[lab,right] {task} (loop);
+\draw[fb]   (vlm) -- node[lab,above] {next tool} (loop);
+\draw[fb]   (loop) -- (mem);
+\draw[flow] ([xshift=-2.5mm]loop.south) -- node[lab,left] {invokes} ([xshift=-2.5mm]loop.south |- capsbox.north);
+\draw[fb]   ([xshift=2.5mm]loop.south |- capsbox.north) -- node[lab,right] {result} ([xshift=2.5mm]loop.south);
+\draw[flow] (fly.south) -- node[lab,right] {setpoints} (ros.north -| fly.south);
+\draw[fb]   (ros.north -| perc.south) -- node[lab,left] {image} (perc.south);
+\draw[flow] ([yshift=1.8mm]ros.east) -- node[lab,above] {MAVLink} ([yshift=1.8mm]sim.west);
+\draw[fb]   ([yshift=-1.8mm]sim.west) -- node[lab,below] {sensors} ([yshift=-1.8mm]ros.east);
+\end{tikzpicture}
+\end{document}

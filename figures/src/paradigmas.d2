@@ -1,0 +1,40 @@
+# layout: dagre
+# largura: dupla
+# Fig. 1 — pipeline convencional (sequencia fixa) vs. MissionAgent (laco fechado).
+direction: right
+
+classes: {
+  agent: { style: { fill: "#E8F0FB"; stroke: "#1F4E8C"; stroke-width: 2; border-radius: 4; font-size: 17 } }
+  tool:  { style: { fill: "#FFFFFF"; stroke: "#333333"; border-radius: 0; font-size: 17 } }
+  data:  { shape: cylinder; style: { fill: "#F6F6F6"; stroke: "#555555"; font-size: 17 } }
+  layer: { style: { fill: "#FAFAFA"; stroke: "#9A9A9A"; font-size: 17; font-color: "#444444"; border-radius: 6; bold: true } }
+  feedback: { style: { stroke-dash: 4; font-size: 15 } }
+  flow: { style: { font-size: 15 } }
+}
+
+conv: "(a) Conventional pipeline: fixed sequence, no replanning" {
+  class: layer
+  direction: right
+  plan: Planning { class: tool }
+  nav: Navigation { class: tool }
+  perc: Perception { class: tool }
+  task: Task\nmodule { class: tool }
+  plan -> nav: { class: flow }
+  nav -> perc: { class: flow }
+  perc -> task: { class: flow }
+}
+
+ma: "(b) MissionAgent: closed loop around a reasoning agent" {
+  class: layer
+  direction: right
+  obj: Natural-language\nobjective { class: tool }
+  agent: Reasoning agent\n(VLM, tool-calling) { class: agent }
+  caps: Robotic\ncapabilities { class: tool }
+  mem: Mission\nmemory { class: data }
+  obj -> agent: { class: flow }
+  agent -> caps: invokes { class: flow }
+  caps -> agent: sensor feedback { class: feedback }
+  agent -> mem: maintains { class: feedback }
+  caps -> mem: { style: { opacity: 0 } }  # invisivel: memoria na mesma linha
+}
+

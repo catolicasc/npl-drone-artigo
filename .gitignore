@@ -1,18 +1,19 @@
+
 # Auxiliares LaTeX (gerados pelo pdflatex/bibtex)
+# PDF compilado (opcional — comente se quiser versionar)
 *.aux
-*.log
-*.out
-*.toc
-*.lof
-*.lot
-*.fls
-*.fdb_latexmk
-*.synctex.gz
 *.bbl
 *.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
 *.nav
+*.out
 *.snm
+*.synctex.gz
+*.toc
 *.vrb
-
-# PDF compilado (opcional — comente se quiser versionar)
+figures/.build/
 root.pdf
