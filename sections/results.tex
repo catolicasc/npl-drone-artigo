@@ -17,7 +17,7 @@ comparisons (Section~\ref{subsec:metrics}).
   successful missions; Time is mission time; Att.\ and Vision are VLM HTTP
   attempts per mission (total and vision purpose), including retries and
   failures; Lat.\ is the median / 95th percentile attempt latency (wall-clock
-  s). Steps were $5.0\pm0.0$ tool calls in the agent conditions and
+  s). Steps were $5.0\pm0.0$ agent steps in the agent conditions and
   $4.2\pm3.2$ scripted points for the fixed sweep.}
   \label{tab:outcomes}
   \centering
@@ -70,10 +70,10 @@ $0.6\times$ real time).
   \caption{Supplementary re-scoring by target projection (Section~\ref{subsec:projection};
   $N=12$ per condition). Scorable: boxes with a terrain hit that are not
   ambiguous. $k/n$: scorable boxes within 3\,m of a victim, with 95\% Wilson
-  interval; this is proximity, not victim identification. Pos.\ err.: mean
-  distance to the nearest victim over scorable boxes. Ambig.: no box / several
-  boxes / box--verdict association unknown. Trunc.: boxes cut by the bottom
-  frame edge.}
+  interval (proximity, not identification). Pos.\ err.: mean
+  horizontal distance to the nearest mapped victim over scorable boxes. Ambig.: no box / several
+  boxes / box--verdict association unknown. Trunc.: boxes touching the bottom
+  frame edge (within 1\% of the frame height; still scorable).}
   \label{tab:c01_deslizamento_proj}
   \centering
   \scriptsize
@@ -94,9 +94,10 @@ $0.6\times$ real time).
 \begin{figure}[t]
     \centering
     \figorph{figures/fig3_confirmacao_c01.pdf}{4.2cm}
-    \caption{Confirmation frame of \texttt{run\_015\_4} (fixed sweep, seed 4):
-    the YOLO box (confidence 0.77) projects 1.58\,m from the nearest victim,
-    yet it covers a standing pedestrian beside the lying victim.}
+    \caption{Confirmation frame of \texttt{run\_015\_4} (fixed sweep, seed 4;
+    upper part of the frame): the YOLO box (confidence 0.77) projects 1.58\,m
+    from the nearest victim, yet it covers a standing pedestrian beside the
+    lying victim. The ellipse and the pedestrian label are manual annotations.}
     \label{fig:confirmacao}
 \end{figure}
 
@@ -109,5 +110,5 @@ the protocol. The two YOLO conditions have 12 scorable boxes each; their mean di
 the nearest victim is 9.2\,m (fixed sweep) and 11.9\,m (YOLO-only). The single
 box within 3\,m, from the fixed sweep, covers a standing pedestrian beside the
 lying victim (Fig.~\ref{fig:confirmacao}). Without truncated boxes the fraction
-is 1/19, and admitting the box chosen for each Hybrid confirmation, 2 of 36
-boxes lie within 3\,m (5.6\%).
+is 1/19, and admitting for each Hybrid confirmation the single box or, with several, the most
+confident one (chosen offline by the script, not by the agent), 2 of 36 boxes lie within 3\,m (5.6\%).

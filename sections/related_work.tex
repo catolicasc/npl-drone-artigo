@@ -21,8 +21,8 @@ iteration, without tool interface, memory, or target confirmation;
 SimpleUAV~\cite{simple2026yet} shows that a deterministic collision check
 around a frozen VLM is decisive; OnFly~\cite{onfly2026onboard} runs a
 4B-parameter VLM on board with a geometric verifier and a keyframe memory and
-flies a real quadrotor on PX4, without a dedicated detector or a search
-objective; and WareFly-VLA~\cite{warefly2026vla}, the closest in task and
+flies a real quadrotor on PX4, with navigation to people and pedestrian
+following but without a dedicated detector or a victim-search objective; and WareFly-VLA~\cite{warefly2026vla}, the closest in task and
 platform (a VLA policy that follows a described worker in Isaac Sim with
 Pegasus), is evaluated open-loop. A second group keeps an LLM as a planner over
 an explicit tool interface: Liu~\cite{liu2026natural} translates commands
@@ -49,8 +49,8 @@ and OT-SAR~\cite{evidence2026fusion}, the only such stack we found with
 deterministic safety gates and an evaluated false-positive reduction, has no
 language interface. Cascading a fast detector with a VLM verifier is documented
 outside robotics, in endoscopy~\cite{adaptive2025detector} and license-plate
-recognition~\cite{blpr2026robust}; for UAVs, the only published cascade is
-Patrol Agent.
+recognition~\cite{blpr2026robust}; for UAVs, the only published cascade we
+found is Patrol Agent.
 
 \textbf{Safety and simulation.} Architectural containment, in which the model
 proposes and deterministic tools dispose, has support at the execution level:
@@ -73,9 +73,8 @@ Patrol Agent has the cascade but no accessible numbers; WareFly-VLA has the
 task and the simulator but evaluates in open loop; OnFly has stronger guards
 and memory but no detector and no tools. The hybrid cascade itself is not new;
 what is missing for UAVs is a closed-loop measurement of detector-only,
-VLM-only, and hybrid perception against a fixed-sweep baseline, reported here
-over 48 simulated missions together with an audit of what the spatial success
-criterion can show.
+VLM-only, and hybrid perception against a fixed-sweep baseline, with an audit of
+what the spatial success criterion can show.
 
 \begin{table*}[t]
   \caption{Language-driven robotic systems closest to MissionAgent.
@@ -87,7 +86,7 @@ criterion can show.
   $^{a}$No success, latency, or safety metric.
   $^{b}$Closed loop proposed; published evaluation is open loop.
   $^{c}$Navigation to people and pedestrian following, not victim search.
-  $^{d}$Single-pass planning; tool results do not trigger replanning.
+  $^{d}$Nominal plan in one pass; bounded replanning on tool failure.
   $^{e}$Tool results feed the next VLM call, but no replanning was exercised
   (all agent missions used the same five tool calls).}
   \label{tab:comparativa}

@@ -34,9 +34,10 @@ separated from platform-specific execution.
     \centering
     \figorph{figures/fig1_arquitetura.pdf}{4.6cm}
     \caption{MissionAgent architecture. A tool-calling loop drives the VLM,
-    which invokes deterministic tools over ROS~2/MAVROS behind serial safety
-    guards; PX4 SITL and Isaac Sim provide the autopilot and the simulated
-    world.}
+    which invokes deterministic tools over ROS~2/MAVROS; PX4 SITL and Isaac Sim
+    provide the autopilot and the simulated world. Guards are per-tool preconditions on position
+    setpoints, not a check of every setpoint: altitude and radius on the position
+    tools, link on \tool{takeoff}, OFFBOARD and armed on \tool{goto\_*}.}
     \label{fig:arquitetura}
 \end{figure}
 
@@ -53,5 +54,4 @@ study, which quantifies mission and VLM costs of three
 perception modes against a fixed sweep, and shows where the spatial criterion
 saturates: 48 of 48 missions succeed under the protocol, yet 1 of 24 scorable
 boxes lies within 3\,m of a victim under the projection; and (iii) a
-supplementary re-scoring method with declared association rules, together with
-the diagnosis that guides the next campaign.
+supplementary re-scoring method with declared association rules.

@@ -1,54 +1,35 @@
 # layout: dagre
-# largura: dupla
-# Fig. 1 — arquitetura do MissionAgent. Grade 5x3, celulas preenchidas COLUNA a COLUNA (ordem de declaracao):
-#   linha 1:  _        memoria   recorder  _        _
-#   linha 2:  operador VLM       tools     guarda1  guarda2
-#   linha 3:  _        YOLO      camera    PX4      guarda3
-# Fluxo em U: operador -> VLM -> tools -> guardas 1-2-3 (serie) -> MAVROS/PX4 -> camera -> YOLO -> VLM.
-grid-columns: 5
-grid-rows: 3
-horizontal-gap: 100
-vertical-gap: 80
+# largura: coluna
+# Fig. 1 — arquitetura do MissionAgent, versao de coluna (3,5 in). Grade 3x2, celulas preenchidas COLUNA a COLUNA:
+#   linha 1:  operador        VLM + memoria   tools
+#   linha 2:  camera + YOLO   MAVROS/PX4      guardas (bloco unico, em serie)
+# Fluxo: operador -> VLM <-> tools -> guardas -> MAVROS/PX4 -> camera -> YOLO -> VLM.
+grid-columns: 3
+grid-rows: 2
+horizontal-gap: 44
+vertical-gap: 64
 
 classes: {
-  agent: { style: { fill: "#E8F0FB"; stroke: "#1F4E8C"; stroke-width: 2; border-radius: 4; font-size: 24 } }
-  tool:  { style: { fill: "#FFFFFF"; stroke: "#333333"; border-radius: 0; font-size: 24 } }
-  data:  { shape: cylinder; style: { fill: "#F6F6F6"; stroke: "#555555"; font-size: 24 } }
-  ext:   { style: { fill: "#FDF3E7"; stroke: "#A05A00"; stroke-dash: 4; border-radius: 4; font-size: 24 } }
+  agent: { style: { fill: "#E8F0FB"; stroke: "#1F4E8C"; stroke-width: 2; border-radius: 4; font-size: 26 } }
+  tool:  { style: { fill: "#FFFFFF"; stroke: "#333333"; border-radius: 0; font-size: 26 } }
+  ext:   { style: { fill: "#FDF3E7"; stroke: "#A05A00"; stroke-dash: 4; border-radius: 4; font-size: 26 } }
   guard: { style: { fill: "#FBE9E9"; stroke: "#A51C1C"; border-radius: 4; font-size: 24 } }
-  blank: { style: { opacity: 0; stroke-width: 0 } }
-  feedback: { style: { stroke-dash: 4; font-size: 22 } }
-  flow: { style: { font-size: 22 } }
+  feedback: { style: { stroke-dash: 4; font-size: 24 } }
+  flow: { style: { font-size: 24 } }
 }
 
-b1: " " { class: blank }
-operator: "Operator\nnatural-language\ntask" { class: tool }
-b4: " " { class: blank }
+operator: "Operator\ntask" { class: tool }
+sense: "Isaac Sim\ncamera, YOLO" { class: ext }
 
-mem: "Short-term\nmission memory" { class: data }
-vlm: "MissionAgent\nVLM, tool calling" { class: agent }
-yolo: "YOLO\nperson detector" { class: tool }
+vlm: "MissionAgent\nVLM + memory" { class: agent }
+px4: "MAVROS /\nPX4" { class: ext }
 
-rec: "Experiment\nrecorder" { class: data }
 tools: "Deterministic\ntools" { class: tool }
-cam: "Isaac Sim\ncamera" { class: ext }
+guards: "Serial guards\n1 altitude, radius\n2 MAVROS link\n3 OFFBOARD, armed" { class: guard }
 
-b2: " " { class: blank }
-g1: "Guard 1\naltitude and\nradius limits" { class: guard }
-px4: "MAVROS / PX4" { class: ext }
-
-b3: " " { class: blank }
-g2: "Guard 2\nMAVROS\nconnected" { class: guard }
-g3: "Guard 3\nOFFBOARD\nand armed" { class: guard }
-
-operator -> vlm: "task" { class: flow }
-vlm <-> mem { class: feedback }
-vlm -> rec: "/v2/status" { class: feedback }
-vlm <-> tools: "call /\nresult" { class: flow }
-tools -> g1: "setpoint" { class: flow }
-g1 -> g2 { class: flow }
-g2 -> g3 { class: flow }
-g3 -> px4: "setpoint" { class: flow }
-px4 -> cam { class: flow }
-cam -> yolo: frame { class: flow }
-yolo -> vlm: "detection,\nVLM check" { class: feedback }
+operator -> vlm { class: flow }
+vlm <-> tools { class: flow }
+tools -> guards { class: flow }
+guards -> px4 { class: flow }
+px4 -> sense { class: flow }
+sense -> vlm { class: feedback }
