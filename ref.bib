@@ -1,74 +1,75 @@
-% Bibliografia do artigo NPL Drone.
-%
-% Entradas geradas a partir dos PDFs em referencias/ (ago/2026).
-% Convenção: chave = primeiroAutor + ano + temacurto.
+% Referencias originais (verificadas pelo agente bibliotecario em 2026-12-03)
 
 @article{zhang2024vlm,
-  title     = {Vision-Language Models for Vision Tasks: A Survey},
   author    = {Zhang, Jingyi and Huang, Jiaxing and Jin, Sheng and Lu, Shijian},
+  title     = {Vision-Language Models for Vision Tasks: A Survey},
   journal   = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  year      = {2024},
   volume    = {46},
   number    = {8},
-  pages     = {5625},
-  year      = {2024},
-  publisher = {IEEE}
+  pages     = {5625--5644},
+  publisher = {IEEE},
+  doi       = {10.1109/TPAMI.2024.3369699}
 }
 
-@article{sapkota2025vla,
-  title   = {Vision-Language-Action Models: Concepts, Progress, Applications and Challenges},
-  author  = {Sapkota, Ranjan and Cao, Yang and Roumeliotis, Konstantinos I. and Karkee, Manoj},
-  journal = {arXiv preprint arXiv:2505.04769},
-  year    = {2025}
-}
-
-@article{sautenkov2025uavvla,
-  title   = {{UAV-VLA}: Vision-Language-Action System for Large Scale Aerial Mission Generation},
-  author  = {Sautenkov, Oleg and Yaqoot, Yasheerah and Lykov, Artem and Mustafa, Muhammad Ahsan
-             and Tadevosyan, Grik and Akhmetkazy, Aibek and Cabrera, Miguel Altamirano
-             and Martynov, Mikhail and Karaf, Sausar and Tsetserukou, Dzmitry},
-  journal = {arXiv preprint arXiv:2501.05014},
-  year    = {2025}
-}
-
-% TODO: adicionar entradas para SayCan, ReAct, PaLM-E, RT-2 (citados na
-% introduction.tex:36). Coloque os PDFs em referencias/ e gere as entradas.
-%   saycan, react, palme, rt2
-
-% --- Estado da arte (issue #9): gerado por doi2bib.py; fonte referencias/incluidos.bib ---
-@misc{selp2024generating,
-  author       = {Yi Wu and Zikang Xiong and Yiran Hu and Shreyash S. Iyengar and Nan Jiang and Aniket Bera and Lin Tan and Suresh Jagannathan},
-  title        = {{SELP}: Generating Safe and Efficient Task Plans for Robot Agents with Large Language Models},
-  howpublished = {arXiv preprint},
-  year         = {2024},
-  eprint       = {2409.19471},
-  archivePrefix= {arXiv}
-}
-
-@misc{explorevlm2025closed,
-  author       = {Zhichen Lou and Kechun Xu and Zhongxiang Zhou and Rong Xiong},
-  title        = {ExploreVLM: Closed-Loop Robot Exploration Task Planning with Vision-Language Models},
+@misc{sapkota2025vla,
+  author       = {Ranjan Sapkota and Yang Cao and Konstantinos I. Roumeliotis and Manoj Karkee},
+  title        = {Vision-Language-Action ({VLA}) Models: Concepts, Progress, Applications and Challenges},
   howpublished = {arXiv preprint},
   year         = {2025},
-  eprint       = {2508.11918},
+  eprint       = {2505.04769},
   archivePrefix= {arXiv}
 }
 
-@misc{versualrl2026closed,
-  author       = {Dmitrii Plotnikov and Iaroslav Kolomiets and Dmitrii Maliukov and Dmitrij Kosenkov and Daniia Zinniatullina and Artem Trandofilov and Georgii Gazaryan and Kirill Bogatikov and Timofei Kozlov and Mikhail Konenkov and Miguel Altamirano Cabrera and Dzmitry Tsetserukou},
+@inproceedings{sautenkov2025uavvla,
+  author       = {Sautenkov, Oleg and Yaqoot, Yasheerah and Lykov, Artem and Mustafa, Muhammad Ahsan and Tadevosyan, Grik and Akhmetkazy, Aibek and Cabrera, Miguel Altamirano and Martynov, Mikhail and Karaf, Sausar and Tsetserukou, Dzmitry},
+  title        = {{UAV-VLA}: Vision-Language-Action System for Large Scale Aerial Mission Generation},
+  booktitle    = {2025 20th ACM/IEEE International Conference on Human-Robot Interaction (HRI)},
+  year         = {2025},
+  pages        = {1588-1592},
+  publisher    = {IEEE},
+  doi          = {10.1109/HRI61500.2025.10974117}
+}
+
+% --- Estado da arte (issue #9): gerado por doi2bib.py; fonte referencias/incluidos.bib ---
+@inproceedings{selp2024generating,
+  author       = {Wu, Yi and Xiong, Zikang and Hu, Yiran and Iyengar, Shreyash S. and Jiang, Nan and Bera, Aniket and Tan, Lin and Jagannathan, Suresh},
+  title        = {{SELP}: Generating Safe and Efficient Task Plans for Robot Agents with Large Language Models},
+  booktitle    = {2025 IEEE International Conference on Robotics and Automation (ICRA)},
+  year         = {2025},
+  pages        = {2599-2605},
+  publisher    = {IEEE},
+  doi          = {10.1109/ICRA55743.2025.11128420}
+}
+
+@inproceedings{explorevlm2025closed,
+  author       = {Lou, Zhichen and Xu, Kechun and Zhou, Zhongxiang and Xiong, Rong},
+  title        = {ExploreVLM: Closed-Loop Robot Exploration Task Planning with Vision-Language Models},
+  booktitle    = {2025 IEEE International Conference on Robotics and Biomimetics (ROBIO)},
+  year         = {2025},
+  pages        = {116-122},
+  publisher    = {IEEE},
+  doi          = {10.1109/ROBIO66223.2025.11377225}
+}
+
+@inproceedings{versualrl2026closed,
+  author       = {Plotnikov, Dmitrii and Kolomiets, Iaroslav and Maliukov, Dmitrii and Kosenkov, Dmitrij and Zinniatullina, Daniia and Trandofilov, Artem and Gazaryan, Georgii and Bogatikov, Kirill and Kozlov, Timofei and Konenkov, Mikhail and Cabrera, Miguel Altamirano and Tsetserukou, Dzmitry},
   title        = {VersualRL: Closed-Loop Verbal Reinforcement Learning with Visual Execution Feedback for Task-Level Robot Planning},
-  howpublished = {arXiv preprint},
+  booktitle    = {2026 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
   year         = {2026},
-  eprint       = {2603.22169},
-  archivePrefix= {arXiv}
+  pages        = {14916-14923},
+  publisher    = {IEEE},
+  doi          = {10.1109/IROS61738.2026.11775920}
 }
 
-@misc{saro2024space,
-  author       = {Shaoting Zhu and Derun Li and Linzhan Mou and Yong Liu and Ningyi Xu and Hang Zhao},
+@inproceedings{saro2024space,
+  author       = {Zhu, Shaoting and Li, Derun and Mou, Linzhan and Liu, Yong and Xu, Ningyi and Zhao, Hang},
   title        = {{SARO}: Space-Aware Robot System for Terrain Crossing via Vision-Language Model},
-  howpublished = {arXiv preprint},
-  year         = {2024},
-  eprint       = {2407.16412},
-  archivePrefix= {arXiv}
+  booktitle    = {2025 IEEE International Conference on Robotics and Automation (ICRA)},
+  year         = {2025},
+  pages        = {14820-14827},
+  publisher    = {IEEE},
+  doi          = {10.1109/ICRA55743.2025.11128428}
 }
 
 @misc{cl2025cotnav,
@@ -80,13 +81,14 @@
   archivePrefix= {arXiv}
 }
 
-@misc{closed2024loop,
-  author       = {Peiyuan Zhi and Zhiyuan Zhang and Yu Zhao and Muzhi Han and Zeyu Zhang and Zhitian Li and Ziyuan Jiao and Baoxiong Jia and Siyuan Huang},
+@inproceedings{closed2024loop,
+  author       = {Zhi, Peiyuan and Zhang, Zhiyuan and Zhao, Yu and Han, Muzhi and Zhang, Zeyu and Li, Zhitian and Jiao, Ziyuan and Jia, Baoxiong and Huang, Siyuan},
   title        = {Closed-Loop Open-Vocabulary Mobile Manipulation with {GPT-4V}},
-  howpublished = {arXiv preprint},
-  year         = {2024},
-  eprint       = {2404.10220},
-  archivePrefix= {arXiv}
+  booktitle    = {2025 IEEE International Conference on Robotics and Automation (ICRA)},
+  year         = {2025},
+  pages        = {4761-4767},
+  publisher    = {IEEE},
+  doi          = {10.1109/ICRA55743.2025.11127975}
 }
 
 @misc{simple2026yet,
@@ -98,12 +100,15 @@
   archivePrefix= {arXiv}
 }
 
-@misc{see2025point,
-  author       = {Chih Yao Hu and Yang-Sen Lin and Yuna Lee and Chih-Hai Su and Jie-Ying Lee and Shr-Ruei Tsai and Chin-Yang Lin and Kuan-Wen Chen and Tsung-Wei Ke and Yu-Lun Liu},
-  title        = {See, Point, Fly: A Learning-Free {VLM} Framework for Universal Unmanned Aerial Navigation},
-  howpublished = {arXiv preprint},
-  year         = {2025},
-  eprint       = {2509.22653},
+@inproceedings{see2025point,
+  author    = {Chih Yao Hu and Yang-Sen Lin and Yuna Lee and Chih-Hai Su and Jie-Ying Lee and Shr-Ruei Tsai and Chin-Yang Lin and Kuan-Wen Chen and Tsung-Wei Ke and Yu-Lun Liu},
+  title     = {See, Point, Fly: A Learning-Free {VLM} Framework for Universal Unmanned Aerial Navigation},
+  booktitle = {Proceedings of the 9th Conference on Robot Learning (CoRL)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {305},
+  pages     = {4697--4708},
+  year      = {2025},
+  eprint    = {2509.22653},
   archivePrefix= {arXiv}
 }
 
@@ -183,7 +188,7 @@
   year         = {2021},
   volume       = {9},
   pages        = {37905-37922},
-  publisher    = {Institute of Electrical and Electronics Engineers (IEEE)},
+  publisher    = {IEEE},
   doi          = {10.1109/access.2021.3063681}
 }
 
@@ -208,8 +213,9 @@
 
 @article{autonomous2026search,
   author       = {Turmaganbet, Ulpan and Turlykozhayeva, Dana and Akhtanov, Sayat and Temesheva, Symbat and Ussipov, Nurzhan and Tao, Mingliang},
-  title        = {{AUTONOMOUS} {SEARCH} {AND} {RESCUE} {DRONE} {WITH} {REAL-TIME} {YOLO} {OBJECT} {DETECTION} {AND} {GPS} {NAVIGATION} {USING} {RASPBERRY} {PI} 4},
+  title        = {Autonomous Search and Rescue Drone with Real-Time {YOLO} Object Detection and {GPS} Navigation Using {Raspberry Pi} 4},
   journal      = {Eurasian Physical Technical Journal},
+  number       = {3},
   year         = {2026},
   volume       = {23},
   pages        = {116-125},
@@ -237,13 +243,15 @@
   doi          = {10.1109/ICUAS60882.2024.10556959}
 }
 
-@misc{grade2023generating,
-  author       = {Elia Bonetto and Chenghao Xu and Aamir Ahmad},
-  title        = {{GRADE}: Generating Realistic And Dynamic Environments for Robotics Research with Isaac Sim},
-  howpublished = {arXiv preprint},
-  year         = {2023},
-  eprint       = {2303.04466},
-  archivePrefix= {arXiv}
+@article{grade2023generating,
+  author       = {Bonetto, Elia and Xu, Chenghao and Ahmad, Aamir},
+  title        = {{GRADE}: Generating Realistic and Dynamic Environments for robotics research with Isaac Sim},
+  journal      = {The International Journal of Robotics Research},
+  year         = {2026},
+  volume       = {45},
+  pages        = {204-232},
+  publisher    = {SAGE Publications},
+  doi          = {10.1177/02783649251346211}
 }
 
 @misc{omnidrones2023efficient,
@@ -300,13 +308,14 @@
   archivePrefix= {arXiv}
 }
 
-@misc{plug2023safety,
-  author       = {Ziyi Yang and Shreyas S. Raman and Ankit Shah and Stefanie Tellex},
+@inproceedings{plug2023safety,
+  author       = {Yang, Ziyi and Raman, Shreyas S. and Shah, Ankit and Tellex, Stefanie},
   title        = {Plug in the Safety Chip: Enforcing Constraints for {LLM-driven} Robot Agents},
-  howpublished = {arXiv preprint},
-  year         = {2023},
-  eprint       = {2309.09919},
-  archivePrefix= {arXiv}
+  booktitle    = {2024 IEEE International Conference on Robotics and Automation (ICRA)},
+  year         = {2024},
+  pages        = {14435-14442},
+  publisher    = {IEEE},
+  doi          = {10.1109/ICRA57147.2024.10611447}
 }
 
 @misc{generating2025robot,
@@ -336,22 +345,24 @@
   archivePrefix= {arXiv}
 }
 
-@misc{light2024weight,
-  author       = {Yonghao He and Hu Su and Haiyong Yu and Cong Yang and Wei Sui and Cong Wang and Song Liu},
+@inproceedings{light2024weight,
+  author       = {He, Yonghao and Su, Hu and Yu, Haiyong and Yang, Cong and Sui, Wei and Wang, Cong and Liu, Song},
   title        = {A Light-Weight Framework for Open-Set Object Detection with Decoupled Feature Alignment in Joint Space},
-  howpublished = {arXiv preprint},
-  year         = {2024},
-  eprint       = {2412.14680},
-  archivePrefix= {arXiv}
+  booktitle    = {2025 IEEE International Conference on Robotics and Automation (ICRA)},
+  year         = {2025},
+  pages        = {13590-13596},
+  publisher    = {IEEE},
+  doi          = {10.1109/ICRA55743.2025.11127317}
 }
 
 @misc{blpr2026robust,
-  author       = {Guillermo Auza Banegas and Diego Calvimontes Vera and Natalia Condori Peredo and Edwin Salcedo and Sergio Castro Sandoval},
-  title        = {{BLPR}: Robust License Plate Recognition under Viewpoint and Illumination Variations via Confidence-Driven {VLM} Fallback},
-  howpublished = {arXiv preprint},
-  year         = {2026},
-  eprint       = {2604.09927},
-  archivePrefix= {arXiv}
+  author       = {Auza Banegas, Guillermo J. and Calvimontes Vera, Diego A. and Condori Peredo, Natalia L. and Salcedo, Edwin and Castro Sandoval, Sergio S.},
+  title        = {{BLPR}: Robust License Plate Recognition Under Viewpoint and Illumination Variations via Confidence-Driven {VLM} Fallback},
+  howpublished = {Lecture Notes in Computer Science},
+  year         = {2027},
+  pages        = {458-484},
+  publisher    = {Springer Nature Switzerland},
+  doi          = {10.1007/978-3-032-44179-9_28}
 }
 
 @misc{peace2026planner,
