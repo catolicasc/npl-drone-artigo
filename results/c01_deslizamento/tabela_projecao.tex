@@ -1,0 +1,15 @@
+\begin{table}[t]
+  \caption{Supplementary re-scoring by target projection (campaign \texttt{c01\_deslizamento}): the box foot is projected onto the terrain and a confirmation counts as true if it lies within 3\,m of a victim. Coverage = scorable confirmations / total (no-box and several-box cases are ambiguous; a ray without ground hit is unscored); projected SR over scorable confirmations with 95\,\% Wilson CI; position error = mean horizontal distance to the nearest victim over scorable confirmations; ambiguous = no box / several boxes.}
+  \label{tab:c01_deslizamento_proj}
+  \centering
+  \begin{tabular}{lcccccc}
+    \toprule
+    Condition & N & Cov. (\%) & SR, run (\%) & SR, projected (\%) & Pos. err. (m) & Ambig. (no box/several) \\
+    \midrule
+    Hybrid & 12 & 42 & 100 & 20 [4, 62] & 10.4 & 0/7 \\
+    Fixed sweep & 12 & 67 & 100 & 12 [2, 47] & 9.2 & 0/4 \\
+    VLM-only & 12 & 0 & 100 & -- & -- & 12/0 \\
+    YOLO-only & 12 & 83 & 100 & 0 [0, 28] & 11.5 & 0/2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
