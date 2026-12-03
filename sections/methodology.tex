@@ -51,7 +51,9 @@ The agent exposes the following capabilities as tools:
         orientation; optionally stops at the first detection.
   \item \texttt{search\_for\_target}: closed-loop search that varies yaw and
         applies the active perception mode to the frames sampled during the yaw
-        search, checking the target description given by the operator; it returns
+        search; in the modes that query the VLM, the query checks the target
+        description given by the operator, whereas YOLO-only confirms the presence
+        of a person from the detection alone; it returns
         when the target is confirmed or on search timeout, low battery, lost
         connection, or exhausted sweeps.
   \item \texttt{takeoff}, \texttt{goto\_position}, \texttt{goto\_relative},
