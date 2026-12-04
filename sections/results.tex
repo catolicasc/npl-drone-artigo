@@ -1,35 +1,33 @@
 \section{Results}
 \label{sec:results}
 
-Every number below comes from the aggregated files of
-\texttt{results/c02\_deslizamento/} (\texttt{resumo.csv}, \texttt{runs.csv},
-\texttt{vlm.csv}, \texttt{plano\_c02.csv}), produced by the pre-registered plan
-over the frozen tracking commit \texttt{db2b912}; the pilot numbers come from
-\texttt{results/c01\_deslizamento/}. Times are simulation seconds.
+Every number below comes from the aggregated files produced by the
+pre-registered analysis plan over the campaign data (file names and commits in
+the supplementary Appendix). Times are simulation seconds.
 
 \textbf{Pilot (c01).} Under the distance criterion all 48 missions succeeded,
 12/12 in each condition (95\% CI [76, 100]), including the fixed sweep and
 YOLO-only, which accept any detector hit, so success did not separate the
 conditions. Re-scoring each confirmation by projecting its box onto the terrain
 could score 24 of the 48 confirmations, and only 1 of those 24 boxes lay within
-3\,m of a victim (4.2\%, interval 1--20\%); it covers a standing pedestrian
+3\,m of a victim (4.2\%, 95\% CI [1, 20]); that box covers a standing pedestrian
 beside the victim. The other 24 confirmations had no box or an ambiguous
-box--verdict association. The pilot is why \texttt{c02} scores by instance.
+box--verdict association. This is why \texttt{c02} uses a per-instance
+criterion.
 
 \textbf{Campaign c02.} It has 48 valid missions, 12 per condition and all four
 conditions on each of the 12 seeds. Another 26 missions were excluded for
 infrastructure failure (23 HTTP~429 quota errors from the VLM service, 3
 network failures) and re-executed on the same seed and condition
-(Section~\ref{subsec:protocol}); the Appendix lists them. No valid mission used
-the fallback VLM.
+(Section~\ref{subsec:protocol}); the Appendix lists them.
 
 \begin{table*}[t]
   \caption{Campaign \texttt{c02} per condition ($N=12$ missions each; mean
   $\pm$ sample s.d.; times in simulation seconds). SR: successes $k/N$ with
   95\% Wilson interval. FP: false positives per mission. TTD: first true
   confirmation, averaged over the $k$ missions that reached it (the others are
-  censored at 600\,s and left out). Calls: VLM HTTP attempts per mission,
-  total (vision).}
+  censored at 600\,s and left out). Calls: VLM calls (HTTP attempts) per
+  mission, total (vision).}
   \label{tab:c02}
   \centering
   \scriptsize
@@ -41,7 +39,28 @@ the fallback VLM.
     Hybrid      & 12/12 [76, 100] & 0.00 $\pm$ 0.00 & 25.9 $\pm$ 9.4, 12/12 & 36.4 $\pm$ 11.5 & 8.17 (2.92) \\
     VLM-only    & 3/12 [9, 53]    & 0.58 $\pm$ 0.51 & 31.2 $\pm$ 16.3, 3/12 & 75.1 $\pm$ 51.4 & 17.08 (11.83) \\
     YOLO-only   & 4/12 [14, 61]   & 0.67 $\pm$ 0.49 & 19.6 $\pm$ 2.8, 4/12  & 24.0 $\pm$ 7.5  & 5.08 (0.00) \\
-    Fixed sweep & 0/12 [0, 24]    & 1.00 $\pm$ 0.00 & --, 0/12              & 22.2 $\pm$ 2.2  & 0 \\
+    Fixed sweep & 0/12 [0, 24]    & 1.00 $\pm$ 0.00 & --, 0/12              & 22.2 $\pm$ 2.2  & 0.00 (0.00) \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+  \caption{Confirmatory tests, Hybrid against the stated condition (Holm,
+  $k=4$, $\alpha=0.05$; paired by seed, 12 pairs; interval: 95\% bootstrap on
+  the paired difference, zero-width for H3 because all 12 pairs are
+  discordant). Disc.: discordant seeds, Hybrid-only / other-only.}
+  \label{tab:c02_tests}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{llccccc}
+    \toprule
+    Id & Contrast & Hybrid vs.\ other & Difference [CI] & Disc. & $p$ & $p_\mathrm{Holm}$ \\
+    \midrule
+    H1a & SR vs.\ VLM-only (pp)    & 12/12 vs.\ 3/12 & $+$75.00 [50.00, 100.00] & 9/0  & 0.0002 & 0.0010 \\
+    H1b & vision calls vs.\ VLM-only & 2.92 vs.\ 11.83 & $-$8.92 [$-$14.25, $-$4.08] & --   & 0.0020 & 0.0039 \\
+    H2  & false positives vs.\ YOLO-only & 0.00 vs.\ 0.67 & $-$0.67 [$-$0.92, $-$0.42]  & --   & 0.0039 & 0.0039 \\
+    H3  & SR vs.\ fixed sweep (pp) & 12/12 vs.\ 0/12 & $+$100.00 [100.00, 100.00]  & 12/0 & 0.0002 & 0.0010 \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -59,34 +78,14 @@ outcome per condition. Hybrid succeeded in 12/12 missions (95\% CI [76, 100]),
 YOLO-only in 4/12, VLM-only in 3/12, and the fixed sweep in 0/12. All three
 pre-registered hypotheses are supported after Holm correction
 (Table~\ref{tab:c02_tests}). Hybrid is non-inferior to VLM-only in SR within the
-$-10$\,pp margin (H1a); in fact it succeeded in 9 seeds where VLM-only failed
-and in none where the reverse held. It makes fewer vision attempts (H1b),
-fewer false positives than YOLO-only (H2), and succeeds where the fixed sweep
-never does (H3).
-
-\begin{table*}[t]
-  \caption{Confirmatory tests, Hybrid against the stated condition (Holm,
-  $k=4$, $\alpha=0.05$; paired by seed, 12 pairs; interval: 95\% bootstrap on
-  the paired difference). Disc.: discordant seeds, Hybrid-only / other-only.}
-  \label{tab:c02_tests}
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{6pt}
-  \begin{tabular}{llccccc}
-    \toprule
-    Id & Contrast & Hybrid vs.\ other & Difference [CI] & Disc. & $p$ & $p_\mathrm{Holm}$ \\
-    \midrule
-    H1a & SR vs.\ VLM-only (pp)    & 100.00 vs.\ 25.00 & $+$75.00 [50.00, 100.00] & 9/0  & 0.0002 & 0.0010 \\
-    H1b & vision calls vs.\ VLM-only & 2.92 vs.\ 11.83   & $-$8.92 [$-$14.25, $-$4.08] & --   & 0.0020 & 0.0039 \\
-    H2  & FP vs.\ YOLO-only        & 0.00 vs.\ 0.67    & $-$0.67 [$-$0.92, $-$0.42]  & --   & 0.0039 & 0.0039 \\
-    H3  & SR vs.\ fixed sweep (pp) & 100.00 vs.\ 0.00  & $+$100.00 [100.00, 100.00]  & 12/0 & 0.0002 & 0.0010 \\
-    \bottomrule
-  \end{tabular}
-\end{table*}
+$-10$\,pp margin (H1a); it succeeded in 9 seeds where VLM-only failed and in
+none where the reverse held. It makes fewer vision calls (H1b), fewer false
+positives than YOLO-only (H2), and succeeds where the fixed sweep never does
+(H3).
 
 \textbf{What was confirmed.} The conditions differ in how often a confirmation
-was true. YOLO-only confirmed in all 12 missions, 4 true and 8 on the wrong
-target; VLM-only confirmed in 10 missions, 3 true and 7 false (the other 2 ended
+was true. YOLO-only confirmed in all 12 missions, 4 true and 8 false;
+VLM-only confirmed in 10 missions, 3 true and 7 false (the other 2 ended
 with a safety landing); the fixed sweep confirmed 12 times, none true; Hybrid
 confirmed 12 times, all true. No mission had both a true and a false
 confirmation. The VLM abstained 1.58 times per Hybrid mission and 7.75 per

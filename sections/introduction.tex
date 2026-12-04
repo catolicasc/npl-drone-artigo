@@ -34,27 +34,27 @@ separated from platform-specific execution.
     \centering
     \figorph{figures/fig1_arquitetura.pdf}{4.6cm}
     \caption{MissionAgent architecture. A tool-calling loop drives the VLM,
-    which invokes deterministic tools over ROS~2/MAVROS; PX4 SITL and Isaac Sim
+    which invokes deterministic tools over ROS~2/MAVROS; PX4 and Isaac Sim
     provide the autopilot and the simulated world. Guards are per-tool preconditions on position
     setpoints, not a check of every setpoint: altitude and radius on the position
-    tools, link on \tool{takeoff}, OFFBOARD and armed on \tool{goto\_*}.}
+    tools, link on \tool{takeoff}, OFFBOARD and armed on \mbox{\tool{goto\_*}}.}
     \label{fig:arquitetura}
 \end{figure}
 
 The task is to search a simulated landslide built in NVIDIA Isaac Sim with
 ROS~2 and PX4 for a lying person and to confirm it; the system searches and
-confirms, and does not rescue. Four perception conditions (hybrid, VLM-only,
-and YOLO-only, plus a fixed-sweep baseline) run the same task in two
+confirms, and does not rescue. Four perception conditions (Hybrid, VLM-only,
+YOLO-only, and a fixed-sweep baseline) run the same mission in two
 campaigns of 48 missions (Section~\ref{subsec:protocol}). The first, a pilot,
 scores success by the drone's distance to a victim and could not separate the
-conditions. Diagnosing why led to a per-instance criterion and a better
+conditions. Diagnosing why led to a per-instance criterion and a fine-tuned
 detector, and the second campaign was pre-registered with them. The
 contributions are (i) MissionAgent, an architecture that executes
 natural-language UAV missions in closed loop through deterministic tools under
-action-level safety limits; (ii) a measurement of three perception modes
-against a fixed sweep: the pilot found no measurable gain because its criterion
-saturated, and the pre-registered campaign found one (Hybrid 12/12 successes,
-95\% CI [76, 100], against 4/12, 3/12, and 0/12); and (iii) the mechanism
-behind that gain, the VLM vetoing wrong detector boxes, with its costs and its
-limits: fewer vision calls than VLM-only, but slower than YOLO-only when YOLO-only
-succeeds.
+action-level safety limits; (ii) a measurement of three perception conditions
+against a fixed sweep, in which the pilot found no gain because its criterion
+saturated and the pre-registered campaign found one (Hybrid 12/12 successes,
+95\% confidence interval (CI) [76, 100], against 4/12, 3/12, and 0/12); and
+(iii) the mechanism behind that gain, the VLM vetoing wrong detector boxes,
+with its cost: fewer vision calls than VLM-only, but slower than YOLO-only when
+YOLO-only succeeds.

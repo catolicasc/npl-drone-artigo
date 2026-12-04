@@ -4,46 +4,43 @@
 \textbf{Why the pilot showed no gain.} The pilot credited a confirmation by the
 drone's distance to a victim, and its 15\,m radius contained a victim from
 takeoff in every seed, so a confirmation made on the spot scored whichever
-person triggered it: 12/12 in every condition, the fixed sweep included. The
-projection showed what that hid: only 1 of 24 scorable boxes lay near a victim,
-and it covered a pedestrian. The pilot detector also recalled 1.2\% of
-lying-victim instances on the evaluation frames. The second campaign changed
+person triggered it: 12/12 in every condition, the fixed sweep included.
+Re-scoring by projection exposed this: only 1 of 24 scorable boxes lay near a
+victim, and that box covered a pedestrian. The pilot detector also recalled 1.2\%
+of lying-victim instances on the evaluation frames. The second campaign changed
 three things together: the per-instance criterion, victims 18--35\,m away, and
 the fine-tuned detector. We ran no ablation, so the contrast with the pilot
 shows what the corrected measurement can see, not which change mattered most.
-The contrasts among conditions inside \texttt{c02} are controlled: same seeds,
-scene, detector, and criterion.
+The conditions inside \texttt{c02} share seeds, scene layout, detector, and
+criterion; pedestrian motion is not matched across them.
 
-\textbf{The gain is the veto, not the detection.} YOLO-only and VLM-only both
-find candidates and err in deciding what they found. YOLO-only confirmed
-12 times and 4 were true; VLM-only confirmed 10 times and 3 were true; Hybrid
-confirmed 12 times and all 12 were true. Hybrid and YOLO-only use the same
-detector, so the difference is the VLM choosing a box and a posture. We read
-it as a veto on the wrong box (a pedestrian or a spurious detection), which
-YOLO-only accepts by policy. The aggregated files count confirmations and
-abstentions (1.58 per Hybrid mission), not rejected candidates, so the veto is
-inferred from confirmation precision, not counted. The ``any person'' policy
-also means the effect bundles the posture decision and the box choice, which
-these data cannot separate.
+\textbf{Source of the gain.} YOLO-only and VLM-only both find candidates and err
+in deciding what they found. YOLO-only confirmed 12 times and 4 were true;
+VLM-only confirmed 10 times and 3 were true; Hybrid confirmed 12 times and all
+12 were true. Hybrid and YOLO-only use the same detector, so the difference is
+the VLM choosing a box and a posture. We read it as a veto on the wrong box (a
+pedestrian or a spurious detection), which YOLO-only accepts by policy. The
+aggregated files count confirmations and abstentions (1.58 per Hybrid mission),
+not rejected candidates, so the veto is inferred from confirmation precision,
+not counted. The ``any person'' policy also means the effect bundles the posture
+decision and the box choice, which these data cannot separate.
 
-\textbf{Cost.} Hybrid does not look more; it looks better directed. It made
-2.92 vision calls per mission against 11.83 for VLM-only because it queries the
-VLM only on frames where the detector fired, and about five planning calls in
-every agent condition. The price is time.
+\textbf{Cost.} Hybrid made 2.92 vision calls per mission against 11.83 for
+VLM-only because it queries the VLM only on frames where the detector fired;
+every agent condition made about five planning calls. The price is time.
 
-\textbf{Limitations.} (i) The TTD contrasts (S4--S6) are not latency: missions
-without a true confirmation are censored at 600\,s by the pre-registered plan,
-which yields differences such as $-574$\,s against the sweep. The honest latency
-comparison is between the means of successful missions, and there YOLO-only is
+\textbf{Limitations.} (i) The TTD contrasts (S4--S6) are not latency, because
+the censoring at 600\,s drives them (Section~\ref{sec:results}). The valid
+latency comparison is between the means of successful missions: YOLO-only is
 faster than Hybrid (19.60\,s against 25.89\,s) because it confirms without
-waiting for the veto; those means cover 4 and 12 missions and carry the
-selection of who succeeded. (ii) A success rate of 12/12 has a lower 95\% bound
-of 76\%; the study supports Hybrid being better than the alternatives here, not
-an error rate near zero. (iii) The 26 missions excluded for infrastructure were
-re-executed on the same seed and condition, but only the VLM-using conditions
-can fail that way, and the re-executions ran later, possibly under a different
-service state. (iv) The evidence is one simulated scenario, 12 seeds, and one
-hosted, non-deterministic VLM; the detector was trained and evaluated in the
-same simulator. All 12 Hybrid missions used the same five tool calls, so
-adaptive replanning was not exercised, and guard effectiveness, GPU load, and
-obstacle distance were not measured. Real flight is outside this study.
+waiting for the veto, but those means cover 4 and 12 missions and carry the
+selection of who succeeded. (ii) With 12/12 (95\% CI [76, 100]), the study
+supports Hybrid being better than the alternatives here, not an error rate near
+zero. (iii) The 26 missions excluded for infrastructure were re-executed on the
+same seed and condition, but only the VLM-using conditions can fail that way,
+and the re-executions ran later, possibly under a different service state.
+(iv) The evidence is one simulated scenario, 12 seeds, and one hosted,
+non-deterministic VLM; the detector was trained and evaluated in the same
+simulator. All 12 Hybrid missions used the same five tool calls, so adaptive
+replanning was not exercised, and guard effectiveness, GPU load, and obstacle
+distance were not measured. Real flight is outside this study.

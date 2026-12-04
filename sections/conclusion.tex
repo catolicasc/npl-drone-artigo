@@ -8,9 +8,9 @@ by distance could not separate four perception conditions, and the diagnosis of
 that saturation led to a per-instance criterion and a fine-tuned detector. In
 the pre-registered campaign that followed, Hybrid succeeded in 12/12 missions
 (95\% CI [76, 100]) against 4/12 for YOLO-only, 3/12 for VLM-only, and 0/12 for
-the fixed sweep, with no false positive and 2.92 vision calls per mission
-against 11.83 for VLM-only. The gain comes from the VLM vetoing the detector's
-wrong boxes. It costs time: among successful missions YOLO-only is faster
+the fixed sweep, with no false positives and 2.92 vision calls per mission
+against 11.83 for VLM-only. The gain is attributed to the VLM vetoing the
+detector's wrong boxes, inferred from confirmation precision. It costs time: among successful missions YOLO-only is faster
 (19.60\,s against 25.89\,s). The next steps are real imagery and flight for
 the detector and the guards, perturbations that exercise replanning, and
 ablations that separate the criterion, the scenario, and the detector.

@@ -45,8 +45,9 @@ were produced by the pre-registered analysis plan over that commit and are in
 
 \section{Versions and environment}
 
-\begin{table}[h]
+\begin{table}[t]
   \caption{Software and hardware of campaign \texttt{c02}.}
+  \label{tab:versions}
   \centering
   \scriptsize
   \setlength{\tabcolsep}{3pt}
@@ -95,25 +96,28 @@ driver export, then \texttt{ambiente.env}, then \texttt{.env}; keys live only in
 
 \section{Errata and amendment}
 
-All entries are dated 2026-12-04, after the freeze. ``Runs'' is the effect on
-missions already recorded.
+All entries are dated 2026-12-04, after the freeze. ``Effect'' is the effect on
+missions already recorded. Table~\ref{tab:versions} gives the environment,
+Table~\ref{tab:errata} the errata, and Table~\ref{tab:excluded} the excluded
+missions.
 
-\begin{table}[h]
+\begin{table}[t]
   \caption{Errata 1--7 and Amendment 1 of the \texttt{c02} protocol.}
+  \label{tab:errata}
   \centering
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
   \begin{tabular}{p{0.07\columnwidth}p{0.55\columnwidth}p{0.28\columnwidth}}
     \toprule
-    Id & Change & Runs \\
+    Id & Change & Effect \\
     \midrule
-    E1 & Smoke batch (seed 1, four conditions) checked; simulation-to-wall-clock rate is recorded per run and informative, never exclusionary. & none \\
+    E1 & Smoke batch (seed 1, four conditions) checked; simulation-to-wall-clock rate is recorded per mission and informative, never exclusionary. & none \\
     E2 & Environment precedence (driver export $>$ \texttt{ambiente.env} $>$ \texttt{.env}); tiling and VLM confirmation exported explicitly; validator checks mode, tiling, profile. & none \\
     E3 & Analysis rule fixed before seeds 2--12: tests, pairing by seed, margin $-10$\,pp, TTD censored at 600\,s. & none \\
     E4 & Two families: confirmatory (H1a, H1b, H2, H3; Holm $k=4$) and exploratory (S1--S7; raw $p$, no decision). Chosen without looking at results. & none \\
-    E5 & VLM primary and fallback pinned in the environment and checked per run. Its statement that YOLO-only ignores the VLM check was wrong and is corrected in E7. & none \\
-    E6 & Pool exhaustion by HTTP~429 is an infrastructure failure: run invalid and re-executed; 23 runs reclassified by reconstruction (not by hand); the driver stops after two consecutive infrastructure failures. & 23 invalid \\
-    E7 & \texttt{LVLM\_EXTRA\_BODY} cannot change the model sent; validator rejects a fallback model without a declared backend switch and checks the VLM in the three agent arms (YOLO-only included). & none \\
+    E5 & VLM primary and fallback pinned in the environment and checked per mission. Its statement that YOLO-only ignores the VLM check was wrong and is corrected in E7. & none \\
+    E6 & Pool exhaustion by HTTP~429 is an infrastructure failure: mission invalid and re-executed; 23 missions reclassified by reconstruction (not by hand); the driver stops after two consecutive infrastructure failures. & 23 invalid \\
+    E7 & \texttt{LVLM\_EXTRA\_BODY} cannot change the model sent; validator rejects a fallback model without a declared backend switch and checks the VLM in the three agent conditions (YOLO-only included). & none \\
     A1 & Fallback \texttt{gpt-5-mini} $\to$ \texttt{glm-4.6v} (effective 2026-12-04T09:29-03:00), after OpenAI billing errors. Fallback missions would be analyzed apart. & none used \\
     \bottomrule
   \end{tabular}
@@ -129,8 +133,8 @@ valid, 26 invalid by infrastructure, no problem).
 
 \section{Excluded missions}
 
-A mission is invalid only for a logged infrastructure failure (protocol
-Section~4); abstentions and timeouts are results. Twenty-six missions were
+A mission is invalid only for a logged infrastructure failure (\texttt{protocolo.md},
+Sec.~4); abstentions and timeouts are results. Twenty-six missions were
 excluded and re-executed on the same seed and condition: 23 with HTTP~429 (quota
 exhausted on the primary and fallback keys, recorded as
 \texttt{infra: vlm indisponivel (http\_429)}) and 3 with a network failure
@@ -138,9 +142,10 @@ exhausted on the primary and fallback keys, recorded as
 (seed 8, YOLO-only) had no closed run and was also re-executed; its cause was
 not investigated. The fixed sweep does not call the VLM and had no exclusion.
 
-\begin{table}[h]
-  \caption{Excluded missions (\texttt{run\_id}, condition). H: hybrid, V:
+\begin{table}[t]
+  \caption{Excluded missions (\texttt{run\_id}, condition). H: Hybrid, V:
   VLM-only, Y: YOLO-only.}
+  \label{tab:excluded}
   \centering
   \scriptsize
   \setlength{\tabcolsep}{3pt}

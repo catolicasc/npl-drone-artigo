@@ -39,7 +39,7 @@ Agent~\cite{patrol2024agent} triggers an on-board VLM only when a coarse
 detector fires, but its platform, numbers, and safety mechanism are not
 reported.
 
-\textbf{Person detection and hybrid perception.} The search-and-rescue literature
+\textbf{Person detection and hybrid perception.} The search-and-rescue (SAR) literature
 fixes the detector but not the agent: the SARD dataset~\cite{automatic2021person}
 establishes YOLOv4 as a strong baseline and documents the failure modes that
 motivate a second opinion (dark vegetation, shadows, overlapping bodies);
@@ -64,17 +64,17 @@ which couples Isaac Sim with PX4 through MAVLink; GRADE~\cite{grade2023generatin
 shows the gain that animated pedestrians in Isaac Sim bring to human detectors.
 
 \textbf{Positioning.} Table~\ref{tab:comparativa} summarizes the closest
-systems. No work we found combines, in one system evaluated in closed loop, a
-tool-calling agent over PX4 and ROS~2, a cascade of a YOLO detector followed by
-a frame-level VLM verdict against the operator's description, deterministic
-action-level guards, and a person-search task among moving pedestrians: PEACE
-has the agent and the guards but reports preliminary qualitative results;
-Patrol Agent has the cascade but no accessible numbers; WareFly-VLA has the
-task and the simulator but evaluates in open loop; OnFly has stronger guards
-and memory but no detector and no tools. The hybrid cascade itself is not new;
-what is missing for UAVs is a pre-registered closed-loop measurement of
-detector-only, VLM-only, and hybrid perception against a fixed-sweep baseline,
-under a success criterion audited to score the right person.
+systems. No work we found combines four elements in one system evaluated in
+closed loop: a tool-calling agent over PX4 and ROS~2; a cascade of a YOLO
+detector followed by a frame-level VLM verdict against the operator's
+description; deterministic action-level guards; and a person-search task among
+moving pedestrians. PEACE has the agent and the guards but reports preliminary
+qualitative results; Patrol Agent has the cascade but no accessible numbers;
+WareFly-VLA has the task and the simulator but evaluates in open loop; OnFly has
+stronger guards and memory but no detector and no tools. The hybrid cascade
+itself is not new; what is missing for UAVs is a pre-registered closed-loop
+measurement of YOLO-only, VLM-only, and Hybrid perception against a fixed-sweep
+baseline, under a per-instance success criterion that scores the right person.
 
 \begin{table*}[t]
   \caption{Language-driven robotic systems closest to MissionAgent.
@@ -83,10 +83,10 @@ under a success criterion audited to score the right person.
   Tools: tool-calling interface; Mem.: mission memory; Person: person-search
   task; det: object detector; VLA: vision-language-action policy.
   $\circ$ under CL: observations reach the planner only in part.
-  $^{a}$No success, latency, or safety metric.
-  $^{b}$Closed loop proposed; published evaluation is open loop.
+  $^{a}$Nominal plan in one pass; bounded replanning on tool failure.
+  $^{b}$No success, latency, or safety metric.
   $^{c}$Navigation to people and pedestrian following, not victim search.
-  $^{d}$Nominal plan in one pass; bounded replanning on tool failure.
+  $^{d}$Closed loop proposed; published evaluation is open loop.
   $^{e}$Tool results feed the next VLM call, but replanning was not exercised
   (all 12 Hybrid missions of the second campaign used the same five tool
   calls). $^{f}$Two campaigns of 48 missions each; the second is pre-registered.}
@@ -104,13 +104,13 @@ under a success criterion audited to score the right person.
     Safety Chip~\cite{plug2023safety} & quadruped, real & \checkmark & $\circ$ & \checkmark & $\circ$ & -- & LTL & n/a & 20 tasks $\times$ 5 \\
     LLM code judge~\cite{how2024can} & UAV, sim & \checkmark & -- & \checkmark & ? & -- & LLM judge & n/a & 80 programs \\
     Agentic UAVs~\cite{agentic2025uavs} & UAV, sim & ? & $\circ$ & \checkmark & ? & \checkmark & -- & det+LLM & 44 samples \\
-    PEACE~\cite{peace2026planner} & UAV, sim (PX4) & \checkmark & $\circ^{d}$ & \checkmark & $\circ$ & $\circ$ & geometric & det or VLM & 108 prompts$^{a}$ \\
+    PEACE~\cite{peace2026planner} & UAV, sim (PX4) & \checkmark & $\circ^{a}$ & \checkmark & $\circ$ & $\circ$ & geometric & det or VLM & 108 prompts$^{b}$ \\
     Patrol Agent~\cite{patrol2024agent} & UAV, ? & $\circ$ & \checkmark & ? & ? & $\circ$ & ? & det$\rightarrow$VLM & ? \\
     See, Point, Fly~\cite{see2025point} & UAV, sim+real & \checkmark & \checkmark & -- & -- & $\circ$ & $\circ$ & VLM & 170 trials \\
     SimpleUAV~\cite{simple2026yet} & UAV, sim & \checkmark & \checkmark & $\circ$ & $\circ$ & $\circ$ & $\circ$ & VLM+depth & benchmarks \\
     Maleti\'c et al.~\cite{spatial2026semantic} & UAV, sim+real & \checkmark & \checkmark & -- & \checkmark & -- & $\circ$ & det+LLM & 120 flights \\
     OnFly~\cite{onfly2026onboard} & UAV, sim+real (PX4) & \checkmark & \checkmark & -- & \checkmark & $\circ^{c}$ & geometric & VLM+depth & 150 tasks $\times$ 3 \\
-    WareFly-VLA~\cite{warefly2026vla} & UAV, Isaac Sim & \checkmark & $\circ^{b}$ & -- & -- & \checkmark & -- & VLA & 507 episodes \\
+    WareFly-VLA~\cite{warefly2026vla} & UAV, Isaac Sim & \checkmark & $\circ^{d}$ & -- & -- & \checkmark & -- & VLA & 507 episodes \\
     OT-SAR~\cite{evidence2026fusion} & UAV SAR, ? & -- & $\circ$ & -- & $\circ$ & \checkmark & gates & det & Monte Carlo \\
     \textbf{MissionAgent (ours)} & UAV, Isaac Sim (PX4, ROS~2) & \checkmark & \checkmark$^{e}$ & \checkmark & $\circ$ & \checkmark & clamp + abort & det$\rightarrow$VLM & 96 sim. missions$^{f}$ \\
     \bottomrule
