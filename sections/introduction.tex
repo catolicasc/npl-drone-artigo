@@ -41,17 +41,20 @@ separated from platform-specific execution.
     \label{fig:arquitetura}
 \end{figure}
 
-We evaluate it in a 48-mission closed-loop execution study of person search in a
-simulated landslide built in NVIDIA Isaac Sim with ROS~2 and PX4. Four
-conditions (hybrid, VLM-only, and YOLO-only perception, and a fixed-sweep
-baseline) with 12 seeds each run the same task under a distance-based
-completion criterion (Section~\ref{subsec:metrics}), and a supplementary offline
-re-scoring projects each confirmed detection box onto the terrain
-(Section~\ref{subsec:projection}). The contributions are (i) MissionAgent, an
-architecture that executes natural-language UAV missions in closed loop through
-deterministic tools under action-level safety limits; (ii) this
-study, which quantifies mission and VLM costs of three
-perception modes against a fixed sweep, and shows where the spatial criterion
-saturates: 48 of 48 missions succeed under the protocol, yet 1 of 24 scorable
-boxes lies within 3\,m of a victim under the projection; and (iii) a
-supplementary re-scoring method with declared association rules.
+The task is to search a simulated landslide built in NVIDIA Isaac Sim with
+ROS~2 and PX4 for a lying person and to confirm it; the system searches and
+confirms, and does not rescue. Four perception conditions (hybrid, VLM-only,
+and YOLO-only, plus a fixed-sweep baseline) run the same task in two
+campaigns of 48 missions (Section~\ref{subsec:protocol}). The first, a pilot,
+scores success by the drone's distance to a victim and could not separate the
+conditions. Diagnosing why led to a per-instance criterion and a better
+detector, and the second campaign was pre-registered with them. The
+contributions are (i) MissionAgent, an architecture that executes
+natural-language UAV missions in closed loop through deterministic tools under
+action-level safety limits; (ii) a measurement of three perception modes
+against a fixed sweep: the pilot found no measurable gain because its criterion
+saturated, and the pre-registered campaign found one (Hybrid 12/12 successes,
+95\% CI [76, 100], against 4/12, 3/12, and 0/12); and (iii) the mechanism
+behind that gain, the VLM vetoing wrong detector boxes, with its costs and its
+limits: fewer vision calls than VLM-only, but slower than YOLO-only when YOLO-only
+succeeds.

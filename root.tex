@@ -84,27 +84,25 @@ MissionAgent: Closed-Loop VLM Tool-Calling for UAV Person Search in a Simulated 
 \begin{abstract}
 
 Autonomous unmanned aerial vehicles (UAVs) can search hazardous areas, yet most
-systems depend on continuous human supervision to adapt mission execution as
-observations emerge. Vision-Language Models (VLMs) let operators specify
-missions in natural language, but turning a high-level objective into
-context-aware execution remains open. This paper presents MissionAgent, an
+systems depend on continuous human supervision. Vision-Language Models (VLMs)
+let operators specify missions in natural language, but turning an objective
+into context-aware execution remains open. This paper presents MissionAgent, an
 agent-based architecture in which a VLM selects and invokes robotic tools,
-keeps a short-term mission memory, and incorporates sensor feedback in a closed
-loop, while deterministic tools enforce altitude and radius limits. We report a
-48-mission closed-loop study of person search in a simulated landslide
-(NVIDIA Isaac Sim, ROS~2, PX4) with four conditions and 12 seeds each: hybrid
-perception (YOLO detector with on-demand VLM confirmation), VLM-only,
-YOLO-only, and a fixed-sweep baseline. Under the frozen protocol, which scores
-the drone within 15\,m of a mapped victim, all 48 missions succeeded (100\%),
-so success rate did not separate the conditions. A supplementary offline
-re-scoring that projects each confirmed detection box onto the terrain finds
-that only 1 of 24 scorable boxes lies within 3\,m of a victim, and it covers a
-standing pedestrian beside the victim; the remaining 24 of 48 confirmations are
-ambiguous or have no box. The hybrid agent made 7.2 VLM HTTP attempts per
-mission against 8.3 for VLM-only, at 29.0 simulation seconds of mean mission
-time against 21.9 for YOLO-only. All agent missions used the same five tool
-calls, so replanning was not exercised. The study shows where a spatial
-criterion saturates and motivates a semantic, per-instance target.
+keeps a short-term mission memory, and uses sensor feedback in a closed loop,
+while deterministic tools enforce altitude and radius limits. We measure it on
+person search in a simulated landslide (NVIDIA Isaac Sim, ROS~2, PX4) with four
+perception conditions: hybrid (YOLO detector with VLM confirmation), VLM-only,
+YOLO-only, and a fixed sweep. A 48-mission pilot scored by distance could not
+separate them (48 of 48 succeeded), and re-scoring its boxes showed that the
+criterion credited the wrong person. We replaced it with a per-instance
+criterion (IoU $\ge 0.5$ with the victim), fine-tuned the detector, and
+pre-registered a second 48-mission campaign. There Hybrid succeeded in 12/12
+missions (95\% CI [76, 100]), YOLO-only in 4/12, VLM-only in 3/12, and the fixed
+sweep in 0/12; all three hypotheses held after Holm correction. Hybrid used 2.92
+vision calls per mission against 11.83 for VLM-only. The gain is the VLM
+vetoing wrong detector boxes: YOLO-only confirmed 12 times (4 true), VLM-only
+10 (3 true), Hybrid 12 (12 true). YOLO-only is faster among successes (19.60\,s
+against 25.89\,s). The evidence is one simulated scene and one hosted VLM.
 
 \end{abstract}
 

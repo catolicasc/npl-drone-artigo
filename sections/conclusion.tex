@@ -2,14 +2,15 @@
 \label{sec:conclusion}
 
 MissionAgent executes natural-language UAV missions through a VLM that selects
-tools and decides completion while motion tools project setpoints onto the
-configured altitude and radius limits. In a 48-mission closed-loop study of
-person search in a simulated landslide, every mission met the distance-based
-completion criterion, so success rate did not separate the four conditions. A
-supplementary projection places only 1 of 24 scorable boxes within 3\,m of a
-victim, and that box covers a pedestrian. Descriptively, Hybrid made 1.0 fewer
-VLM vision attempts per mission than VLM-only and took about 7 simulation
-seconds longer than YOLO-only; H1 remains open. The next step is a second campaign with a
-semantic per-instance target, a verdict--box return, synchronized 6-DoF pose,
-per-frame ground truth, and victims beyond the initial radius; further directions
-are GPU load, guard interceptions, and physical platforms.
+tools and decides completion, while motion tools project setpoints onto the
+configured altitude and radius limits. In a simulated landslide, a pilot scored
+by distance could not separate four perception conditions, and the diagnosis of
+that saturation led to a per-instance criterion and a fine-tuned detector. In
+the pre-registered campaign that followed, Hybrid succeeded in 12/12 missions
+(95\% CI [76, 100]) against 4/12 for YOLO-only, 3/12 for VLM-only, and 0/12 for
+the fixed sweep, with no false positive and 2.92 vision calls per mission
+against 11.83 for VLM-only. The gain comes from the VLM vetoing the detector's
+wrong boxes. It costs time: among successful missions YOLO-only is faster
+(19.60\,s against 25.89\,s). The next steps are real imagery and flight for
+the detector and the guards, perturbations that exercise replanning, and
+ablations that separate the criterion, the scenario, and the detector.

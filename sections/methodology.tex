@@ -27,8 +27,7 @@ target description, whereas YOLO-only confirms a person from the detection
 alone. \emph{Motion}: \tool{takeoff}, \tool{goto\_position},
 \tool{goto\_relative}, \tool{set\_yaw}, \tool{rotate\_yaw}, and \tool{hover},
 published as local setpoints to MAVROS. \emph{Termination}: \tool{land},
-accepted after the target is confirmed or when forced as an emergency;
-\tool{safe\_abort}, return-to-launch with fallback to landing; and
+\tool{safe\_abort} (return-to-launch with fallback to landing), and
 \tool{complete\_task}. The VLM decides which tool to invoke, with which
 arguments, and when the mission is complete; it never publishes setpoints or
 detections itself. The position-changing motion tools (\tool{takeoff}, \tool{goto\_*}) enforce a minimum altitude, a maximum
@@ -38,8 +37,8 @@ scaled to the radius, altitude clipped), so no position setpoint published by a
 motion tool can leave it. \tool{takeoff} refuses to act when MAVROS reports the autopilot as
 disconnected, and \tool{goto\_*} refuse unless the vehicle is armed in OFFBOARD
 mode; the search loop aborts on a lost connection, stale state, disarming, or an
-exceeded deadline, and yaw and hover only republish the last bounded setpoint. The reference configuration is 0.5--10\,m of
-altitude and a 15\,m radius; the bounds are ROS~2 parameters.
+exceeded deadline, and yaw and hover only republish the last bounded setpoint. The bounds are ROS~2 parameters (0.5--10\,m of altitude in
+both campaigns; a 15\,m radius in the pilot and 40\,m in the second campaign).
 
 \subsection{Simulation environment}
 \label{subsec:simulation}
@@ -50,16 +49,17 @@ over Fast DDS; autopilot and simulator run in lockstep, with rendering at
 30\,Hz and physics at 250\,Hz. A single Iris quadrotor spawns at the origin
 with a forward-facing RGB-D camera tilted $25^{\circ}$ downward, which
 publishes a $960\times540$ RGB stream at 15\,Hz for the perception tools.
-Campaign \texttt{c01\_deslizamento} uses a procedurally generated
-$160\times120$\,m landslide with a navigation mesh for animated pedestrians. Each mission
-has ten animated pedestrians in the clearing, road, and forest-edge zones and
-four static victims lying on the slope, mud fan, and southern clearing, placed
-with the terrain height map. Only the victims are targets, but the scorer
-classifies a confirmation by the drone pose and the nearest mapped victim, not
-by the person seen (Section~\ref{subsec:metrics}). A seed fixes the initial
-placement of both groups; pedestrian motion is not matched across conditions.
-At least one victim lies within the 15\,m flight radius of takeoff in every
-seed (nearest at 6.5--12.3\,m); in seed 2 another lies at 16.0\,m.
+Both campaigns use a procedurally generated $160\times120$\,m landslide with a
+navigation mesh for animated pedestrians and ten pedestrians per mission in the
+clearing, road, and forest-edge zones. Only the lying victims are targets. The
+pilot (\texttt{c01}) places four victims on the slope, mud fan, and southern
+clearing, with at least one within the 15\,m flight radius of takeoff in every
+seed. The second campaign (\texttt{c02}) places five victims in five zones
+18--35\,m from takeoff, none within 15\,m; pedestrian trajectories are recorded
+at 2\,Hz, and the Isaac instance annotator supplies, for each confirmed frame,
+the 2-D bounding box of every person synchronized with the image, together with
+the 6-DoF drone pose. A seed fixes the placement of both groups; pedestrian
+motion is not matched across conditions.
 
 \subsection{Experimental protocol}
 \label{subsec:protocol}
@@ -69,109 +69,87 @@ search for a person lying on the ground, possibly injured, wearing light
 clothes, in the landslide area. When you confirm the person, land.''} The
 three agent conditions execute it; the fixed sweep records it as metadata and
 implements the search as a predefined scan. The perception factor has four
-conditions. \textbf{Hybrid}: YOLO detection with on-demand VLM confirmation of
-the positive frame. \textbf{VLM-only}: the VLM judges each frame against the
-description; the detector is off. \textbf{YOLO-only}: YOLO detection without
-VLM confirmation; VLM frame inspection is blocked. \textbf{Fixed sweep}: a
-deterministic script with no VLM that takes off to 3\,m and steps through up to
-24 points (eight $45^{\circ}$ yaw angles at 3, 6, and 9\,m), running YOLO at
-each point, stopping at the first detection, with the same tools and safety
-limits. The VLM is Gemini 2.5 Flash
-through a hosted API, with GPT-5 mini declared as fallback (never used); the
-detector is YOLOv8n with confidence threshold 0.5 (CPU in the documented
-reproduction).
+conditions. \textbf{Hybrid}: YOLO detects, the frame is sent to the VLM with the
+boxes numbered, and the VLM picks one box and a posture or abstains.
+\textbf{VLM-only}: the VLM judges each frame against the description and
+returns the box of the lying person; the detector is off. \textbf{YOLO-only}:
+the highest-confidence YOLO box confirms a person, without the VLM, which only
+plans. \textbf{Fixed sweep}: a deterministic script with no VLM that takes off
+to 3\,m and steps through up to 24 points (eight $45^{\circ}$ yaw angles at 3,
+6, and 9\,m), running YOLO at each point and stopping at the first detection.
+A geometric posture rule on the box reached only 55.3\% recall on lying people in
+simulator frames, so the two VLM-free conditions confirm any person (policy
+``any person'', fixed before the campaign). Their contrasts with Hybrid compare
+complete perception strategies and do not isolate the box source.
 
-The design crosses the four conditions with 12 seeds (1--12), 48 missions; the
-original runs of a seed share one simulator boot, and the seed shuffles the
-order of the conditions. Every condition runs under a deadline of 600
-simulation seconds and the safety limits above; the agent has a budget of 25
-agent steps (the fixed sweep has at most 24 scripted points). A mission is invalid only
-for a logged infrastructure failure (simulator, autopilot, MAVROS, or VLM
-service down), and the seed--condition pair is re-executed; two VLM-only
-missions (seeds 3 and 6) were replaced this way. Every mission writes a
-manifest with the scoring inputs. The protocol states three hypotheses:
-Hybrid success rate (SR) within 10 percentage points of VLM-only with fewer
-VLM calls (H1; a call is one HTTP attempt); fewer false positives for Hybrid
-than for YOLO-only (H2); and higher SR for Hybrid than for the fixed sweep
-(H3).
+The pilot detector is YOLOv8n at 640\,px. For \texttt{c02} the detector is a
+YOLOv8s fine-tuned on one class, \texttt{person}, at 960\,px with confidence
+0.5, NMS IoU 0.7, no tiling, on CPU (weights sha256 prefix \texttt{2331d7a2},
+recorded in full per mission). Its training data are simulator frames from seeds
+101--110 and the public HERIDAL set (330 images); the campaign seeds are never
+in training. On held-out seeds 111--112 (578 lying-victim instances, IoU
+$\ge 0.5$) it recalls 91.5\% (Wilson interval [89.0, 93.5]) against 1.2\% for
+the pilot's YOLOv8n, with 0.019 false positives per frame. The evaluation is
+simulator-to-simulator, covers 10 distinct victims, and the resolution and
+threshold were chosen on it, so the recall is optimistic and does not transfer
+to real imagery.
+The VLM is Gemini 2.5 Flash through a hosted API; the declared fallback
+(\texttt{glm-4.6v} from Amendment~1; \texttt{gpt-5-mini} before it) was never
+used in the 48 valid missions of \texttt{c02}.
 
-\subsection{Metrics}
+Each campaign crosses the four conditions with 12 seeds (1--12), 48 missions;
+the seed shuffles the order of the conditions and a seed shares one simulator
+boot. Every mission has a deadline of 600 simulation seconds, a budget of 25
+agent steps (at most 24 scripted points for the sweep), and the safety limits
+above. A mission is invalid only for a logged infrastructure failure
+(simulator, autopilot, MAVROS, or VLM service unavailable); the same
+seed--condition pair is then re-executed. The pilot replaced two missions this
+way and \texttt{c02} 26, which Section~\ref{sec:results} and the
+Appendix list. The \texttt{c02} protocol, hypotheses, success criterion, and
+environment were frozen before its first mission. Seven dated errata and one
+amendment followed (Appendix): the analysis rule (tests, two families, Holm with
+$k=4$) was fixed before seeds 2--12 ran, and none alters the hypotheses or the
+success criterion.
+
+\subsection{Success criteria and metrics}
 \label{subsec:metrics}
 
-A mission meets the completion criterion, which we call success, when it
-records an eligible confirmation with the drone within 15\,m (horizontal
-distance) of a mapped victim at the frame that triggered it and finishes with an
-accepted \texttt{complete\_task} call (the agent's own success flag is recorded
-but does not decide) within 600 simulation seconds. An eligible
-confirmation is a positive observation (\texttt{found} true) from a successful
-detection-tool result that carries the evidence required by the active mode.
-For YOLO-only and the fixed sweep, the evidence is a YOLO box with numeric
-confidence of at least 0.5; a record that also carries a VLM confirmation is
-ineligible. For VLM-only and Hybrid, it is a VLM confirmation; in Hybrid, a
-YOLO candidate triggers the query, and a candidate without VLM confirmation is
-not scored. The scorer compares the drone pose with the victim positions the
-simulator writes at spawn and does not identify which person triggered the
-confirmation. A confirmation farther than 15\,m from every victim is a false
-positive when the scene has no pedestrians; with pedestrians, as here, it is
-unverifiable, so the false-positive branch is unreachable.
+\emph{Pilot.} A mission succeeds when it records an eligible confirmation with
+the drone within 15\,m (horizontal distance) of a mapped victim at the
+triggering frame and finishes with an accepted \texttt{complete\_task} within
+600 simulation seconds. The scorer does not identify which person triggered the
+confirmation, so with pedestrians a distant confirmation is unverifiable and the
+false-positive branch is unreachable. We also re-scored the frozen pilot
+offline: the foot of each confirmed box defines a pixel ray under a pinhole
+model with the recorded pose, intersected with the terrain height map, and a
+box counts when the estimate lies within 3\,m of a victim. Frames with several
+boxes or an unknown box--verdict association are not scored.
 
-Per condition we report: SR (95\% Wilson interval); time to detection (TTD),
-the simulation seconds from the started event to the first eligible
-confirmation frame, over successful missions; steps, i.e., agent steps (VLM turns, here equal to tool calls) until
-\texttt{complete\_task} (scripted points visited for the fixed sweep, a different
-operation); mission time; 3-D path length; and VLM HTTP attempts per mission
-including retries and failures, split into planning and vision, with the median
-and 95th percentile of the wall-clock latency per attempt. Tables give the mean
-and sample standard deviation (s.d.) over missions, with 95\% bootstrap
-percentile intervals (2\,000 resamples) on means. The unpaired
-tests planned in the protocol ignore the seed blocking and are degenerate with
-constant series, so we analyze the 12 matched seeds descriptively and with
-post hoc, exploratory contrasts of Hybrid minus each other condition:
-paired by seed for TTD, steps, mission time, and path (mean difference,
-bootstrap interval over pairs, Wilcoxon signed-rank $p$) and Fisher's exact
-test for SR. The Holm correction covers the family of 15 comparisons (three
-contrasts, five metrics, including steps); the bootstrap intervals are
-pointwise and unadjusted, TTD pairs only seeds in which both conditions
-succeeded, and VLM attempts are reported descriptively.
+\emph{Campaign c02.} The confirmation returns a structured record
+(found, posture, one box, abstention) with the same semantics in all conditions,
+and only posture \emph{lying} confirms. A mission succeeds when a confirmation
+has a box with IoU $\ge 0.5$ against the annotator box of a victim instance in
+the same frame and the agent's \texttt{complete\_task} is accepted within
+600 simulation seconds. A false positive is a lying confirmation whose box
+matches a pedestrian (IoU $\ge 0.5$) or nothing; an abstention is not a
+confirmation and the mission continues. Time to detection (TTD) is the
+simulation time of the first true confirmation. A mission without one is
+right-censored at 600\,s in the contrasts, and Table~\ref{tab:c02} averages TTD
+only over the missions that reached it. We also report false positives and
+abstentions per mission, mission time, and VLM HTTP attempts per mission
+(retries and failures included), split into planning and vision, as mean and
+sample standard deviation; SR carries a 95\% Wilson interval.
 
-\subsection{Supplementary target projection}
-\label{subsec:projection}
-
-The protocol criterion does not identify the person confirmed, so we re-score
-the frozen campaign offline, without repeating missions and without touching the
-manifests. For each confirmation, the foot of the detection box (bottom center)
-defines a pixel ray under a pinhole model with the simulator intrinsics
-($960\times540$ px) and the camera pitch of $25^{\circ}$ below horizontal. The
-ray is rotated by the drone pose recorded at the frame (position and yaw) and
-intersected with the terrain height map, which gives the estimated target
-position. The horizontal distance from this point to the nearest victim at spawn is
-compared with a target radius of 3\,m; the reported metric is the fraction of
-scorable boxes within that radius ($k/n$, 95\% Wilson interval), not a victim
-identification rate. The association between
-confirmation and box depends on the condition: YOLO-only and the fixed sweep score the
-box with highest confidence (\texttt{yolo.best}). In the Hybrid condition, the VLM verdict
-refers to the whole frame: a frame with several boxes is ambiguous, and a
-single box is ambiguous when the VLM description mentions a person lying down
-and the box has an estimated height of at least 1.2\,m (a standing person), or
-when the description mentions more people than boxes. VLM-only returns no box, so it has
-nothing to project. Scorable boxes are those with a terrain hit that are not
-ambiguous. Limitations: the box foot is not the ground contact of a lying
-person and is biased for boxes cut by the bottom frame edge (truncated); the
-drone is assumed level and the PX4--Isaac frames aligned (only $x$, $y$, $z$, and
-yaw are logged); pedestrians move, so their spawn is a weak reference; the
-association rules are a retrospective triage, not an instance-level label.
-
-\subsection{Limitations and threats to validity}
-\label{subsec:limitations}
-
-The campaign ran entirely in simulation, in one scenario, with 12 seeds per
-condition and one hosted VLM, on person search without triage or rescue logic. Reasoning depends on a third-party VLM subject to availability, latency
-variation, and sampling nondeterminism; a seed fixes the scene but not the
-model output, and sampling parameters were not logged per mission. The
-completion criterion is distance-based and, as Section~\ref{sec:results}
-shows, saturates in this scene and does not identify the person confirmed;
-Section~\ref{subsec:projection} adds a supplementary check. The
-evaluation does not test adaptive replanning: the instruction is
-single-objective and no perturbation is applied. GPU utilization and obstacle
-distance were not collected; the manifests record geometric setpoint clamps,
-but guard effectiveness was not quantified.
+\emph{Analysis plan.} The unit is the mission, the block is the seed, and every
+contrast is paired by seed. The confirmatory family has four tests under Holm
+correction ($k=4$, $\alpha=0.05$): H1a, SR(Hybrid) $-$ SR(VLM-only) $>-10$
+percentage points (pp), by an exact unconditional non-inferiority test for paired
+binaries (with 12 pairs, 12/12 against 12/12 gives $p=0.28$, so a tie does not
+demonstrate it); H1b, fewer vision attempts for Hybrid than for VLM-only
+(exact one-sided Wilcoxon signed-rank); H2, fewer false positives for Hybrid than
+for YOLO-only (same test); and H3, higher SR for Hybrid than for the fixed sweep
+(exact one-sided McNemar). H1 requires H1a and H1b, and a hypothesis is
+supported only if the adjusted $p$ of all its components is below 0.05. Seven
+secondary contrasts (S1--S7) are exploratory: raw $p$, no adjustment, no
+decision. Intervals on differences are descriptive 95\% bootstrap percentile
+intervals (2\,000 resamples over pairs).

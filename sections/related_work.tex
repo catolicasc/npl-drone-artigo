@@ -72,9 +72,9 @@ has the agent and the guards but reports preliminary qualitative results;
 Patrol Agent has the cascade but no accessible numbers; WareFly-VLA has the
 task and the simulator but evaluates in open loop; OnFly has stronger guards
 and memory but no detector and no tools. The hybrid cascade itself is not new;
-what is missing for UAVs is a closed-loop measurement of detector-only,
-VLM-only, and hybrid perception against a fixed-sweep baseline, with an audit of
-what the spatial success criterion can show.
+what is missing for UAVs is a pre-registered closed-loop measurement of
+detector-only, VLM-only, and hybrid perception against a fixed-sweep baseline,
+under a success criterion audited to score the right person.
 
 \begin{table*}[t]
   \caption{Language-driven robotic systems closest to MissionAgent.
@@ -87,8 +87,9 @@ what the spatial success criterion can show.
   $^{b}$Closed loop proposed; published evaluation is open loop.
   $^{c}$Navigation to people and pedestrian following, not victim search.
   $^{d}$Nominal plan in one pass; bounded replanning on tool failure.
-  $^{e}$Tool results feed the next VLM call, but no replanning was exercised
-  (all agent missions used the same five tool calls).}
+  $^{e}$Tool results feed the next VLM call, but replanning was not exercised
+  (all 12 Hybrid missions of the second campaign used the same five tool
+  calls). $^{f}$Two campaigns of 48 missions each; the second is pre-registered.}
   \label{tab:comparativa}
   \centering
   \scriptsize
@@ -111,7 +112,7 @@ what the spatial success criterion can show.
     OnFly~\cite{onfly2026onboard} & UAV, sim+real (PX4) & \checkmark & \checkmark & -- & \checkmark & $\circ^{c}$ & geometric & VLM+depth & 150 tasks $\times$ 3 \\
     WareFly-VLA~\cite{warefly2026vla} & UAV, Isaac Sim & \checkmark & $\circ^{b}$ & -- & -- & \checkmark & -- & VLA & 507 episodes \\
     OT-SAR~\cite{evidence2026fusion} & UAV SAR, ? & -- & $\circ$ & -- & $\circ$ & \checkmark & gates & det & Monte Carlo \\
-    \textbf{MissionAgent (ours)} & UAV, Isaac Sim (PX4, ROS~2) & \checkmark & \checkmark$^{e}$ & \checkmark & $\circ$ & \checkmark & clamp + abort & det$\rightarrow$VLM & 48 simulated missions \\
+    \textbf{MissionAgent (ours)} & UAV, Isaac Sim (PX4, ROS~2) & \checkmark & \checkmark$^{e}$ & \checkmark & $\circ$ & \checkmark & clamp + abort & det$\rightarrow$VLM & 96 sim. missions$^{f}$ \\
     \bottomrule
   \end{tabular}
 \end{table*}
