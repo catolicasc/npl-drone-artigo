@@ -34,26 +34,27 @@ supports Hybrid being better than the alternatives here, not an error rate near
 zero. (iii) The 26 missions excluded for infrastructure were re-executed on the
 same seed and condition, but only the VLM-using conditions can fail that way,
 and the re-executions ran later, possibly under a different service state.
-(iv) The 5\,min wait for \texttt{armed: false} expired before the YOLO-only
-missions of seeds 5 and 6; since Amendment~2 the driver aborts instead of
-flying on (\texttt{protocolo.md}, Section~8). Seed 5 (\texttt{run\_018\_5}) is
-invalid and was re-executed. Seed 6 (\texttt{run\_023\_6}) is valid and is among
-the 48, one of the four YOLO-only successes; the aircraft was on the ground at
-the first sample ($z=-0.022$\,m, no setpoint refused or clamped), so what did
-not clear was the armed flag, not the aircraft. (v) The evidence is one
+(iv) The 5\,min wait for disarm (\mbox{\texttt{armed: false}}) expired before
+the YOLO-only missions of seeds 5 and 6; since Amendment~2 the campaign driver
+also aborts instead of flying on (\texttt{protocolo.md}, Section~8). Seed 5
+(\texttt{run\_018\_5}) is invalid and was re-executed. Seed 6
+(\texttt{run\_023\_6}) is one of the 48 valid missions and one of the four
+YOLO-only successes: the aircraft was on the ground at the first sample
+($z=-0.022$\,m, no setpoint refused or clamped), so what did not clear was the
+armed flag, not the aircraft. (v) The evidence is one
 simulated scenario, 12 seeds, and one hosted, non-deterministic VLM; the
-detector was trained and evaluated in the same simulator. All 12 Hybrid missions used the same five tool calls, so adaptive
+detector was trained and evaluated in the same simulator. All 12 Hybrid
+missions used the same five tool calls, so adaptive
 replanning was not exercised, and guard effectiveness, GPU load, and obstacle
 distance were not measured. Real flight is outside this study. (vi) A geometric
-rule on the box is the cheap baseline we did not run. Width/height separated
-the 36 boxes confirmed by the three conditions that use detector boxes
-(pedestrians 0.06 to 1.35, victims 2.99 to 4.88), a selected sample, since only
-boxes that reached a confirmation enter it. Over the 189 matched boxes, once the
-full-grid sweep is included, pedestrians reach 1.26 and victims start at 1.48, a
-gap of 0.22 against 1.64: a threshold of 2 would label as pedestrians the
-victims between 1.48 and 2.00. This does not contradict the rejection of the
-geometric posture rule before the campaign (Section~\ref{subsec:protocol}): on
-651 smoke-test boxes it failed by \emph{abstention} (unknown for 45\% of victim
-boxes), not by swapping classes (1 error in 651), and its recall on lying people
-was 55.3\%. These data do not rule out a width/height filter or a two-class
-detector in place of the VLM for the posture decision.
+rule on the box is the cheap baseline we did not run. Width/height separated the 36 boxes confirmed by Hybrid, YOLO-only, and the
+fixed sweep (pedestrians 0.06 to 1.35, victims 2.99 to 4.88, gap 1.64), but
+only confirmed boxes enter that sample. Over the 189 matched boxes, which
+include the Amendment~2 sweep, pedestrians reach 1.26 and victims start at 1.48:
+the gap falls to 0.22, and a threshold of 2 would label victims between 1.48 and
+2.00 as pedestrians. This does not contradict the pre-campaign rejection of the
+geometric posture rule (Section~\ref{subsec:protocol}): on 651 smoke-test boxes
+the rule failed by \emph{abstention} (``unknown'' for 45\% of victim boxes;
+recall 55.3\% on lying people), with 1 class swap in 651. These data do not rule
+out a width/height filter or a two-class detector in place of the VLM for the
+posture decision.
