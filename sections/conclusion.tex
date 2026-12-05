@@ -5,18 +5,18 @@ MissionAgent executes natural-language UAV missions through a VLM that selects
 tools and decides completion, while motion tools project setpoints onto the
 configured altitude and radius limits. In a simulated landslide, a pilot scored
 by distance could not separate the perception conditions, and the diagnosis of
-that saturation led to a per-instance criterion and a fine-tuned detector. In
+that tie led to a per-instance criterion and a fine-tuned detector. In
 the pre-registered campaign that followed, Hybrid succeeded in 12/12 missions
 against 4/12 for YOLO-only, 3/12 for VLM-only, and 0/12 for a sweep that
-stopped at its first confirmation; but a sweep of the whole grid, with the same
-detector, also succeeded in 12/12, in a similar time (H3e2, declared before its
+stopped at its first confirmation; but a full-grid sweep with the same
+detector also succeeded in 12/12, in a comparable time (H3e2, declared before its
 data existed, not demonstrated). The contribution of the VLM step is therefore
 precision, not recall: no false positive in 12 Hybrid missions against 11.0 per
 mission for the full-grid sweep. The advantage over VLM-only has a different
-source: it located the victim in all 10 of its confirmations, but wrote the
+source: VLM-only located the victim in all 10 of its confirmations, but wrote the
 vertical coordinate wrongly, which the Hybrid design avoids by having the VLM
-choose a numbered box. The result depends on three things we declared: a stop
-rule the frozen protocol did not record, that coordinate failure, and a
+choose a numbered box. The result depends on three things we declared: that coordinate
+failure, a stop rule the frozen protocol did not record, and a
 geometry that separates the confirmed boxes. The next steps are a geometric
 baseline and a VLM-only run with another coordinate convention, real imagery
 and flight for the detector and the guards, perturbations that exercise

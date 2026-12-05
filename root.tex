@@ -86,30 +86,29 @@ MissionAgent: Closed-Loop VLM Tool-Calling for UAV Person Search in a Simulated 
 
 Autonomous unmanned aerial vehicles (UAVs) can search hazardous areas, yet most
 systems depend on continuous human supervision. Vision-Language Models (VLMs)
-let operators specify missions in natural language, but turning an objective
-into context-aware execution remains open. MissionAgent is an agent-based
-architecture in which a VLM selects and invokes robotic tools, keeps a
-short-term mission memory, and uses sensor feedback, while deterministic tools
-enforce altitude and radius limits. We ask what its VLM confirmation step adds
-to a search that already finds the victims. In a simulated landslide (NVIDIA
-Isaac Sim, ROS~2, PX4), five conditions ran on 12 seeds: Hybrid (a YOLO
-detector, with the VLM choosing among numbered boxes), VLM-only, YOLO-only, and
-a fixed sweep with the same detector, first stopping at its first detection and
-then covering the full 24-point grid (Amendment~2). A pilot scored by distance
-could not separate the conditions; a second, pre-registered campaign scored
-per victim instance (box IoU $\ge 0.5$). Hybrid
-succeeded in 12/12 missions (95\% confidence interval [76, 100]) against 4/12
-for YOLO-only, 3/12 for VLM-only, and 0/12 for the first-hit sweep (H3
-supported), but that sweep stopped on a pedestrian at its first hit, a rule
-absent from the frozen protocol. The full-grid sweep, a contrast declared
-before its data existed (H3e2), also succeeded in 12/12 (not demonstrated,
-$p=1.0000$), with a comparable time to the first true confirmation (31.8\,s
-against 25.9\,s). What separates them is precision: 0 false positives in 12
-Hybrid missions against 11.0 per mission for the sweep. VLM-only located a real
-victim in 10 of 10 confirmations but wrote a wrong vertical coordinate (by a
-factor of about 9--10 in six of the seven it failed); Hybrid avoids this because the
-VLM picks a numbered box and never writes coordinates. The evidence is one
-simulated scene and one hosted VLM.
+let operators specify missions in natural language, but context-aware execution
+remains open. MissionAgent is an agent-based architecture in which a VLM selects
+and invokes robotic tools and keeps a short-term mission memory, while
+deterministic tools enforce altitude and radius limits. We ask what its VLM
+confirmation step adds to a search that already finds the victims. In a
+simulated landslide (NVIDIA Isaac Sim, ROS~2, PX4), 12 seeds were run under five
+conditions: Hybrid (a YOLO detector, with the VLM choosing among numbered
+boxes), VLM-only, YOLO-only, and a fixed sweep with the same detector in two
+variants, one stopping at its first confirmation and one covering the full
+24-point grid (Amendment~2). A pilot scored by distance could not separate the
+conditions; a second, pre-registered campaign scored per victim instance.
+Hybrid succeeded in 12/12 missions (95\% confidence interval [76, 100]) against
+4/12 for YOLO-only, 3/12 for VLM-only, and 0/12 for the first-hit sweep
+(pre-registered hypothesis H3 supported), but that sweep stopped on a pedestrian
+at its first hit, a rule absent from the frozen protocol. The full-grid sweep, a
+contrast declared before its data existed (H3e2), also succeeded in 12/12 (not
+demonstrated, $p=1.0000$), in a comparable time to the first true confirmation
+(31.8\,s against 25.9\,s). What separates them is precision: no false positives
+in 12 Hybrid missions against 11.0 per mission for the sweep. VLM-only located a
+real victim in all 10 confirmations but wrote a wrong vertical coordinate (by a
+factor of about 9 to 10 in six of its seven false ones); Hybrid avoids this
+because the VLM picks a numbered box and never writes coordinates. The evidence
+is one simulated scene and one hosted VLM.
 
 \end{abstract}
 

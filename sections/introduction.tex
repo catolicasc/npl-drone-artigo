@@ -7,9 +7,9 @@ Models (LLMs) and Vision-Language Models (VLMs) let
 operators state objectives in natural language~\cite{zhang2024vlm}, but
 understanding an instruction is only the first step toward autonomous
 execution. Aerial systems such as UAV-VLA~\cite{sautenkov2025uavvla} generate
-flight plans from text offline, and language-driven robotic systems that
-translate instructions into plans before execution~\cite{saycan,react} keep
-little mission context during execution, whereas search missions are iterative:
+flight plans from text offline, and language-driven robotic systems translate
+instructions into plans before execution~\cite{saycan,react}; both keep little
+mission context during execution, whereas search missions are iterative:
 observations collected in flight change the mission state.
 
 This paper proposes \textit{MissionAgent}\footnote{The reference implementation
@@ -18,7 +18,7 @@ repository.}, an agent-based architecture for UAV mission execution from
 natural-language instructions (Fig.~\ref{fig:arquitetura}): a central VLM
 selects and invokes robotic tools, keeps a short-term mission memory, and
 incorporates sensor feedback, with mission-level reasoning separated from
-platform-specific execution. Its measured question is narrower:
+platform-specific execution. Its measured question is more specific:
 \emph{given a search that already finds the victims, what does the VLM
 confirmation step add?}
 
@@ -36,13 +36,13 @@ confirmation step add?}
 The task is to search a simulated landslide built in NVIDIA Isaac Sim with
 ROS~2 and PX4 for a lying person and to confirm it; the system searches and
 confirms, and does not rescue. Five perception conditions (Hybrid, VLM-only,
-YOLO-only, and two fixed-sweep baselines) run the same mission
+YOLO-only, and two fixed-sweep variants) run the same mission
 (Section~\ref{subsec:protocol}). A first campaign (the pilot), scored by the
 drone's distance to a victim, could not separate the conditions; diagnosing why
 led to a per-instance criterion and a fine-tuned detector, and a second campaign
 was pre-registered with them. The contributions are:
 (i)~MissionAgent, an architecture that executes natural-language UAV missions
-through deterministic tools under action-level safety limits;
+through deterministic tools under safety limits;
 (ii)~a pre-registered measurement showing that the confirmation step changes
 \emph{precision, not recall}: a sweep of the full grid with the same detector
 finds the victim in 12 of 12 missions, like Hybrid, with a comparable time, but
@@ -52,12 +52,11 @@ success);
 (iii)~a mechanism: asking the VLM to \emph{choose among numbered boxes}
 sidesteps a coordinate failure that asking it to \emph{write} a box exposes in
 VLM-only; and
-(iv)~three threats to validity, declared in Section~\ref{sec:discussion}: the
-stop rule of the first sweep, absent from the frozen protocol; VLM-only's
-coordinate failure; and the geometric separability of the confirmed boxes.
+(iv)~three threats to validity, declared in Section~\ref{sec:discussion}: VLM-only's coordinate failure; the first-hit sweep's stop rule, absent from the
+frozen protocol; and the geometric separability of the confirmed boxes.
 
-The claim is narrower than the architecture. All 12 Hybrid missions made the
-same five tool calls, so tool results returned to the VLM, but adaptive
+The claim is therefore narrower than the architecture. All 12 Hybrid missions
+made the same five tool calls: tool results returned to the VLM, but adaptive
 replanning never occurred in Hybrid (and in only 1 of the 48 pre-registered
-missions, a VLM-only one); neither the effectiveness of the safety guards nor
-real flight was tested. What the data support is the measurement above.
+missions, a VLM-only one). Neither the effectiveness of the safety guards nor
+real flight was tested.

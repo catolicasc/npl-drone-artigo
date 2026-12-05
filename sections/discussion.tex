@@ -10,16 +10,16 @@ fine-tuned detector) and we ran no ablation, so the contrast with the pilot
 shows what the corrected measurement can see, not which change mattered most.
 
 \textbf{What the VLM step adds: precision, not recall.} With the detector fixed,
-a sweep of the whole grid finds the victim as often as Hybrid (12/12 each) and
+a sweep of the full grid finds the victim as often as Hybrid (12/12 each) and
 in a similar time, so the confirmation step does not buy recall in this scene.
 It buys precision: Hybrid's 12 confirmations were all on a victim, whereas the
-sweep's 194 included 132 false ones, 4.67 per mission even before its first true
+full-grid sweep's 194 included 132 false ones, 4.67 per mission even before its first true
 confirmation. Since the detector is the same, the difference is the VLM choosing
 a box and a posture where the sweep confirms any person. We read it as a veto on
-the wrong box (a pedestrian or a spurious detection), but the aggregated files
-count confirmations and abstentions (1.58 per Hybrid mission), not rejected
-candidates, so the veto is inferred from confirmation precision, not counted,
-and the effect bundles the posture decision and the box choice. For an operator
+the wrong box (a pedestrian or a spurious detection). The veto is inferred from
+confirmation precision, not counted: the aggregated files record confirmations
+and abstentions (1.58 per Hybrid mission), not rejected candidates, and the
+effect bundles the posture decision and the box choice. For an operator
 the difference is practical: 11 unverified alerts per mission against none.
 
 \textbf{Mechanism: choosing a box versus writing one.} VLM-only did find the
@@ -29,11 +29,11 @@ coordinate: the stored answer of one failed mission places the person ``in the
 upper left part of the image'' and writes a top edge of 0.52, and in six of the
 seven failures the top edge was 9.0 to 10.4 times the victim's. We do not claim
 to know why; the code is not at fault (the conversion from normalized to pixel
-coordinates applies no factor). Hybrid is immune by design: in its 12
+coordinates applies no factor). Hybrid avoids this by design: in its 12
 confirmations the box came from the detector (\texttt{box\_origem: yolo}) and the
-VLM chose a numbered box, never a coordinate. This is the mechanism behind
-Hybrid's SR advantage over VLM-only; behind its precision advantage over the
-sweeps is the VLM's choice.
+VLM chose a numbered box, never a coordinate. This accounts for
+Hybrid's SR advantage over VLM-only; its precision advantage over the sweeps
+comes instead from the VLM's choice.
 
 \textbf{Threats to validity.} Three findings qualify the headline.
 
@@ -41,7 +41,7 @@ sweeps is the VLM's choice.
 criterion was not changed after seeing it. But the test of VLM-only measures the
 model writing a coordinate as much as finding a person: re-scored, it reaches
 5/12 with one reading of $y$ and 8/12 as an upper bound
-(Section~\ref{sec:results}), so the +75\,pp of H1a should be read with that.
+(Section~\ref{sec:results}), so the $+$75\,pp of H1a should be read with that.
 H1b counts vision attempts and is untouched; H1a is the only test of the plan
 that reads VLM-only's SR, and we did not re-run it on the re-scored values.
 VLM-only was not re-run with another coordinate convention, because the prompt
@@ -52,12 +52,12 @@ whose 0/12 measures its stop rule, not that a fixed sweep cannot find victims:
 it ended at its first confirmation, a pedestrian at 3\,m in 12/12 missions (no
 victim in the frame in 11), before the later grid points where the full grid
 went on to confirm victims. The rule lived in the code, not in the frozen
-protocol, so a rule that produced the published 0/12 was not pre-registered.
+protocol, so the rule that produced the published 0/12 was not pre-registered.
 Amendment~2 corrected it; H3e2 is pre-registered with respect to the new data
 (declared before any full-grid mission ran) but not with respect to the
 question, which was asked after the first-hit result. Against the corrected
 baseline the difference in SR disappears. What remains is exposure: Hybrid ends
-after its confirmation, the sweep goes on through 24 points, hence the false
+after its confirmation, whereas the full-grid sweep goes on through 24 points, hence the false
 positives before the first true confirmation.
 
 \emph{(3) Geometry separates the confirmed boxes.} Of the 36 boxes confirmed by
@@ -72,18 +72,18 @@ the rejection of the geometric posture rule before the campaign: on 651
 smoke-test boxes it failed by \emph{abstention} (unknown for 45\% of victim
 boxes, 123 of 275), not by swapping classes (1 error in 651), so its recall on
 lying people was 55.3\%, under the 90\% gate, whereas the 36 boxes are the easier
-subset that reached a confirmation. Both facts stand. The detector was also
+subset that reached a confirmation. The detector was also
 trained on a single class, although the annotator separates victims from
 pedestrians.
 
 \textbf{Limitations.} (i) YOLO-only is faster than Hybrid among successful
-missions (19.60\,s against 25.89\,s) because it confirms without waiting for the
-veto, but those means cover 4 and 12 missions and carry the selection of who
-succeeded; S4--S6 are driven by censoring. (ii) With 12/12 (95\% CI [76, 100]),
-the study supports Hybrid being better than the alternatives here, not an error
-rate near zero. (iii) The 26 missions excluded for infrastructure were
-re-executed later, possibly under another service state, and only VLM-using
-conditions can fail that way; the full-grid sweep ran on another day. (iv) The
+missions (19.6\,s against 25.9\,s) because it confirms without waiting for the
+veto, but those means cover 4 and 12 missions; S4--S6 are driven by censoring.
+(ii) With 12/12 (95\% CI [76, 100]), the study supports Hybrid being better in SR
+than VLM-only, YOLO-only, and the first-hit sweep, and in precision than the
+full-grid sweep, not an error rate near zero. (iii) The 26 missions excluded for infrastructure were
+re-executed later, possibly under another service state; the full-grid sweep ran
+on another day. (iv) The
 evidence is one simulated scenario, 12 seeds, and one hosted, non-deterministic
 VLM; the detector was trained and evaluated in the same simulator. All 12 Hybrid
 missions, and all 12 YOLO-only ones, used the same five tool calls, and the only

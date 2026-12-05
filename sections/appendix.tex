@@ -42,8 +42,7 @@ PyTorch 2.15.0. Detector weights sha256:
 Detector training used annotator frames of seeds 101--108 (train) and 109--110
 (validation), evaluation on 111--112, and HERIDAL~\cite{bozic2019heridal}
 (Zenodo 5662351, CC BY 3.0). The VLM is \texttt{gemini-2.5-flash} through the
-Google AI Studio OpenAI-compatible API, with fallback \texttt{glm-4.6v} (A1).
-Time base: \texttt{MAVROS\_USE\_SIM\_TIME=true} and \texttt{/clock}.
+Google AI Studio OpenAI-compatible API, with fallback \texttt{glm-4.6v} (A1). Time base: \texttt{/clock}.
 
 From the tracking root, \texttt{bash runs/c02\_deslizamento/lancar.sh} runs the
 campaign driver (\texttt{--retomar} skips every valid seed--condition pair and
@@ -57,8 +56,8 @@ data is reproducible.
 
 \subsection{Errata and amendments}
 
-All entries are dated 2026-12-04, after the freeze; none changes a recorded
-mission except where stated. E1: smoke batch (seed 1) checked, simulation-to-wall
+Errata E1--E7 and amendments A1--A2 (Amendments~1 and~2 in the text) are dated 2026-12-04, after the freeze; none changes a recorded
+mission except where stated. E1: smoke test (seed 1) checked, simulation-to-wall
 rate recorded, never exclusionary. E2: environment precedence (driver export
 $>$ \texttt{ambiente.env} $>$ \texttt{.env}); validator checks mode, tiling,
 profile. E3: analysis rule fixed before seeds 2--12 (tests, pairing by seed,
@@ -70,16 +69,15 @@ is an infrastructure failure, so the mission is invalid and re-executed (23
 missions reclassified). E7: \texttt{LVLM\_EXTRA\_BODY} cannot change the model
 sent; the validator checks the VLM in the three agent conditions. A1: fallback
 \texttt{gpt-5-mini} $\to$ \texttt{glm-4.6v} from 2026-12-04T09:29-03:00, after
-OpenAI billing errors (never used in the valid missions). A2: the fixed sweep
-runs the whole grid and registers every confirmation, from
+OpenAI billing errors (neither fallback appears in the valid missions). A2: the fixed sweep
+runs the full grid and registers every confirmation, from
 2026-12-05T00:00-03:00; the stop rule absent from the protocol is recorded; H3e2
 is declared as its own family ($k=1$) before the first new mission; the 12
 first-hit missions stay valid as their own arm.
 
-The 48 design manifests predate E7 and carry no \texttt{model\_corpo} field; the
-evidence that no extra JSON body changed the model comes from inspection of the
-environment, while \texttt{vlm.modelos\_usados} is \texttt{gemini-2.5-flash} in
-all 36 agent missions and \texttt{backend\_trocado} is false in all 48.
+The 48 design manifests predate E7 and carry no \texttt{model\_corpo} field;
+\texttt{vlm.modelos\_usados} is \texttt{gemini-2.5-flash} in all 36 agent
+missions and \texttt{backend\_trocado} is false in all 48.
 
 \subsection{Full-grid sweep and re-scoring}
 

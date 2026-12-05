@@ -87,7 +87,7 @@ first confirmation; the \emph{full-grid} variant (Amendment~2, below) visits all
 24 points and records every confirmation, as the agent conditions do. The two
 are analyzed on separate lines and never pooled.
 A geometric posture rule on the box reached only 55.3\% recall on lying people in
-simulator frames, so the two conditions without VLM confirmation confirm any person (policy
+simulator frames, so the conditions without VLM confirmation (YOLO-only and the fixed sweeps) confirm any person (policy
 ``any person'', fixed before the campaign). Their contrasts with Hybrid compare complete
 strategies and do not isolate the box source.
 
@@ -108,7 +108,7 @@ used in the 48 valid missions of the pre-registered design.
 
 % #133 (nao corrigido; reportado ao pesquisador): na c02 so as seeds 1--3 compartilharam um unico
 % boot nas 48 missoes validas (n. de gt_session_id por seed: 1,1,1,2,2,2,2,2,2,3,2,2); MF-5 do Antigravity.
-Each campaign crosses the four conditions with 12 seeds (1--12), 48 missions;
+Each campaign crosses the four conditions with 12 seeds (1--12), 48 missions (60 in \texttt{c02}, with the full-grid sweep of Amendment~2);
 the seed shuffles the order of the conditions and a seed shares one simulator
 boot. Every mission has a deadline of 600 simulation seconds, a budget of 25
 agent steps (at most 24 scripted points for the sweep), and the safety limits
@@ -118,20 +118,20 @@ re-executed on the same seed and condition: two missions in the pilot, 26 in
 \texttt{c02} (Appendix). The \texttt{c02} protocol, hypotheses, success criterion, and
 environment were frozen before its first mission. Seven dated errata and two
 amendments followed (Appendix): the analysis rule (tests, two families, Holm with
-$k=4$) was fixed before seeds 2--12 ran, and none alters the hypotheses or the
-success criterion.
+$k=4$) was fixed before seeds 2--12 ran, and none alters the pre-registered hypotheses or the
+success criterion (Amendment~2 adds one contrast).
 
 \emph{Amendment~2 (the full-grid sweep).} The 12 first-hit sweep missions each
 stopped at the first confirmation, at the first height (3\,m); all 12 confirmed
 a pedestrian (IoU 0.54--0.99 with its box) and 11 had no victim in the frame.
 That stop rule was in the sweep's code, not in the frozen protocol, which
 described the sweep only as a fixed grid of 24 points at three heights. On
-2026-12-04 the researcher declared Amendment~2, effective for missions started
-from 2026-12-05 00:00 ($-03$:00): the sweep runs the whole grid and registers
+2026-12-04 we declared Amendment~2, effective for missions started
+from 2026-12-05 00:00 ($-03$:00): the sweep runs the full grid and registers
 every confirmation, with the same success criterion, the same detector, and the
 same 600\,s ceiling. The 12 first-hit missions stay valid as their own arm. The
-12 full-grid missions (seeds 1--12) were run afterwards, one on each of 12
-separate simulator boots, and were not interleaved with the other conditions.
+12 full-grid missions (seeds 1--12) were run afterwards, each on its own
+simulator boot, not interleaved with the other conditions.
 
 \subsection{Success criteria and metrics}
 \label{subsec:metrics}
@@ -141,10 +141,9 @@ the drone within 15\,m (horizontal distance) of a mapped victim at the
 triggering frame and an accepted \texttt{complete\_task} within
 600 simulation seconds. The scorer does not identify which person triggered the
 confirmation, so the false-positive branch is unreachable. We also re-scored the
-frozen pilot offline: the foot of each confirmed box defines a pixel ray under a
-pinhole model with the recorded pose, intersected with the terrain height map,
-and a box counts when the estimate lies within 3\,m of a victim; frames with
-several boxes or an unknown box--verdict association are not scored.
+frozen pilot offline: the foot of each confirmed box defines a pixel ray that,
+intersected with the terrain height map, must lie within 3\,m of a victim;
+frames with several boxes or an unknown box--verdict association are not scored.
 
 \emph{Campaign c02 (per-instance criterion).} The confirmation returns a structured record
 (found, posture, one box, abstention) with the same fields in all conditions,

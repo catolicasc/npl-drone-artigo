@@ -23,7 +23,7 @@ in a single pass and reports no success, latency, or safety metric; and Patrol
 Agent~\cite{patrol2024agent} triggers an on-board VLM only when a coarse
 detector fires, but reports no platform, numbers, or safety mechanism.
 
-\textbf{Person detection and hybrid perception.} The search-and-rescue (SAR)
+\textbf{Person detection and hybrid perception.} The search-and-rescue
 literature fixes the detector but not the agent: the SARD
 dataset~\cite{automatic2021person} documents the failure modes that motivate a
 second opinion (dark vegetation, shadows, overlapping bodies), and
@@ -37,7 +37,7 @@ license-plate recognition a VLM fallback lifts character accuracy from 0.725 to
 0.896~\cite{blpr2026robust}. For UAVs the cascade is not new either: Patrol
 Agent, CloudTrack~\cite{blei2025cloudtrack} and Shrinking
 POMCP~\cite{zhang2024shrinking} all pair detection with a vision-language stage.
-Our contribution is not the cascade but the measurement of its gain and its cost.
+
 
 \textbf{Safety and simulation.} Architectural containment, in which the model
 proposes and deterministic tools dispose, has support at the execution level:
@@ -64,7 +64,7 @@ step changes against a detector alone, a VLM alone, and an exhaustive sweep.
   $^{b}$Closed loop proposed; published evaluation is open loop.
   $^{c}$Tool results feed the next VLM call, but replanning was not exercised
   (all 12 Hybrid missions used the same five tool calls).
-  $^{d}$Pilot of 48 missions plus 60 of the pre-registered campaign.}
+  $^{d}$Pilot of 48 missions plus 60 of campaign \texttt{c02}.}
   \label{tab:comparativa}
   \centering
   \scriptsize
