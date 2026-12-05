@@ -22,7 +22,12 @@ SimpleUAV~\cite{simple2026yet} shows that a deterministic collision check
 around a frozen VLM is decisive; OnFly~\cite{onfly2026onboard} runs a
 4B-parameter VLM on board with a geometric verifier and a keyframe memory and
 flies a real quadrotor on PX4, with navigation to people and pedestrian
-following but without a dedicated detector or a victim-search objective; and WareFly-VLA~\cite{warefly2026vla}, the closest in task and
+following but without a dedicated detector or a victim-search objective. Two
+aerial navigation systems separate recognition from motion: ViSA~\cite{visa2026enhanced}
+verifies VLM target proposals in three stages before committing, and
+Look-then-Guide~\cite{look2026then} hands the approach to a deterministic
+controller after a VLM detection; both are evaluated on benchmarks and neither
+searches for people. WareFly-VLA~\cite{warefly2026vla}, the closest in task and
 platform (a VLA policy that follows a described worker in Isaac Sim with
 Pegasus), is evaluated open-loop. A second group keeps an LLM as a planner over
 an explicit tool interface: Liu~\cite{liu2026natural} translates commands
@@ -32,7 +37,9 @@ evaluates scene classification, not executed missions;
 PEACE~\cite{peace2026planner} binds tools to MAVLink, clamps altitude and
 aborts on geofence violation independently of the LLM, and accepts a detector
 or a VLM as perception, but plans in a single pass and reports no success,
-latency, or safety metric; and
+latency, or safety metric;
+MultiUAV-Plat~\cite{multiuav2026plat} evaluates tool-calling agents on 1\,500
+tasks in a symbolic simulator without physics, cameras, or people; and
 Maleti\'c~et~al.~\cite{spatial2026semantic} use an LLM as a Bayesian estimator
 over YOLO11 detections, without images or tools. Patrol
 Agent~\cite{patrol2024agent} triggers an on-board VLM only when a coarse
@@ -46,11 +53,17 @@ motivate a second opinion (dark vegetation, shadows, overlapping bodies);
 YOLOv8n runs in 7.83\,ms on it~\cite{comparative2025analysis}; field systems
 geolocate victims within 1.7--6.0\,m with off-board YOLOv12s~\cite{wi2026fi};
 and OT-SAR~\cite{evidence2026fusion}, the only such stack we found with
-deterministic safety gates and an evaluated false-positive reduction, has no
-language interface. Cascading a fast detector with a VLM verifier is documented
-outside robotics, in endoscopy~\cite{adaptive2025detector} and license-plate
-recognition~\cite{blpr2026robust}; for UAVs, the only published cascade we
-found is Patrol Agent.
+deterministic safety gates and an evaluated false-positive reduction (41.3\%,
+through spatio-temporal detection fusion rather than a VLM), has no language
+interface. Cascading a fast detector with a VLM verifier is documented outside
+robotics. In endoscopy, a VLM verifier over the detector's candidates raises
+mean recall by 19.1 points over ten model--dataset pairs, with precision
+changing by $-3.6$ to $+1.7$ points, at 78\,ms per frame~\cite{adaptive2025detector}.
+In license-plate recognition, a confidence-driven VLM fallback reaches
+similarity 0.896 at 402\,ms, against 0.725 at 18\,ms for the detector alone and
+0.881 at 1\,205\,ms for the VLM on every frame~\cite{blpr2026robust}. Our study
+measures the same two things for UAVs, the gain from the verifier and what it
+costs. For UAVs, the only published cascade we found is Patrol Agent.
 
 \textbf{Safety and simulation.} Architectural containment, in which the model
 proposes and deterministic tools dispose, has support at the execution level:
@@ -59,7 +72,11 @@ automaton (100\% safety on a Spot robot where language constraints alone reach
 34\%), an LLM classifier over drone flight code separates safe from unsafe
 programs with at best 70\% accuracy~\cite{how2024can}, and
 AuthGuard-R~\cite{authguard2026r} adds a deterministic authorization gate before
-the controller. We build on the Pegasus Simulator~\cite{pegasus2023simulator},
+the controller. Two recent studies make the case for a guard at the execution
+level: text-level guards flag only 0--6\% of instructions with implied harm
+while the policy still executes them~\cite{what2026guard}, and a constitution
+prepended to a VLM judge improves alignment to 84.3\% but the blocking ``safety
+brain'' remains a proposal~\cite{generating2025robot}. We build on the Pegasus Simulator~\cite{pegasus2023simulator},
 which couples Isaac Sim with PX4 through MAVLink; GRADE~\cite{grade2023generating}
 shows the gain that animated pedestrians in Isaac Sim bring to human detectors.
 

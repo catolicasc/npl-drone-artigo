@@ -104,8 +104,8 @@ agent steps (at most 24 scripted points for the sweep), and the safety limits
 above. A mission is invalid only for a logged infrastructure failure
 (simulator, autopilot, MAVROS, or VLM service unavailable); the same
 seed--condition pair is then re-executed. The pilot replaced two missions this
-way and \texttt{c02} 26, which Section~\ref{sec:results} and the
-supplementary Appendix list. The \texttt{c02} protocol, hypotheses, success criterion, and
+way and \texttt{c02} 26, which Section~\ref{sec:results} and
+the Appendix list. The \texttt{c02} protocol, hypotheses, success criterion, and
 environment were frozen before its first mission. Seven dated errata and one
 amendment followed (Appendix): the analysis rule (tests, two families, Holm with
 $k=4$) was fixed before seeds 2--12 ran, and none alters the hypotheses or the
@@ -126,11 +126,17 @@ box counts when the estimate lies within 3\,m of a victim. Frames with several
 boxes or an unknown box--verdict association are not scored.
 
 \emph{Campaign c02 (per-instance criterion).} The confirmation returns a structured record
-(found, posture, one box, abstention) with the same semantics in all conditions,
-and only posture \emph{lying} confirms. A mission succeeds when a confirmation
+(found, posture, one box, abstention) with the same fields in all four
+conditions, but the posture is not decided the same way. In Hybrid and
+VLM-only the VLM returns it, and only posture \emph{lying} confirms. In
+YOLO-only and the fixed sweep, \texttt{c02} ran under the ``any person'' policy
+(Section~\ref{subsec:protocol}): no posture is evaluated, the valid detector box
+of highest confidence confirms, and the record carries \emph{lying} by
+assignment. A confirmation therefore means a lying person in two conditions and a detected
+person in the other two. A mission succeeds when a confirmation
 has a box with IoU $\ge 0.5$ against the annotator box of a victim instance in
 the same frame and the agent's \texttt{complete\_task} is accepted within
-600 simulation seconds. A false positive (FP) is a lying confirmation whose box
+600 simulation seconds. A false positive (FP) is a confirmation whose box
 matches a pedestrian (IoU $\ge 0.5$) or nothing; an abstention is not a
 confirmation and the mission continues. Time to detection (TTD) is the
 simulation time of the first true confirmation. A mission without one is

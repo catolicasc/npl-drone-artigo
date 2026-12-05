@@ -23,7 +23,8 @@ pedestrian or a spurious detection), which YOLO-only accepts by policy. The
 aggregated files count confirmations and abstentions (1.58 per Hybrid mission),
 not rejected candidates, so the veto is inferred from confirmation precision,
 not counted. The ``any person'' policy also means the effect bundles the posture
-decision and the box choice, which these data cannot separate.
+decision and the box choice, which these data cannot separate: YOLO-only and the
+fixed sweep never evaluate posture (Section~\ref{subsec:metrics}).
 
 \textbf{Cost.} Hybrid made 2.92 vision calls per mission against 11.83 for
 VLM-only because it queries the VLM only on frames where the detector fired;

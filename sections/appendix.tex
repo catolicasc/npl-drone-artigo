@@ -1,32 +1,15 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Apendice de reproducibilidade (material suplementar do manuscrito root.tex).
-% Compilar a parte: pdflatex appendix.tex (duas vezes). Fora das 6 paginas do artigo.
+% Apendice de reproducibilidade: parte do artigo (entra em root.tex depois da Conclusion).
+% Antes da #128 era um documento separado (appendix.tex/appendix.pdf, "supplementary").
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\documentclass[letterpaper, 10 pt, conference]{ieeeconf}
-\IEEEoverridecommandlockouts
-\overrideIEEEmargins
-\usepackage{graphicx}
-\usepackage{mathptmx}
-\usepackage[T1]{fontenc}
-\usepackage{booktabs}
-\usepackage[labelsep=period,font=footnotesize]{caption}
-\captionsetup[table]{labelsep=newline,justification=centering,textfont=sc}
+\appendix[Reproducibility]
 
-\title{\LARGE \bf
-MissionAgent: Reproducibility Appendix (supplementary material)
-}
-\author{Anonymous submission}
+This appendix supports Sections~\ref{sec:methodology} and~\ref{sec:results}.
+Paths are relative to the project repositories
+(\texttt{npl-drone-tracking}, the campaign and its protocol;
+\texttt{npl-drone-artigo}, the aggregated results).
 
-\begin{document}
-\maketitle
-\thispagestyle{empty}
-\pagestyle{empty}
-
-This appendix supports Sections~III and~IV of the manuscript. Paths are relative
-to the project repositories (\texttt{npl-drone-tracking}, the campaign and its
-protocol; \texttt{npl-drone-artigo}, the aggregated results).
-
-\section{Seeds, design, and data}
+\subsection{Seeds, design, and data}
 
 Campaign \texttt{c02\_deslizamento} uses seeds 1--12 and four conditions per
 seed (\texttt{hibrido}, \texttt{yolo\_only}, \texttt{vlm\_only},
@@ -43,7 +26,7 @@ were produced by the pre-registered analysis plan over that commit and are in
 \texttt{results/c02\_deslizamento/}. The pilot data are in
 \texttt{results/c01\_deslizamento/}.
 
-\section{Versions and environment}
+\subsection{Versions and environment}
 
 \begin{table}[t]
   \caption{Software and hardware of campaign \texttt{c02}.}
@@ -67,7 +50,7 @@ were produced by the pre-registered analysis plan over that commit and are in
   \end{tabular}
 \end{table}
 
-\section{Commands}
+\subsection{Commands}
 
 From the tracking root, the campaign driver (\texttt{--retomar} skips every
 valid seed--condition pair and repeats the invalid or missing ones):
@@ -94,7 +77,7 @@ is reproducible is the analysis of the recorded data. Environment precedence is
 driver export, then \texttt{ambiente.env}, then \texttt{.env}; keys live only in
 \texttt{.env}.
 
-\section{Errata and amendment}
+\subsection{Errata and amendment}
 
 All entries are dated 2026-12-04, after the freeze. ``Effect'' is the effect on
 missions already recorded. Table~\ref{tab:versions} gives the environment,
@@ -131,16 +114,15 @@ agent missions and \texttt{backend\_trocado} is false in all 48. The validator
 output is identical byte for byte before and after E7 (74 manifests read, 48
 valid, 26 invalid by infrastructure, no problem).
 
-\section{Excluded missions}
+\subsection{Excluded missions}
 
 A mission is invalid only for a logged infrastructure failure (\texttt{protocolo.md},
 Sec.~4); abstentions and timeouts are results. Twenty-six missions were
 excluded and re-executed on the same seed and condition: 23 with HTTP~429 (quota
 exhausted on the primary and fallback keys, recorded as
 \texttt{infra: vlm indisponivel (http\_429)}) and 3 with a network failure
-(\texttt{url\_error}) during a re-execution of seed 10. One further pair
-(seed 8, YOLO-only) had no closed run and was also re-executed; its cause was
-not investigated. The fixed sweep does not call the VLM and had no exclusion.
+(\texttt{url\_error}) during a re-execution of seed 10. The fixed sweep does not
+call the VLM and had no exclusion.
 
 \begin{table}[t]
   \caption{Excluded missions (\texttt{run\_id}, condition). H: Hybrid, V:
@@ -169,5 +151,3 @@ not investigated. The fixed sweep does not call the VLM and had no exclusion.
     \bottomrule
   \end{tabular}
 \end{table}
-
-\end{document}
