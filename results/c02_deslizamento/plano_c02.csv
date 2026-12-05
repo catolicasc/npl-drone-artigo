@@ -10,3 +10,4 @@ S4,exploratoria,secundario: TTD(hibrido) vs TTD(vlm_only),ttd,hibrido,vlm_only,b
 S5,exploratoria,secundario: TTD(hibrido) vs TTD(yolo_only),ttd,hibrido,yolo_only,bilateral,,12,,25.8900,406.5342,-380.6442,-528.2600,-230.7858,,,Wilcoxon pareado exato (bilateral),True,0.0122,,
 S6,exploratoria,secundario: TTD(hibrido) vs TTD(varredura_fixa),ttd,hibrido,varredura_fixa,bilateral,,12,,25.8900,600.0000,-574.1100,-579.2467,-569.0058,,,Wilcoxon pareado exato (bilateral),True,0.0005,,
 S7,exploratoria,secundario: abstencoes(hibrido) vs abstencoes(vlm_only),abst,hibrido,vlm_only,bilateral,,12,,1.5833,7.7500,-6.1667,-10.3333,-2.5833,,,Wilcoxon pareado exato (bilateral),True,0.0068,,
+H3e2,confirmatoria_emenda2,H3e2 (Emenda 2): SR(hibrido) > SR(varredura_fixa[emenda2]),sr,hibrido,varredura_fixa[emenda2],maior,,12,,1.0000,1.0000,0.0000,0.0000,0.0000,0,0,McNemar exato (maior),True,1.0000,1.0000,1
