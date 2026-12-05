@@ -75,15 +75,14 @@ network failures) and re-executed on the same seed and condition
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.96\columnwidth]{figures/fig_confirmacao_c02.pdf}
+    \includegraphics[width=0.80\columnwidth]{figures/fig_confirmacao_c02.pdf}
     \caption{A Hybrid confirmation frame (\texttt{run\_008\_2}, seed 2, step 9,
-    5.00\,m; upper crop). YOLO returned five person detections and the VLM
-    selected box~3. Solid boxes are victims and dashed boxes pedestrians, per
-    the instance annotator, whose boxes match the detector boxes within
-    1--2\,px on all five; insets are magnified crops. The two victims have
-    width/height ratios of 3.03 and 4.12, against 0.37, 0.54, and 0.82 for the
-    pedestrians, so here a geometric rule would separate the classes too
-    (Sec.~\ref{sec:discussion}).}
+    5.00\,m; upper crop, insets magnified). YOLO returned five person
+    detections and the VLM selected box~3. Solid boxes are victims, dashed are
+    pedestrians, per the instance annotator, whose boxes match the detector
+    boxes within 1--2\,px on all five. Width/height is 3.03 and 4.12 for the
+    victims against 0.37, 0.54, and 0.82 for the pedestrians, so here a
+    geometric rule would separate the classes too (Sec.~\ref{sec:discussion}).}
     \label{fig:confirmacao}
 \end{figure}
 

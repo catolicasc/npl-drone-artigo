@@ -45,11 +45,11 @@ both campaigns; a 15\,m radius in the pilot and 40\,m in the second campaign).
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.93\textwidth]{figures/fig_cenario_c02.pdf}
+  \includegraphics[width=0.76\textwidth]{figures/fig_cenario_c02.pdf}
   \caption{Simulated landslide used in both campaigns, from a single USD
-  scene. (a) The $160\times120$\,m terrain tile with its vegetation; (b) the
-  landslide scar from 10\,m; (c) the onboard $960\times540$ camera at 6\,m,
-  with debris and one of the ten pedestrians.}
+  scene. (a) The $160\times120$\,m terrain tile; (b) the landslide scar from
+  10\,m; (c) the onboard $960\times540$ camera at 6\,m, with debris and one of
+  the ten pedestrians.}
   \label{fig:cenario}
 \end{figure*}
 
@@ -96,7 +96,8 @@ The pilot detector is YOLOv8n at 640\,px. For \texttt{c02} the detector is a
 YOLOv8s fine-tuned on one class, \texttt{person}, at 960\,px with confidence
 0.5, NMS at intersection over union (IoU) 0.7, no tiling, on CPU (weights sha256 prefix \texttt{2331d7a2},
 recorded in full per mission). Its training data are simulator frames from seeds
-101--110 and the public HERIDAL set (330 images); the campaign seeds are never
+101--110 and the public HERIDAL set~\cite{bozic2019heridal} (330 images); the
+campaign seeds are never
 in training. On held-out seeds 111--112 (578 lying-victim instances, IoU
 $\ge 0.5$) it recalls 91.5\% (Wilson interval [89.0, 93.5]) against 1.2\% for
 the pilot's YOLOv8n, with 0.019 false positives per frame. The evaluation is

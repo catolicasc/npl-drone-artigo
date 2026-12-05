@@ -45,7 +45,7 @@ campaign \texttt{c02}.
     Autopilot, bridge & PX4 v1.14.4 (lockstep SITL); MAVROS 2.14.0 on ROS~2 Jazzy, WSL Ubuntu 24.04 \\
     Camera & $960\times540$ RGB at 15\,Hz, pitch $25^{\circ}$ \\
     Detector & YOLOv8s fine-tune, one class, \texttt{imgsz} 960, conf 0.5, NMS IoU 0.7, no tiling, CPU; Ultralytics 8.4.224, PyTorch 2.15.0; weights sha256 \texttt{2331d7a25b6ec377\allowbreak e4ac014110a3bdd0\allowbreak 0bae91a307af19a5\allowbreak 56cfd20eaf1f0a5b} \\
-    Detector training & Isaac annotator frames of seeds 101--108 (train) and 109--110 (validation), plus HERIDAL (Bo\v{z}i\'c-\v{S}tuli\'c et al., IJCV 2019; Zenodo 5662351, CC BY 3.0; 330 images); base \texttt{yolov8s.pt} (COCO); evaluation on seeds 111--112 \\
+    Detector training & Isaac annotator frames of seeds 101--108 (train) and 109--110 (validation), plus HERIDAL~\cite{bozic2019heridal} (Zenodo 5662351, CC BY 3.0; 330 images); base \texttt{yolov8s.pt} (COCO); evaluation on seeds 111--112 \\
     VLM & \texttt{gemini-2.5-flash} through the Google AI Studio OpenAI-compatible API; declared fallback \texttt{glm-4.6v} (Z.ai) from Amendment~1, \texttt{gpt-5-mini} before it \\
     Time base & \texttt{MAVROS\_USE\_SIM\_TIME=true}; agent, recorder, and baseline read \texttt{/clock} \\
     Budget & 600 simulation seconds, 25 agent steps, altitude 0.5--10\,m \\

@@ -58,14 +58,16 @@ deterministic safety gates and an evaluated reduction in false positives
 has no language interface. Cascading a fast detector with a VLM verifier is
 documented outside robotics. In endoscopy, a VLM verifier over the detector's
 candidates raises mean recall by 19.1 percentage points over ten model--dataset
-pairs, with precision changing by $-3.6$ to $+1.7$ percentage points, and the
+pairs, with precision changing by $-0.7$ to $+1.7$ percentage points, and the
 full pipeline takes 78\,ms per frame~\cite{adaptive2025detector}. In
 license-plate recognition, a confidence-driven VLM fallback reaches a
-Levenshtein similarity of 0.896 at 402\,ms, against 0.725 at 18\,ms for the
-detector alone and 0.881 at 1\,205\,ms for the VLM on every
-frame~\cite{blpr2026robust}. For UAVs, the only published cascade we found is
-Patrol Agent; our study measures the same two quantities, the gain from the
-verifier and its cost, in closed-loop missions.
+character-level recognition accuracy of 0.896 at 402\,ms, against 0.725 at
+18\,ms for the character recognizer alone and 0.881 at 1\,205\,ms for the VLM
+on every plate~\cite{blpr2026robust}. For UAVs the cascade is not new either:
+Patrol Agent, CloudTrack~\cite{blei2025cloudtrack} and Shrinking
+POMCP~\cite{zhang2024shrinking} all pair detection with a vision-language
+stage. Our contribution is not the cascade but the measurement of its gain and
+its cost in closed-loop missions.
 
 \textbf{Safety and simulation.} Architectural containment, in which the model
 proposes and deterministic tools dispose, has support at the execution level:
