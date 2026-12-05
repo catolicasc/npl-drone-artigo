@@ -43,15 +43,25 @@ both campaigns; a 15\,m radius in the pilot and 40\,m in the second campaign).
 \subsection{Simulation environment}
 \label{subsec:simulation}
 
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.93\textwidth]{figures/fig_cenario_c02.pdf}
+  \caption{Simulated landslide used in both campaigns, from a single USD
+  scene. (a) The $160\times120$\,m terrain tile with its vegetation; (b) the
+  landslide scar from 10\,m; (c) the onboard $960\times540$ camera at 6\,m,
+  with debris and one of the ten pedestrians.}
+  \label{fig:cenario}
+\end{figure*}
+
 The system runs in NVIDIA Isaac Sim 6.2 (headless) with the Pegasus Simulator
 extension, PX4-Autopilot v1.14.4 in SITL mode, and MAVROS as the ROS~2 bridge
 over Fast DDS; autopilot and simulator run in lockstep, with rendering at
 30\,Hz and physics at 250\,Hz. A single Iris quadrotor spawns at the origin
 with a forward-facing RGB-D camera tilted $25^{\circ}$ downward, which
 publishes a $960\times540$ RGB stream at 15\,Hz for the perception tools.
-Both campaigns use a procedurally generated $160\times120$\,m landslide with a
-navigation mesh for animated pedestrians and ten pedestrians per mission in the
-clearing, road, and forest-edge zones. Only the lying victims are targets. The
+Both campaigns use a procedurally generated $160\times120$\,m landslide
+(Fig.~\ref{fig:cenario}) with a navigation mesh that animates ten pedestrians
+per mission across the clearing, road, and forest-edge zones. Only the lying victims are targets. The
 pilot (\texttt{c01}) places four victims on the slope, mud fan, and southern
 clearing, with at least one within the 15\,m flight radius of takeoff in every
 seed. The second campaign (\texttt{c02}) places five victims in five zones

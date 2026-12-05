@@ -73,6 +73,20 @@ network failures) and re-executed on the same seed and condition
     \label{fig:sr}
 \end{figure}
 
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.96\columnwidth]{figures/fig_confirmacao_c02.pdf}
+    \caption{A Hybrid confirmation frame (\texttt{run\_008\_2}, seed 2, step 9,
+    5.00\,m; upper crop). YOLO returned five person detections and the VLM
+    selected box~3. Solid boxes are victims and dashed boxes pedestrians, per
+    the instance annotator, whose boxes match the detector boxes within
+    1--2\,px on all five; insets are magnified crops. The two victims have
+    width/height ratios of 3.03 and 4.12, against 0.37, 0.54, and 0.82 for the
+    pedestrians, so here a geometric rule would separate the classes too
+    (Sec.~\ref{sec:discussion}).}
+    \label{fig:confirmacao}
+\end{figure}
+
 \textbf{Confirmatory family.} Table~\ref{tab:c02} and Fig.~\ref{fig:sr} give the
 outcome per condition. Hybrid succeeded in 12/12 missions (95\% CI [76, 100]),
 YOLO-only in 4/12, VLM-only in 3/12, and the fixed sweep in 0/12. All three
@@ -89,7 +103,9 @@ VLM-only confirmed in 10 missions, 3 true and 7 false (the other 2 ended
 with a safety landing); the fixed sweep confirmed 12 times, none true; Hybrid
 confirmed 12 times, all true. No mission had both a true and a false
 confirmation. The VLM abstained 1.58 times per Hybrid mission and 7.75 per
-VLM-only mission (exploratory S7: $p=0.0068$).
+VLM-only mission (exploratory S7: $p=0.0068$). In the 11 Hybrid confirmations
+with more than one detection in the frame, the VLM selected a victim box every
+time (Fig.~\ref{fig:confirmacao}).
 
 \textbf{Cost and time.} Hybrid made 8.17 VLM calls per mission, 2.92 of them
 vision and 5.25 planning, against 17.08 (11.83 vision) for VLM-only; YOLO-only
