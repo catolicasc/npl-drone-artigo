@@ -23,8 +23,8 @@ capabilities from new observations, instead of following a predefined
 pipeline}.
 
 This paper proposes \textit{MissionAgent}\footnote{The reference implementation
-is the ROS~2 node \texttt{v2\_vlm\_agent}, available in the project
-repository.}, an agent-based architecture for UAV mission execution from
+is the ROS~2 node \texttt{v2\_vlm\_agent}; code, protocol, and aggregated data
+are available from the authors on request.}, an agent-based architecture for UAV mission execution from
 natural-language instructions (Fig.~\ref{fig:arquitetura}): a central VLM
 selects and invokes robotic tools, keeps a short-term mission memory, and
 incorporates sensor feedback in a closed loop, with mission-level reasoning
@@ -42,7 +42,7 @@ separated from platform-specific execution.
 \end{figure}
 
 The task is to search a simulated landslide built in NVIDIA Isaac Sim with
-ROS~2 and PX4 for a lying person and to confirm it; the system searches and
+ROS~2 and PX4 for a lying person and to confirm the find; the system searches and
 confirms, and does not rescue. Four perception conditions (Hybrid, VLM-only,
 YOLO-only, and a fixed-sweep baseline) run the same mission in two
 campaigns of 48 missions (Section~\ref{subsec:protocol}). The first, a pilot,
@@ -50,19 +50,17 @@ scores success by the drone's distance to a victim and could not separate the
 conditions. Diagnosing why led to a per-instance criterion and a fine-tuned
 detector, and the second campaign was pre-registered with them. The
 contributions are (i) MissionAgent, an architecture that executes
-natural-language UAV missions in closed loop through deterministic tools under
-action-level safety limits; (ii) a measurement of three perception conditions
-against a fixed sweep, in which the pilot found no gain because its criterion
-saturated and the pre-registered campaign found one (Hybrid 12/12 successes,
-95\% confidence interval (CI) [76, 100], against 4/12, 3/12, and 0/12); and
-(iii) the mechanism behind that gain, the VLM vetoing wrong detector boxes,
-with its cost: fewer vision calls than VLM-only, but slower than YOLO-only when
-YOLO-only succeeds.
+natural-language UAV missions through deterministic tools under action-level
+safety limits; (ii) a pre-registered measurement of three perception conditions
+against a fixed sweep, run after a pilot whose criterion saturated and found no
+gain (Hybrid 12/12 successes, 95\% confidence interval (CI) [76, 100], against
+4/12 and 3/12; the sweep's 0/12 measures its stopping rule, and an amended sweep
+over the whole grid reaches 12/12 at 11 false positives per mission); and (iii) the cost of the cascade: about four times fewer vision
+calls than VLM-only, but slower than YOLO-only when YOLO-only succeeds.
 
 The claim is narrower than the architecture. All 12 Hybrid missions of the
 second campaign made the same five tool calls, so tool results returned to the
 VLM, but adaptive replanning was never exercised; neither the effectiveness of
 the safety guards nor real flight was tested. What the data support is a
-measurement of what the VLM confirmation step adds to person search (success,
-false confirmations, VLM calls, and time) against a detector alone, a VLM
-alone, and a fixed sweep, with success scored per victim instance.
+measurement of the VLM confirmation step against a detector alone, a VLM alone,
+and a fixed sweep, with success scored per victim instance.

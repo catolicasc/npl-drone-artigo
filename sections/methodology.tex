@@ -87,6 +87,9 @@ the highest-confidence YOLO box confirms a person without VLM confirmation; the
 VLM only plans. \textbf{Fixed sweep}: a deterministic script with no VLM that takes off
 to 3\,m and steps through up to 24 points (eight $45^{\circ}$ yaw angles at 3,
 6, and 9\,m), running YOLO at each point and stopping at the first detection.
+Amendment~2 (Appendix), declared before any mission ran under it, drops that
+stopping rule: the amended sweep traverses the whole grid and records every
+confirmation, as the agent conditions do. We report both arms.
 A geometric posture rule on the box reached only 55.3\% recall on lying people in
 simulator frames, so the two conditions without VLM confirmation confirm any person (policy
 ``any person'', fixed before the campaign). Their contrasts with Hybrid compare
@@ -109,32 +112,29 @@ The VLM is Gemini 2.5 Flash through a hosted API; the declared fallback
 used in the 48 valid missions of \texttt{c02}.
 
 Each campaign crosses the four conditions with 12 seeds (1--12), 48 missions;
-the seed shuffles the order of the conditions and a seed shares one simulator
-boot. Every mission has a deadline of 600 simulation seconds, a budget of 25
+the seed shuffles the order of the conditions, and the four conditions of a seed
+share one simulator boot, with a new boot for any re-execution. Every mission has a deadline of 600 simulation seconds, a budget of 25
 agent steps (at most 24 scripted points for the sweep), and the safety limits
 above. A mission is invalid only for a logged infrastructure failure
 (simulator, autopilot, MAVROS, or VLM service unavailable); the same
 seed--condition pair is then re-executed. The pilot replaced two missions this
 way and \texttt{c02} 26, which Section~\ref{sec:results} and
 the Appendix list. The \texttt{c02} protocol, hypotheses, success criterion, and
-environment were frozen before its first mission. Seven dated errata and one
-amendment followed (Appendix): the analysis rule (tests, two families, Holm with
-$k=4$) was fixed before seeds 2--12 ran, and none alters the hypotheses or the
-success criterion.
+environment were frozen before its first mission. Seven dated errata and two
+amendments followed (Appendix): the analysis rule (tests, two families, Holm
+with $k=4$) was fixed before seeds 2--12 ran, and none alters the success
+criterion. Amendment~2 adds one hypothesis in its own family ($k=1$) and leaves
+H1--H3 untouched.
 
 \subsection{Success criteria and metrics}
 \label{subsec:metrics}
 
-\emph{Pilot (distance criterion).} A mission succeeds when it records an eligible confirmation with
-the drone within 15\,m (horizontal distance) of a mapped victim at the
-triggering frame and finishes with an accepted \texttt{complete\_task} within
-600 simulation seconds. The scorer does not identify which person triggered the
-confirmation, so with pedestrians a distant confirmation is unverifiable and the
-false-positive branch is unreachable. We also re-scored the frozen pilot
-offline: the foot of each confirmed box defines a pixel ray under a pinhole
-model with the recorded pose, intersected with the terrain height map, and a
-box counts when the estimate lies within 3\,m of a victim. Frames with several
-boxes or an unknown box--verdict association are not scored.
+\emph{Pilot (distance criterion).} A mission succeeds on a confirmation with the
+drone within 15\,m (horizontal) of a mapped victim and an accepted \texttt{complete\_task}
+within 600 simulation seconds; the scorer does not identify which person
+triggered it, so the false-positive branch is unreachable. We also re-scored it
+offline, projecting the foot of each confirmed box onto the terrain height map
+and counting a box within 3\,m of a victim.
 
 \emph{Campaign c02 (per-instance criterion).} The confirmation returns a structured record
 (found, posture, one box, abstention) with the same fields in all four

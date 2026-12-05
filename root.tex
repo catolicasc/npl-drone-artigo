@@ -32,12 +32,23 @@
 \usepackage{amssymb}  % \checkmark da Table I
 \usepackage[T1]{fontenc}
 \usepackage{booktabs}
-% caption: devolve o formato ieeeconf ("Fig. 1." / "TABLE I" + legenda em versalete) que o
-% subcaption sobrescreveria; subcaption so para a Fig. 3.
+% caption: devolve o formato ieeeconf ("Fig. 1." / "TABLE I" + legenda em versalete).
 \usepackage[labelsep=period,font=footnotesize]{caption}
 \captionsetup[table]{labelsep=newline,justification=centering,textfont=sc}
-\usepackage{subcaption}
 \usepackage{cite}
+
+% Empacotamento de floats: com 7 floats (4 de largura dupla) o padrao do
+% ieeeconf gerava 4 paginas inteiras de float com muito espaco em branco.
+% Nao muda fonte, tamanho de figura nem conteudo: so permite que floats
+% dividam pagina com texto e que uma pagina de float seja preenchida.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setcounter{dbltopnumber}{3}
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
 \setlength{\floatsep}{8pt plus 2pt minus 2pt}
 \setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
@@ -60,7 +71,7 @@
   {\fbox{\parbox[c][#2][c]{0.9\columnwidth}{\centering\footnotesize [placeholder: \detokenize{#1}]}}}}
 
 \title{\LARGE \bf
-MissionAgent: Closed-Loop VLM Tool-Calling for UAV Person Search in a Simulated Landslide
+MissionAgent: A Pre-Registered Comparison of Detector-to-VLM Confirmation for UAV Victim Search in a Simulated Landslide
 }
 
 
@@ -83,25 +94,28 @@ MissionAgent: Closed-Loop VLM Tool-Calling for UAV Person Search in a Simulated 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{abstract}
 
-Autonomous unmanned aerial vehicles (UAVs) can search hazardous areas, yet most
-systems depend on continuous human supervision. Vision-Language Models (VLMs)
-let operators specify missions in natural language, but turning an objective
-into context-aware execution remains open. This paper presents MissionAgent, an
-agent-based architecture in which a VLM selects and invokes robotic tools,
-keeps a short-term mission memory, and uses sensor feedback in a closed loop,
-while deterministic tools enforce altitude and radius limits. We measure it on
-person search in a simulated landslide (NVIDIA Isaac Sim, ROS~2, PX4) with four
-perception conditions: Hybrid (YOLO detector with VLM confirmation), VLM-only,
-YOLO-only, and a fixed sweep. A 48-mission pilot scored by distance could not
-separate them (48 of 48 succeeded), and re-scoring its boxes showed that the
-criterion credited the wrong person. We replaced it with a per-instance
-criterion (box overlap with the victim, intersection over union IoU $\ge 0.5$),
-fine-tuned the detector, and pre-registered a second 48-mission campaign. There
-Hybrid succeeded in 12/12 missions (95\% confidence interval [76, 100]),
-YOLO-only in 4/12, VLM-only in 3/12, and the fixed sweep in 0/12; all three
-pre-registered hypotheses held after Holm correction. Hybrid used 2.92 vision
-calls per mission against 11.83 for VLM-only. YOLO-only is faster among successes (19.60\,s
-against 25.89\,s). The evidence is one simulated scene and one hosted VLM.
+Vision-Language Models (VLMs) let operators state UAV missions in natural
+language, but how to turn an objective into executed perception remains open.
+This paper presents MissionAgent, an architecture in which a VLM
+selects and invokes robotic tools and keeps a short-term mission memory, with
+tool results returned to the VLM, while deterministic tools enforce altitude and radius
+limits. We measure it on victim search in a simulated landslide (NVIDIA Isaac
+Sim, ROS~2, PX4) with four perception conditions: Hybrid (YOLO detector with
+VLM confirmation), VLM-only, YOLO-only, and a fixed sweep. A 48-mission pilot
+scored by distance could not separate them (48 of 48), and re-scoring
+its boxes showed the criterion credited the wrong person; we replaced it with a
+per-instance criterion (intersection over union, IoU $\ge 0.5$, against a victim
+instance), fine-tuned the detector, and pre-registered a second 48-mission
+campaign. There Hybrid succeeded in 12/12 missions (95\% confidence interval
+[76, 100]), YOLO-only in 4/12 and VLM-only in 3/12, with 2.92 vision calls per
+mission against 11.83 for VLM-only, a fourfold cut at no cost in success. The
+fixed sweep scored 0/12 under a stopping rule that ends the mission at the first
+detection; a pre-registered amendment that traverses the whole grid reached
+12/12, so the 0/12 measured that rule. Against the amended sweep Hybrid tied in
+success ($p=1.0000$) and separated on precision, 0 against 11 false positives
+per mission. Replanning was not exercised: all
+12 Hybrid missions made the same five tool calls. The evidence is one simulated
+scene and one hosted VLM.
 
 \end{abstract}
 

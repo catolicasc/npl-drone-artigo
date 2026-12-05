@@ -15,7 +15,8 @@ Campaign \texttt{c02\_deslizamento} uses seeds 1--12 and four conditions per
 seed (\texttt{hibrido}, \texttt{yolo\_only}, \texttt{vlm\_only},
 \texttt{varredura\_fixa}), run in the order given by
 \texttt{random.Random(seed).shuffle} in the campaign driver; one simulator boot
-serves a seed. On every boot the victim and pedestrian seeds equal the campaign
+serves the four conditions of a seed, with a new boot for any re-execution.
+On every boot the victim and pedestrian seeds equal the campaign
 seed and the scenario profile is \texttt{c02} (five victims 18--35\,m from
 takeoff, 40\,m flight radius). The task text is identical in all conditions. The
 protocol (\texttt{runs/c02\_deslizamento/protocolo.md}) was frozen at tracking
@@ -26,70 +27,51 @@ were produced by the pre-registered analysis plan over that commit and are in
 \texttt{results/c02\_deslizamento/}. The pilot data are in
 \texttt{results/c01\_deslizamento/}.
 
-\subsection{Versions and environment}
-
-Table~\ref{tab:versions} lists the software, hardware, and configuration of
-campaign \texttt{c02}.
-
-\begin{table}[t]
-  \caption{Software and hardware of campaign \texttt{c02}.}
-  \label{tab:versions}
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{p{0.28\columnwidth}p{0.62\columnwidth}}
-    \toprule
-    Component & Version / value \\
-    \midrule
-    Simulator & Isaac Sim 6.2.0 headless; Pegasus (PR\,\#144, branch \texttt{isaac6}) with a fast-step patch; render 30\,Hz, physics 250\,Hz; RTX\,5090, Windows 11 \\
-    Autopilot, bridge & PX4 v1.14.4 (lockstep SITL); MAVROS 2.14.0 on ROS~2 Jazzy, WSL Ubuntu 24.04 \\
-    Camera & $960\times540$ RGB at 15\,Hz, pitch $25^{\circ}$ \\
-    Detector & YOLOv8s fine-tune, one class, \texttt{imgsz} 960, conf 0.5, NMS IoU 0.7, no tiling, CPU; Ultralytics 8.4.224, PyTorch 2.15.0; weights sha256 \texttt{2331d7a25b6ec377\allowbreak e4ac014110a3bdd0\allowbreak 0bae91a307af19a5\allowbreak 56cfd20eaf1f0a5b} \\
-    Detector training & Isaac annotator frames of seeds 101--108 (train) and 109--110 (validation), plus HERIDAL~\cite{bozic2019heridal} (Zenodo 5662351, CC BY 3.0; 330 images); base \texttt{yolov8s.pt} (COCO); evaluation on seeds 111--112 \\
-    VLM & \texttt{gemini-2.5-flash} through the Google AI Studio OpenAI-compatible API; declared fallback \texttt{glm-4.6v} (Z.ai) from Amendment~1, \texttt{gpt-5-mini} before it \\
-    Time base & \texttt{MAVROS\_USE\_SIM\_TIME=true}; agent, recorder, and baseline read \texttt{/clock} \\
-    Budget & 600 simulation seconds, 25 agent steps, altitude 0.5--10\,m \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\emph{Software and hardware.} Isaac Sim 6.2.0 headless with Pegasus (PR\,\#144,
+branch \texttt{isaac6}) and a fast-step patch, render 30\,Hz and physics
+250\,Hz, on an RTX\,5090 under Windows 11; PX4 v1.14.4 in lockstep SITL with
+MAVROS 2.14.0 on ROS~2 Jazzy, WSL Ubuntu 24.04; camera $960\times540$ RGB at
+15\,Hz, pitch $25^{\circ}$. Detector: YOLOv8s fine-tune, one class,
+\texttt{imgsz} 960, conf 0.5, NMS IoU 0.7, no tiling, CPU, Ultralytics 8.4.224
+and PyTorch 2.15.0, weights sha256 \texttt{2331d7a25b6ec377\allowbreak
+e4ac014110a3bdd0\allowbreak 0bae91a307af19a5\allowbreak 56cfd20eaf1f0a5b},
+trained on Isaac annotator frames of seeds 101--108 (train) and 109--110
+(validation) plus HERIDAL~\cite{bozic2019heridal} (Zenodo 5662351, CC BY 3.0;
+330 images) over base \texttt{yolov8s.pt}, evaluated on seeds 111--112. VLM:
+\texttt{gemini-2.5-flash} through the Google AI Studio OpenAI-compatible API,
+declared fallback \texttt{glm-4.6v} (Z.ai) from Amendment~1 and
+\texttt{gpt-5-mini} before it. Time base \texttt{MAVROS\_USE\_SIM\_TIME=true},
+with agent, recorder, and baseline reading \texttt{/clock}; budget 600
+simulation seconds, 25 agent steps, altitude 0.5--10\,m.
 
 \subsection{Commands}
 
-From the tracking root, run the campaign driver (\texttt{--retomar} skips every
-valid seed--condition pair and repeats the invalid or missing ones):
-{\scriptsize
-\begin{verbatim}
-bash runs/c02_deslizamento/lancar.sh
-\end{verbatim}}
-From the parent repository, run the validation and then the pre-registered
-analysis:
-{\fontsize{6}{7}\selectfont
-\begin{verbatim}
-python -X utf8 \
-  .zcode/skills/analise-resultados/scripts/agregar_runs.py \
-  npl-drone-tracking/runs/c02_deslizamento \
-  --validar --protocolo c02
-python -X utf8 \
-  .zcode/skills/analise-resultados/scripts/agregar_runs.py \
-  npl-drone-tracking/runs/c02_deslizamento --protocolo c02 \
-  --saida npl-drone-artigo/results/c02_deslizamento \
-  --latex --csv --figuras
-\end{verbatim}}
-Rerunning the campaign does not reproduce the numbers exactly: the hosted VLM
-is not deterministic and the physics and rendering vary between executions. What
-is reproducible is the analysis of the recorded data. Environment precedence is
-driver export, then \texttt{ambiente.env}, then \texttt{.env}; keys live only in
-\texttt{.env}.
+{\raggedright
+From the tracking root, \texttt{bash runs/\allowbreak c02\_\allowbreak
+deslizamento/\allowbreak lancar.sh} runs the campaign driver
+(\texttt{--retomar} skips every valid seed--condition pair and repeats the
+invalid or missing ones). From the parent repository, \texttt{python -X utf8
+.zcode/\allowbreak skills/\allowbreak analise-\allowbreak
+resultados/\allowbreak scripts/\allowbreak agregar\_runs.py npl-\allowbreak
+drone-\allowbreak tracking/\allowbreak runs/\allowbreak c02\_\allowbreak
+deslizamento} is run twice: with \texttt{--validar --protocolo c02} to
+validate, then with \texttt{--protocolo c02 --saida
+npl-drone-artigo/\allowbreak results/\allowbreak c02\_deslizamento --latex
+--csv --figuras} for the pre-registered analysis.\par}
+Rerunning the campaign does not reproduce the numbers
+exactly: the hosted VLM is not deterministic and the physics and rendering vary
+between executions. What is reproducible is the analysis of the recorded data.
+Environment precedence is driver export, then \texttt{ambiente.env}, then
+\texttt{.env}; keys live only in \texttt{.env}.
 
-\subsection{Errata and amendment}
+\subsection{Errata and amendments}
 
-All entries are dated 2026-12-04, after the freeze. ``Effect'' is the effect on
-missions already recorded. Table~\ref{tab:versions} gives the environment,
-Table~\ref{tab:errata} the errata, and Table~\ref{tab:excluded} the excluded
-missions.
+All entries were decided on 2026-12-04, after the freeze; Amendment~2 took
+effect on 2026-12-05. ``Effect'' is the effect on missions already recorded.
+Table~\ref{tab:errata} gives the errata.
 
 \begin{table}[t]
-  \caption{Errata 1--7 and Amendment 1 of the \texttt{c02} protocol.}
+  \caption{Errata 1--7 and Amendments 1--2 of the \texttt{c02} protocol.}
   \label{tab:errata}
   \centering
   \scriptsize
@@ -106,6 +88,7 @@ missions.
     E6 & Pool exhaustion by HTTP~429 is an infrastructure failure: mission invalid and re-executed; 23 missions reclassified by reconstruction (not by hand); the driver stops after two consecutive infrastructure failures. & 23 invalid \\
     E7 & \texttt{LVLM\_EXTRA\_BODY} cannot change the model sent; validator rejects a fallback model without a declared backend switch and checks the VLM in the three agent conditions (YOLO-only included). & none \\
     A1 & Fallback \texttt{gpt-5-mini} $\to$ \texttt{glm-4.6v} (effective 2026-12-04T09:29-03:00), after OpenAI billing errors. Fallback missions would be analyzed apart. & none used \\
+    A2 & Fixed sweep stops at the first detection $\to$ traverses the whole grid and records every confirmation (effective 2026-12-05T00:00-03:00). Pre-registered as H3e2 in its own family ($k=1$), declared before any mission ran under it; H1a--H3 and the $k=4$ Holm are unchanged, and the 12 pre-amendment missions keep their numbers in a separate arm. & 12 new missions \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -120,38 +103,15 @@ valid, 26 invalid by infrastructure, no validation problem reported).
 
 \subsection{Excluded missions}
 
-A mission is invalid only for a logged infrastructure failure (\texttt{protocolo.md},
-Section~4); abstentions and timeouts are results. Twenty-six missions were
-excluded and re-executed on the same seed and condition: 23 with HTTP~429 (quota
-exhausted on the primary and fallback keys, recorded as
-\texttt{infra: vlm indisponivel (http\_429)}) and 3 with a network failure
-(\texttt{url\_error}) during a re-execution of seed 10. The fixed sweep does not
-call the VLM and had no exclusions.
-
-\begin{table}[t]
-  \caption{Excluded missions (run identifier, condition). H: Hybrid, V:
-  VLM-only, Y: YOLO-only.}
-  \label{tab:excluded}
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{cp{0.70\columnwidth}}
-    \toprule
-    Seed & Missions \\
-    \midrule
-    \multicolumn{2}{l}{\emph{HTTP~429, 23 missions}} \\
-    4  & run\_016\_4 (Y) \\
-    5  & run\_017\_5 (H), run\_018\_5 (Y), run\_020\_5 (V) \\
-    6  & run\_022\_6 (V), run\_024\_6 (H) \\
-    7  & run\_026\_7 (Y), run\_027\_7 (H), run\_028\_7 (V) \\
-    8  & run\_029\_8 (H), run\_030\_8 (V) \\
-    9  & run\_032\_9 (H), run\_033\_9 (Y), run\_034\_9 (V) \\
-    10 & run\_037\_10 (V), run\_038\_10 (Y), run\_039\_10 (H) \\
-    11 & run\_040\_11 (H), run\_041\_11 (Y), run\_042\_11 (V) \\
-    12 & run\_044\_12 (H), run\_045\_12 (V), run\_046\_12 (Y) \\
-    \midrule
-    \multicolumn{2}{l}{\emph{Network failure, \texttt{url\_error}, 3 missions}} \\
-    10 & run\_064\_10 (Y), run\_065\_10 (H), run\_066\_10 (H) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+A mission is invalid only for a logged infrastructure failure
+(\texttt{protocolo.md}, Section~4); abstentions and timeouts are results.
+Twenty-six missions were excluded and re-executed on the same seed and
+condition. Twenty-three failed with HTTP~429, the quota exhausted on the primary
+and fallback keys (\texttt{infra: vlm indisponivel (http\_429)}); by run
+identifier (\texttt{run\_} prefix omitted) and condition (H: Hybrid, V:
+VLM-only, Y: YOLO-only) they are 016\_4~Y; 017\_5~H, 018\_5~Y, 020\_5~V; 022\_6~V, 024\_6~H; 026\_7~Y,
+027\_7~H, 028\_7~V; 029\_8~H, 030\_8~V; 032\_9~H, 033\_9~Y, 034\_9~V;
+037\_10~V, 038\_10~Y, 039\_10~H; 040\_11~H, 041\_11~Y, 042\_11~V; 044\_12~H,
+045\_12~V, 046\_12~Y. Three more failed with a network error
+(\texttt{url\_error}) during a re-execution of seed 10: 064\_10~Y, 065\_10~H,
+066\_10~H. The fixed sweep does not call the VLM and had no exclusions.

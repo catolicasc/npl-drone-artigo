@@ -1,19 +1,15 @@
 \section{Results}
 \label{sec:results}
 
-Every number below comes from the aggregated files produced by the
-pre-registered analysis plan over the campaign data (file names and commits in
-the Appendix). Times are simulation seconds.
+All numbers come from the pre-registered analysis of the campaign data (files
+and commits in the Appendix); times are simulation seconds.
 
 \textbf{Pilot (c01).} Under the distance criterion all 48 missions succeeded,
-12/12 in each condition (95\% CI [76, 100]), including the fixed sweep and
-YOLO-only, which accept any detector hit, so success did not separate the
-conditions. Re-scoring each confirmation by projecting its box onto the terrain
-could score 24 of the 48 confirmations, and only 1 of those 24 boxes lay within
-3\,m of a victim (4.2\%, 95\% CI [1, 20]); that box covers a standing pedestrian
-beside the victim. The other 24 confirmations had no box or an ambiguous
-box--verdict association. This is why \texttt{c02} uses a per-instance
-criterion.
+12/12 in every condition, so success did not separate them. Re-scoring by
+projection could score the 24 of 48 confirmations with one unambiguous box, and
+only 1 of those 24 boxes
+lay within 3\,m of a victim (4.2\%, 95\% CI [1, 20]); that box covers a standing
+pedestrian beside the victim. This is why \texttt{c02} scores per instance.
 
 \textbf{Campaign c02.} It has 48 valid missions, 12 per condition and all four
 conditions on each of the 12 seeds. Another 26 missions were excluded for
@@ -27,7 +23,10 @@ network failures) and re-executed on the same seed and condition
   95\% Wilson interval. FP: false positives per mission. TTD: first true
   confirmation, averaged over the $k$ missions that reached it (the others are
   censored at 600\,s and left out). Calls: VLM calls (HTTP attempts) per
-  mission, total (vision).}
+  mission, total (vision). ``Fixed sweep'' stops at the first detection and
+  covers 3.9 of 24 grid points on average; [A2] marks the same sweep under
+  Amendment~2, which traverses the whole grid (24 of 24 points in all 12
+  missions) and is excluded from the $k=4$ family.}
   \label{tab:c02}
   \centering
   \scriptsize
@@ -40,15 +39,18 @@ network failures) and re-executed on the same seed and condition
     VLM-only    & 3/12 [9, 53]    & 0.58 $\pm$ 0.51 & 31.2 $\pm$ 16.3, 3/12 & 75.1 $\pm$ 51.4 & 17.08 (11.83) \\
     YOLO-only   & 4/12 [14, 61]   & 0.67 $\pm$ 0.49 & 19.6 $\pm$ 2.8, 4/12  & 24.0 $\pm$ 7.5  & 5.08 (0.00) \\
     Fixed sweep & 0/12 [0, 24]    & 1.00 $\pm$ 0.00 & --, 0/12              & 22.2 $\pm$ 2.2  & 0.00 (0.00) \\
+    Fixed sweep [A2] & 12/12 [76, 100] & 11.00 $\pm$ 2.63 & 31.8 $\pm$ 7.4, 12/12 & 52.9 $\pm$ 1.1 & 0.00 (0.00) \\
     \bottomrule
   \end{tabular}
 \end{table*}
 
 \begin{table*}[t]
-  \caption{Confirmatory tests, Hybrid against the stated condition (Holm,
-  $k=4$, $\alpha=0.05$; paired by seed, 12 pairs; interval: 95\% bootstrap on
-  the paired difference, zero-width for H3 because all 12 pairs are
-  discordant). Disc.: discordant seeds, Hybrid-only / other-only.}
+  \caption{Confirmatory tests, Hybrid against the stated condition
+  (Section~\ref{subsec:metrics}; 12 pairs). Interval: 95\% bootstrap on the
+  paired difference, zero-width for H3 because all 12 pairs are discordant.
+  Disc.: discordant seeds, Hybrid-only / other-only. H1a--H3 form the frozen
+  family ($k=4$); H3e2 forms Amendment~2's own family ($k=1$), so its Holm
+  value is its own $p$.}
   \label{tab:c02_tests}
   \centering
   \scriptsize
@@ -61,17 +63,10 @@ network failures) and re-executed on the same seed and condition
     H1b & vision calls vs.\ VLM-only & 2.92 vs.\ 11.83 & $-$8.92 [$-$14.25, $-$4.08] & --   & 0.0020 & 0.0039 \\
     H2  & false positives vs.\ YOLO-only & 0.00 vs.\ 0.67 & $-$0.67 [$-$0.92, $-$0.42]  & --   & 0.0039 & 0.0039 \\
     H3  & SR vs.\ fixed sweep (pp) & 12/12 vs.\ 0/12 & $+$100.00 [100.00, 100.00]  & 12/0 & 0.0002 & 0.0010 \\
+    H3e2 & SR vs.\ sweep [A2] (pp) & 12/12 vs.\ 12/12 & $0.00$ [0.00, 0.00] & 0/0 & 1.0000 & 1.0000 \\
     \bottomrule
   \end{tabular}
 \end{table*}
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=0.82\columnwidth]{results/c02_deslizamento/c02_deslizamento_sr.pdf}
-    \caption{Success rate per condition in campaign \texttt{c02} ($N=12$ each);
-    bars are $k/12$ and whiskers the 95\% Wilson interval.}
-    \label{fig:sr}
-\end{figure}
 
 \begin{figure}[t]
     \centering
@@ -82,35 +77,54 @@ network failures) and re-executed on the same seed and condition
     pedestrians, per the instance annotator, whose boxes match the detector
     boxes within 1--2\,px on all five. Width/height is 3.03 and 4.12 for the
     victims against 0.37, 0.54, and 0.82 for the pedestrians, so here a
-    geometric rule would separate the classes too (Sec.~\ref{sec:discussion}).}
+    geometric rule would separate the classes too
+    (Section~\ref{sec:discussion}).}
     \label{fig:confirmacao}
 \end{figure}
 
-\textbf{Confirmatory family.} Table~\ref{tab:c02} and Fig.~\ref{fig:sr} give the
-outcome per condition. Hybrid succeeded in 12/12 missions (95\% CI [76, 100]),
+\textbf{Confirmatory family.} Table~\ref{tab:c02} gives the outcome per
+condition. Hybrid succeeded in 12/12 missions (95\% CI [76, 100]),
 YOLO-only in 4/12, VLM-only in 3/12, and the fixed sweep in 0/12. All three
 pre-registered hypotheses are supported after Holm correction
-(Table~\ref{tab:c02_tests}). Hybrid is non-inferior to VLM-only in SR within the
-$-10$\,pp margin (H1a); it succeeded in 9 seeds where VLM-only failed and in
-none where the reverse held. It makes fewer vision calls (H1b), fewer false
-positives than YOLO-only (H2), and succeeds where the fixed sweep never does
+(Table~\ref{tab:c02_tests}): Hybrid is non-inferior to VLM-only in SR within the
+$-10$\,pp margin (H1a), succeeding in 9 seeds where VLM-only failed and in none
+where the reverse held; it makes fewer vision calls (H1b) and fewer false
+positives than YOLO-only (H2); and it succeeds where the fixed sweep never does
 (H3).
 
-\textbf{What was confirmed.} The conditions differ in how often a confirmation
-was true. YOLO-only confirmed in all 12 missions, 4 true and 8 false;
-VLM-only confirmed in 10 missions, 3 true and 7 false (the other 2 ended
-with a safety landing); the fixed sweep confirmed 12 times, none true; Hybrid
-confirmed 12 times, all true. No mission had both a true and a false
+\textbf{What the sweep's 0/12 measured.} All 12 sweep missions stopped at the
+first altitude, 3\,m, each on a pedestrian, 11 of them with no victim in the
+frame; none reached 6 or 9\,m. The gap is the stopping rule, not the altitude:
+a false confirmation ends the sweep but not an agent mission, and the full grid
+passes 3, 6, and 9\,m, bracketing the agents' 5\,m. Under Amendment~2 the sweep
+covers all 24 points and finds a victim in 12/12, with a TTD 6\,s above
+Hybrid's (31.8\,s against 25.9\,s) and 11.00 $\pm$ 2.63 false positives per
+mission against 0.00. H3e2 is thus not demonstrated ($p=1.0000$): against a
+sweep that does not stop, Hybrid wins on precision, not on success.
+
+\textbf{What was confirmed.} YOLO-only confirmed in all 12 missions, 4 true and
+8 false; VLM-only confirmed in 10 missions, 3 true and 7 false (the other 2
+ended with a safety landing); the fixed sweep confirmed 12 times, none true;
+Hybrid confirmed 12 times, all true. No mission had both a true and a false
 confirmation. The VLM abstained 1.58 times per Hybrid mission and 7.75 per
 VLM-only mission (exploratory S7: $p=0.0068$). In the 11 Hybrid confirmations
 with more than one detection in the frame, the VLM selected a victim box every
 time (Fig.~\ref{fig:confirmacao}).
 
+\textbf{A caveat on VLM-only.} In a secondary analysis outside both families,
+declared after the freeze, 6 of the 7 confirmations that missed a victim have a
+vertical coordinate about ten times the victim's (factor 9.0--10.4), against
+0.95--0.99 for the 3 that passed. Dividing that coordinate by 10 passes 5 of
+those 7, and taking the better of the two readings per confirmation, which
+needs ground truth, bounds VLM-only above at 8/12. The pre-registered score
+stays 3/12 and H1a holds at that bound, but VLM-only partly measures how the
+model serializes a box, not only whether it finds the victim.
+
 \textbf{Cost and time.} Hybrid made 8.17 VLM calls per mission, 2.92 of them
 vision and 5.25 planning, against 17.08 (11.83 vision) for VLM-only; YOLO-only
 made 5.08, all planning, and the sweep none. Among the missions that reached a
-true confirmation, YOLO-only was faster (19.60\,s, 4 missions) than Hybrid
-(25.89\,s, 12 missions), and VLM-only slower (31.24\,s, 3 missions); these means
+true confirmation, YOLO-only was faster (19.6\,s, 4 missions) than Hybrid
+(25.9\,s, 12 missions), and VLM-only slower (31.2\,s, 3 missions); these means
 condition on success and cover different missions. Mean mission time was 36.4\,s
 for Hybrid and 24.0\,s for YOLO-only. The exploratory TTD contrasts (S4--S6:
 $-431.92$\,s, $-380.64$\,s, $-574.11$\,s against VLM-only, YOLO-only, and the
