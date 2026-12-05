@@ -131,9 +131,9 @@ conditions, but the posture is not decided the same way. In Hybrid and
 VLM-only the VLM returns it, and only posture \emph{lying} confirms. In
 YOLO-only and the fixed sweep, \texttt{c02} ran under the ``any person'' policy
 (Section~\ref{subsec:protocol}): no posture is evaluated, the valid detector box
-of highest confidence confirms, and the record carries \emph{lying} by
-assignment. A confirmation therefore means a lying person in two conditions and a detected
-person in the other two. A mission succeeds when a confirmation
+with the highest confidence confirms, and the record carries \emph{lying} by
+assignment. A confirmation therefore means a lying person in two conditions
+and merely a detected person in the other two. A mission succeeds when a confirmation
 has a box with IoU $\ge 0.5$ against the annotator box of a victim instance in
 the same frame and the agent's \texttt{complete\_task} is accepted within
 600 simulation seconds. A false positive (FP) is a confirmation whose box

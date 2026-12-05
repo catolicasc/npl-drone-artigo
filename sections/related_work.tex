@@ -53,17 +53,19 @@ motivate a second opinion (dark vegetation, shadows, overlapping bodies);
 YOLOv8n runs in 7.83\,ms on it~\cite{comparative2025analysis}; field systems
 geolocate victims within 1.7--6.0\,m with off-board YOLOv12s~\cite{wi2026fi};
 and OT-SAR~\cite{evidence2026fusion}, the only such stack we found with
-deterministic safety gates and an evaluated false-positive reduction (41.3\%,
-through spatio-temporal detection fusion rather than a VLM), has no language
-interface. Cascading a fast detector with a VLM verifier is documented outside
-robotics. In endoscopy, a VLM verifier over the detector's candidates raises
-mean recall by 19.1 points over ten model--dataset pairs, with precision
-changing by $-3.6$ to $+1.7$ points, at 78\,ms per frame~\cite{adaptive2025detector}.
-In license-plate recognition, a confidence-driven VLM fallback reaches
-similarity 0.896 at 402\,ms, against 0.725 at 18\,ms for the detector alone and
-0.881 at 1\,205\,ms for the VLM on every frame~\cite{blpr2026robust}. Our study
-measures the same two things for UAVs, the gain from the verifier and what it
-costs. For UAVs, the only published cascade we found is Patrol Agent.
+deterministic safety gates and an evaluated reduction in false positives
+(41.3\%, obtained through spatio-temporal detection fusion rather than a VLM),
+has no language interface. Cascading a fast detector with a VLM verifier is
+documented outside robotics. In endoscopy, a VLM verifier over the detector's
+candidates raises mean recall by 19.1 percentage points over ten model--dataset
+pairs, with precision changing by $-3.6$ to $+1.7$ percentage points, and the
+full pipeline takes 78\,ms per frame~\cite{adaptive2025detector}. In
+license-plate recognition, a confidence-driven VLM fallback reaches a
+Levenshtein similarity of 0.896 at 402\,ms, against 0.725 at 18\,ms for the
+detector alone and 0.881 at 1\,205\,ms for the VLM on every
+frame~\cite{blpr2026robust}. For UAVs, the only published cascade we found is
+Patrol Agent; our study measures the same two quantities, the gain from the
+verifier and its cost, in closed-loop missions.
 
 \textbf{Safety and simulation.} Architectural containment, in which the model
 proposes and deterministic tools dispose, has support at the execution level:
@@ -72,11 +74,12 @@ automaton (100\% safety on a Spot robot where language constraints alone reach
 34\%), an LLM classifier over drone flight code separates safe from unsafe
 programs with at best 70\% accuracy~\cite{how2024can}, and
 AuthGuard-R~\cite{authguard2026r} adds a deterministic authorization gate before
-the controller. Two recent studies make the case for a guard at the execution
-level: text-level guards flag only 0--6\% of instructions with implied harm
-while the policy still executes them~\cite{what2026guard}, and a constitution
-prepended to a VLM judge improves alignment to 84.3\% but the blocking ``safety
-brain'' remains a proposal~\cite{generating2025robot}. We build on the Pegasus Simulator~\cite{pegasus2023simulator},
+the controller. Two recent studies argue for a guard at the action level:
+text-level guards flag only 0--6\% of instructions with implied harm while the
+policy still executes them~\cite{what2026guard}, and a constitution prepended
+to a VLM judge improves alignment to 84.3\%, but the blocking ``safety brain''
+remains a proposal~\cite{generating2025robot}.
+We build on the Pegasus Simulator~\cite{pegasus2023simulator},
 which couples Isaac Sim with PX4 through MAVLink; GRADE~\cite{grade2023generating}
 shows the gain that animated pedestrians in Isaac Sim bring to human detectors.
 

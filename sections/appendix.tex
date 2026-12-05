@@ -28,6 +28,9 @@ were produced by the pre-registered analysis plan over that commit and are in
 
 \subsection{Versions and environment}
 
+Table~\ref{tab:versions} lists the software, hardware, and configuration of
+campaign \texttt{c02}.
+
 \begin{table}[t]
   \caption{Software and hardware of campaign \texttt{c02}.}
   \label{tab:versions}
@@ -52,13 +55,14 @@ were produced by the pre-registered analysis plan over that commit and are in
 
 \subsection{Commands}
 
-From the tracking root, the campaign driver (\texttt{--retomar} skips every
+From the tracking root, run the campaign driver (\texttt{--retomar} skips every
 valid seed--condition pair and repeats the invalid or missing ones):
 {\scriptsize
 \begin{verbatim}
 bash runs/c02_deslizamento/lancar.sh
 \end{verbatim}}
-From the parent repository, validation and the pre-registered analysis:
+From the parent repository, run the validation and then the pre-registered
+analysis:
 {\fontsize{6}{7}\selectfont
 \begin{verbatim}
 python -X utf8 \
@@ -71,7 +75,7 @@ python -X utf8 \
   --saida npl-drone-artigo/results/c02_deslizamento \
   --latex --csv --figuras
 \end{verbatim}}
-Rerunning the campaign does not reproduce the numbers bit by bit: the hosted VLM
+Rerunning the campaign does not reproduce the numbers exactly: the hosted VLM
 is not deterministic and the physics and rendering vary between executions. What
 is reproducible is the analysis of the recorded data. Environment precedence is
 driver export, then \texttt{ambiente.env}, then \texttt{.env}; keys live only in
@@ -98,7 +102,7 @@ missions.
     E2 & Environment precedence (driver export $>$ \texttt{ambiente.env} $>$ \texttt{.env}); tiling and VLM confirmation exported explicitly; validator checks mode, tiling, profile. & none \\
     E3 & Analysis rule fixed before seeds 2--12: tests, pairing by seed, margin $-10$\,pp, TTD censored at 600\,s. & none \\
     E4 & Two families: confirmatory (H1a, H1b, H2, H3; Holm $k=4$) and exploratory (S1--S7; raw $p$, no decision). Chosen without looking at results. & none \\
-    E5 & VLM primary and fallback pinned in the environment and checked per mission. Its statement that YOLO-only ignores the VLM check was wrong and is corrected in E7. & none \\
+    E5 & VLM primary and fallback pinned in the environment and checked per mission. E5 stated that YOLO-only ignores the VLM check; this was wrong and E7 corrects it. & none \\
     E6 & Pool exhaustion by HTTP~429 is an infrastructure failure: mission invalid and re-executed; 23 missions reclassified by reconstruction (not by hand); the driver stops after two consecutive infrastructure failures. & 23 invalid \\
     E7 & \texttt{LVLM\_EXTRA\_BODY} cannot change the model sent; validator rejects a fallback model without a declared backend switch and checks the VLM in the three agent conditions (YOLO-only included). & none \\
     A1 & Fallback \texttt{gpt-5-mini} $\to$ \texttt{glm-4.6v} (effective 2026-12-04T09:29-03:00), after OpenAI billing errors. Fallback missions would be analyzed apart. & none used \\
@@ -109,23 +113,23 @@ missions.
 The 48 valid manifests predate E7 and carry no \texttt{model\_corpo} or
 \texttt{corpo\_sha256} field. For them the evidence that no extra JSON body
 changed the model comes from inspection of the environment, not from the
-artifact; \texttt{vlm.modelos\_usados} is \texttt{gemini-2.5-flash} in all 36
+manifest;\texttt{vlm.modelos\_usados} is \texttt{gemini-2.5-flash} in all 36
 agent missions and \texttt{backend\_trocado} is false in all 48. The validator
 output is identical byte for byte before and after E7 (74 manifests read, 48
-valid, 26 invalid by infrastructure, no problem).
+valid, 26 invalid by infrastructure, no validation problem reported).
 
 \subsection{Excluded missions}
 
 A mission is invalid only for a logged infrastructure failure (\texttt{protocolo.md},
-Sec.~4); abstentions and timeouts are results. Twenty-six missions were
+Section~4); abstentions and timeouts are results. Twenty-six missions were
 excluded and re-executed on the same seed and condition: 23 with HTTP~429 (quota
 exhausted on the primary and fallback keys, recorded as
 \texttt{infra: vlm indisponivel (http\_429)}) and 3 with a network failure
 (\texttt{url\_error}) during a re-execution of seed 10. The fixed sweep does not
-call the VLM and had no exclusion.
+call the VLM and had no exclusions.
 
 \begin{table}[t]
-  \caption{Excluded missions (\texttt{run\_id}, condition). H: Hybrid, V:
+  \caption{Excluded missions (run identifier, condition). H: Hybrid, V:
   VLM-only, Y: YOLO-only.}
   \label{tab:excluded}
   \centering
@@ -135,7 +139,7 @@ call the VLM and had no exclusion.
     \toprule
     Seed & Missions \\
     \midrule
-    \multicolumn{2}{l}{\emph{HTTP 429, 23 missions}} \\
+    \multicolumn{2}{l}{\emph{HTTP~429, 23 missions}} \\
     4  & run\_016\_4 (Y) \\
     5  & run\_017\_5 (H), run\_018\_5 (Y), run\_020\_5 (V) \\
     6  & run\_022\_6 (V), run\_024\_6 (H) \\
