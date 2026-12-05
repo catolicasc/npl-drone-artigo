@@ -34,11 +34,17 @@ supports Hybrid being better than the alternatives here, not an error rate near
 zero. (iii) The 26 missions excluded for infrastructure were re-executed on the
 same seed and condition, but only the VLM-using conditions can fail that way,
 and the re-executions ran later, possibly under a different service state.
-(iv) The evidence is one simulated scenario, 12 seeds, and one hosted,
-non-deterministic VLM; the detector was trained and evaluated in the same
+(iv) The 5\,min wait for \texttt{armed: false} expired before the YOLO-only
+missions of seeds 5 and 6; since Amendment~2 the driver aborts instead of
+flying on (\texttt{protocolo.md}, Section~8). Seed 5 (\texttt{run\_018\_5}) is
+invalid and was re-executed. Seed 6 (\texttt{run\_023\_6}) is valid and is among
+the 48, one of the four YOLO-only successes; the aircraft was on the ground at
+the first sample ($z=-0.022$\,m, no setpoint refused or clamped), so what did
+not clear was the armed flag, not the aircraft. (v) The evidence is one
+simulated scenario, 12 seeds, and one hosted, non-deterministic VLM; the detector was trained and evaluated in the same
 simulator. All 12 Hybrid missions used the same five tool calls, so adaptive
 replanning was not exercised, and guard effectiveness, GPU load, and obstacle
-distance were not measured. Real flight is outside this study. (v) A geometric
+distance were not measured. Real flight is outside this study. (vi) A geometric
 rule on the box is the cheap baseline we did not run: in
 Fig.~\ref{fig:confirmacao} width/height alone separates the two classes, and
 although that rule reached only 55.3\% recall over simulator frames
