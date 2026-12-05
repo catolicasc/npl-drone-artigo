@@ -83,7 +83,15 @@ veto, but those means cover 4 and 12 missions; S4--S6 are driven by censoring.
 than VLM-only, YOLO-only, and the first-hit sweep, and in precision than the
 full-grid sweep, not an error rate near zero. (iii) The 26 missions excluded for infrastructure were
 re-executed later, possibly under another service state; the full-grid sweep ran
-on another day. (iv) The
+on another day. (iv) The 5\,min wait for the autopilot to report disarmed expired before the
+\texttt{yolo\_only} missions of seeds 5 and 6. The seed-5 mission
+(\texttt{run\_018\_5}) is one of the invalid ones and was re-executed. The seed-6
+mission (\texttt{run\_023\_6}) is valid and is among the 48 (one of the four
+YOLO-only successes, TTD 16.61\,s, no false positive): it began after the wait
+expired, with the aircraft recorded on the ground ($z=-0.022$\,m at the first
+sample, minimum height above ground 0.31\,m, no setpoint refused or clamped), so
+what did not clear was the armed flag, not the aircraft. Before Amendment~2 the
+driver warned and proceeded; since then it aborts. (v) The
 evidence is one simulated scenario, 12 seeds, and one hosted, non-deterministic
 VLM; the detector was trained and evaluated in the same simulator. All 12 Hybrid
 missions, and all 12 YOLO-only ones, used the same five tool calls, and the only

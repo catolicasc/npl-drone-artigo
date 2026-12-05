@@ -110,8 +110,8 @@ Each campaign crosses the four conditions with 12 seeds (1--12), 48 missions (60
 the seed shuffles the order of the conditions. Each seed was served by two to
 four simulator boots (re-executions and the full-grid arm added boots; each run's
 session is in its \texttt{ground\_truth.json}). Between missions the
-driver waits up to 5\,min for the autopilot to report disarmed; the wait expired twice,
-and the next mission ran anyway (driver log). Every mission has a deadline of 600 simulation seconds, a budget of 25
+driver waits up to 5\,min for the autopilot to report disarmed; the wait expired twice
+and the next mission ran anyway (Section~\ref{sec:discussion}). Every mission has a deadline of 600 simulation seconds, a budget of 25
 agent steps (at most 24 scripted points for the sweep), and the safety limits
 above. A mission is invalid only for a logged infrastructure failure
 (simulator, autopilot, MAVROS, or VLM service unavailable) and is then

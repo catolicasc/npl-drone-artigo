@@ -1,108 +1,69 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Apendice de reproducibilidade: parte do artigo (entra em root.tex depois da Conclusion).
 % Antes da #128 era um documento separado (appendix.tex/appendix.pdf, "supplementary").
+% #133 rodada 3: comprimido (~1,25 pagina -> ~0,6) para devolver espaco ao Related Work.
+% Repositorios: pai npl-drone-mestrado; codigo nlp-drone-tracking (com "nlp"); manuscrito npl-drone-artigo.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \appendix[Reproducibility]
 
-Paths are relative to the project repositories (\texttt{npl-drone-tracking},
-the campaign and its protocol; \texttt{npl-drone-artigo}, the aggregated
-results).
+\subsection{Design, data, and versions}
 
-\subsection{Seeds, design, and data}
+Repositories: \texttt{npl-drone-mestrado} (parent), \texttt{nlp-drone-tracking}
+(code, campaign, runs), \texttt{npl-drone-artigo} (manuscript, results). Campaign \texttt{c02\_deslizamento}: seeds 1--12, four conditions per seed
+(\texttt{hibrido}, \texttt{vlm\_only}, \texttt{yolo\_only},
+\texttt{varredura\_fixa}) in the order of \texttt{random.Random(seed).shuffle},
+plus the 12 full-grid missions of Amendment~2 (\texttt{varredura\_fixa[emenda2]}).
+Each seed was served by two to four simulator boots; on every boot the victim and
+pedestrian seeds equal the campaign seed and the profile is \texttt{c02}. The
+protocol (\texttt{runs/c02\_deslizamento/protocolo.md}, errata in its Section~8)
+was frozen at tracking commit \texttt{e7515c6}; the campaign data are at tracking
+commit \texttt{e1f8f3f}. The pre-registered analysis of that commit is in
+\texttt{results/c02\_deslizamento/} (the pilot, in \texttt{c01\_deslizamento/});
+counts that no aggregated file holds come from
+\texttt{scripts/numeros\_manifests.py}.
 
-Campaign \texttt{c02\_deslizamento} uses seeds 1--12 and four conditions per
-seed (\texttt{hibrido}, \texttt{vlm\_only}, \texttt{yolo\_only},
-\texttt{varredura\_fixa}), run in the order given by
-\texttt{random.Random(seed).shuffle} in the campaign driver. Each seed was served by
-two to four simulator boots; on every boot the victim and pedestrian seeds equal the campaign
-seed and the scenario profile is \texttt{c02} (five victims 18--35\,m from
-takeoff, 40\,m flight radius). The task text is identical in all conditions. The
-protocol (\texttt{runs/c02\_deslizamento/protocolo.md}) was frozen at tracking
-commit \texttt{e7515c6}; the campaign data, including the 12 full-grid
-missions of Amendment~2 (\texttt{varredura\_fixa[emenda2]} in the files), are at
-tracking commit \texttt{e1f8f3f}. The aggregated results (\texttt{resumo.csv},
-\texttt{runs.csv}, \texttt{vlm.csv}, \texttt{plano\_c02.csv},
-\texttt{reescoragem\_y.csv}, \texttt{tabela.tex}, and the figures) were produced
-by the pre-registered analysis plan from that commit and are in
-\texttt{results/c02\_deslizamento/}; the pilot data are in
-\texttt{results/c01\_deslizamento/}. Counts that no aggregated file holds
-(confirmations by class, false positives before the first true one,
-width/height of the confirmed boxes, tool calls, and the geometry of the
-VLM-only boxes) are computed from the manifests and \texttt{gt\_frames.jsonl} by
-\texttt{scripts/numeros\_manifests.py} in the article repository.
-
-\subsection{Versions, environment, and commands}
-
-Isaac Sim 6.2.0 headless with Pegasus (PR\,\#144, branch \texttt{isaac6}, with a
-fast-step patch) on an RTX\,5090 under Windows 11; PX4 v1.14.4 (lockstep SITL)
-and MAVROS 2.14.0 on ROS~2 Jazzy in WSL Ubuntu 24.04; Ultralytics 8.4.224 and
-PyTorch 2.15.0. Detector weights sha256:
+Isaac Sim 6.2.0 headless with Pegasus (PR\,\#144, branch \texttt{isaac6}, fast-step
+patch) on an RTX\,5090 under Windows 11; PX4 v1.14.4 (lockstep SITL) and MAVROS
+2.14.0 on ROS~2 Jazzy in WSL Ubuntu 24.04; Ultralytics 8.4.224, PyTorch 2.15.0.
+Detector weights sha256:
 {\scriptsize\texttt{2331d7a25b6ec377\allowbreak e4ac014110a3bdd0\allowbreak 0bae91a307af19a5\allowbreak 56cfd20eaf1f0a5b}}.
-Detector training used annotator frames of seeds 101--108 (train) and 109--110
-(validation), evaluation on 111--112, and HERIDAL~\cite{bozic2019heridal}
-(Zenodo 5662351, CC BY 3.0). The VLM is \texttt{gemini-2.5-flash} through the
-Google AI Studio OpenAI-compatible API, with fallback \texttt{glm-4.6v} (A1). Time base: \texttt{/clock}.
-
-From the tracking root, \texttt{bash runs/c02\_deslizamento/lancar.sh} runs the
-campaign driver (\texttt{--retomar} skips every valid seed--condition pair and
-repeats the invalid or missing ones; for the full-grid sweep it also requires
-the recorded stop rule). From the parent repository, \texttt{agregar\_runs.py}
-validates (\texttt{--validar --protocolo c02}) and then runs the pre-registered
-analysis (\texttt{--protocolo c02 --latex --csv --figuras}). Rerunning the
-campaign does not reproduce the numbers exactly: the hosted VLM is not
-deterministic and the physics and rendering vary; the analysis of the recorded
-data is reproducible.
+The VLM is \texttt{gemini-2.5-flash} (Google AI Studio, OpenAI-compatible API);
+its fallback, \texttt{glm-4.6v} from 2026-12-04T09:29-03:00 (Amendment~1) and
+\texttt{gpt-5-mini} before, appears in no valid mission. Time base: \texttt{/clock}.
+\texttt{lancar.sh} runs the driver and \texttt{agregar\_runs.py --protocolo c02}
+the analysis. A rerun does not reproduce the numbers (the hosted VLM is not
+deterministic; physics and rendering vary); the analysis of the recorded data is
+reproducible.
 
 \subsection{Errata and amendments}
 
-Errata E1--E7 and amendments A1--A2 (Amendments~1 and~2 in the text) are dated 2026-12-04, after the freeze; none changes a recorded
-mission except where stated. E1: smoke test (seed 1) checked, simulation-to-wall
-rate recorded, never exclusionary. E2: environment precedence (driver export
-$>$ \texttt{ambiente.env} $>$ \texttt{.env}); validator checks mode, tiling,
-profile. E3: analysis rule fixed before seeds 2--12 (tests, pairing by seed,
-margin $-10$\,pp, TTD censored at 600\,s). E4: two families, confirmatory (H1a,
-H1b, H2, H3; Holm $k=4$) and exploratory (S1--S7), chosen without looking at
-results. E5: VLM primary and fallback pinned and checked per mission; its claim
-that YOLO-only ignores the VLM check was wrong (E7). E6: HTTP~429 pool exhaustion
-is an infrastructure failure, so the mission is invalid and re-executed (23
-missions reclassified). E7: \texttt{LVLM\_EXTRA\_BODY} cannot change the model
-sent; the validator checks the VLM in the three agent conditions. A1: fallback
-\texttt{gpt-5-mini} $\to$ \texttt{glm-4.6v} from 2026-12-04T09:29-03:00, after
-OpenAI billing errors (neither fallback appears in the valid missions). A2: the fixed sweep
-runs the full grid and registers every confirmation, from
-2026-12-05T00:00-03:00; the stop rule absent from the protocol is recorded; H3e2
-is declared as its own family ($k=1$) before the first new mission; the 12
-first-hit missions stay valid as their own arm.
+Errata E1--E7 and Amendments A1--A2, dated 2026-12-04 after the freeze, are
+recorded in Section~8 of the frozen protocol file; none changes a recorded mission
+except where stated. E1: smoke test. E2: environment precedence. E3--E4: the analysis rule and the two families
+(confirmatory H1a, H1b, H2, H3 with Holm $k=4$; exploratory S1--S7), fixed before
+seeds 2--12. E5: VLM primary and fallback pinned and checked per mission. E6:
+HTTP~429 exhaustion is an infrastructure failure (23 missions reclassified). E7:
+the model sent cannot be altered by \texttt{LVLM\_EXTRA\_BODY}, and the VLM is
+checked in all three agent conditions (E5 had exempted YOLO-only). A1: the
+fallback change above. A2: the fixed sweep runs the full grid from
+2026-12-05T00:00-03:00, with its stop rule recorded and H3e2 as its own family
+($k=1$), declared before the first new mission. The 48 design manifests predate E7
+(no \texttt{model\_corpo}); \texttt{gemini-2.5-flash} is the only model in their 36
+agent missions and \texttt{backend\_trocado} is false in all 48.
 
-The 48 design manifests predate E7 and carry no \texttt{model\_corpo} field;
-\texttt{vlm.modelos\_usados} is \texttt{gemini-2.5-flash} in all 36 agent
-missions and \texttt{backend\_trocado} is false in all 48.
+\subsection{Full-grid sweep, re-scoring, and exclusions}
 
-\subsection{Full-grid sweep and re-scoring}
+The 12 full-grid missions visited 24 of 24 points; the longest took 55.71\,s of
+simulation against the 600\,s deadline (mean 52.93\,s). Projection never replaced
+the instance criterion: all 46 confirmations of the 48 design missions and all 194
+of the full-grid sweep were scored by instance. For 13 design missions the
+ground-truth boot is no longer in the seed's log, so they cannot be checked for
+projection, which never entered SR, false positives, or TTD.
 
-The grid fits the budget by a wide margin: the 12 full-grid missions visited
-24 of 24 points, and the longest took 55.71\,s of simulation against the
-600\,s deadline (mean $52.9\pm1.1$\,s;
-\texttt{grade\_pontos\_percorridos} in \texttt{resumo.csv}). The fallback of
-the class criterion by projection was never triggered in \texttt{c02}: all 46
-confirmations of the 48 design missions and all 194 of the full-grid sweep were
-scored by instance (\texttt{criterio\_classe = instancia}). For 13 of the 48
-design missions the boot of their ground-truth session is no longer in the
-seed's log, because the earlier driver truncated it at every boot; those missions
-cannot be verified for re-scoring by projection, and only for that, since
-projection never entered SR, false positives, or TTD. The manifests of the 12
-first-hit missions keep, in \texttt{resumo\_agente}, a sentence saying that
-posture came from the width/height ratio, which the ``any person'' policy never
-used (issue \#127); the 12 full-grid manifests carry the correct text.
-
-\subsection{Excluded missions}
-
-A mission is invalid only for a logged infrastructure failure (\texttt{protocolo.md},
-Section~4); abstentions and timeouts are results. Twenty-six missions were
-excluded and re-executed on the same seed and condition: 23 with HTTP~429 (quota
-exhausted on the primary and fallback keys, recorded as
-\texttt{infra: vlm indisponivel (http\_429)}, seeds 4--12) and 3 with a network
-failure (\texttt{url\_error}) during a re-execution of seed 10 (\texttt{run\_064\_10},
-\texttt{run\_065\_10}, \texttt{run\_066\_10}). All 26 are the rows of
+A mission is invalid only for a logged infrastructure failure
+(\texttt{protocolo.md}, Section~4). Twenty-six were excluded and re-executed on
+the same seed and condition: 23 with HTTP~429 (primary and fallback quota
+exhausted, seeds 4--12) and 3 with a network failure (\texttt{run\_064\_10},
+\texttt{run\_065\_10}, \texttt{run\_066\_10}); they are the rows of
 \texttt{runs.csv} with \texttt{valida = False}. Neither sweep variant calls the
 VLM, and neither had exclusions.
