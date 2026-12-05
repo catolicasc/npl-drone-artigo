@@ -41,12 +41,19 @@ invalid and was re-executed. Seed 6 (\texttt{run\_023\_6}) is valid and is among
 the 48, one of the four YOLO-only successes; the aircraft was on the ground at
 the first sample ($z=-0.022$\,m, no setpoint refused or clamped), so what did
 not clear was the armed flag, not the aircraft. (v) The evidence is one
-simulated scenario, 12 seeds, and one hosted, non-deterministic VLM; the detector was trained and evaluated in the same
-simulator. All 12 Hybrid missions used the same five tool calls, so adaptive
+simulated scenario, 12 seeds, and one hosted, non-deterministic VLM; the
+detector was trained and evaluated in the same simulator. All 12 Hybrid missions used the same five tool calls, so adaptive
 replanning was not exercised, and guard effectiveness, GPU load, and obstacle
 distance were not measured. Real flight is outside this study. (vi) A geometric
-rule on the box is the cheap baseline we did not run: in
-Fig.~\ref{fig:confirmacao} width/height alone separates the two classes, and
-although that rule reached only 55.3\% recall over simulator frames
-(Section~\ref{subsec:protocol}), these data do not rule out a width/height
-filter or a two-class detector in place of the VLM for the posture decision.
+rule on the box is the cheap baseline we did not run. Width/height separated
+the 36 boxes confirmed by the three conditions that use detector boxes
+(pedestrians 0.06 to 1.35, victims 2.99 to 4.88), a selected sample, since only
+boxes that reached a confirmation enter it. Over the 189 matched boxes, once the
+full-grid sweep is included, pedestrians reach 1.26 and victims start at 1.48, a
+gap of 0.22 against 1.64: a threshold of 2 would label as pedestrians the
+victims between 1.48 and 2.00. This does not contradict the rejection of the
+geometric posture rule before the campaign (Section~\ref{subsec:protocol}): on
+651 smoke-test boxes it failed by \emph{abstention} (unknown for 45\% of victim
+boxes), not by swapping classes (1 error in 651), and its recall on lying people
+was 55.3\%. These data do not rule out a width/height filter or a two-class
+detector in place of the VLM for the posture decision.
