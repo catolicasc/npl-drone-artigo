@@ -52,9 +52,8 @@ and OT-SAR~\cite{evidence2026fusion} pairs deterministic safety gates with
 spatio-temporal detection fusion, which cut false positives by 41.3\% without a
 VLM, but has no language interface.
 Cascading a fast detector with a VLM verifier is documented outside robotics:
-in endoscopy, a detector whose confidence threshold a VLM adapts per frame, with
-a VLM verifier, raises mean recall by 19.1 percentage points over ten
-model--dataset pairs, at 78\,ms~\cite{adaptive2025detector}, and in license-plate recognition a
+in endoscopy, a YOLO detector with a VLM verifier raises recall by 14 to 22
+percentage points over YOLO alone on degraded polyp images~\cite{adaptive2025detector}, and in license-plate recognition a
 confidence-driven VLM fallback reaches 0.896 character-level accuracy at
 402\,ms against 0.725 at 18\,ms for the recognizer alone and 0.881 at
 1\,205\,ms for the VLM on every plate~\cite{blpr2026robust}. For UAVs the

@@ -4,15 +4,14 @@
 Unmanned Aerial Vehicles (UAVs) can inspect hazardous or inaccessible areas, but
 most UAV missions still depend
 on continuous human supervision: the operator plans, monitors, interprets
-sensor data, and adapts execution as the situation changes. Large Language
+sensor data, and adapts execution. Large Language
 Models (LLMs) and Vision-Language Models (VLMs) let operators state objectives
 in natural language~\cite{zhang2024vlm}, and Vision-Language-Action (VLA)
 models unify perception, language, and action~\cite{sapkota2025vla}, but
-understanding an instruction is only the first step toward autonomous
-execution. Search missions are iterative: observations collected in flight change the
-mission state, so the vehicle must decide which capability to invoke next, and
-conventional pipelines chain planning, navigation, and perception in a fixed
-sequence. Aerial VLA
+understanding an instruction is only the first step. Search missions are
+iterative: observations collected in flight change the mission state, so the
+vehicle must decide which capability to invoke next, whereas conventional
+pipelines chain planning, navigation, and perception in a fixed sequence. Aerial VLA
 systems such as UAV-VLA~\cite{sautenkov2025uavvla} generate flight plans from
 text offline rather than executing in closed loop under sensor feedback.
 Language-driven robotic systems that translate instructions into commands or
@@ -42,26 +41,25 @@ separated from platform-specific execution.
 \end{figure}
 
 The task is to search a simulated landslide built in NVIDIA Isaac Sim with
-ROS~2 and PX4 for a lying person and to confirm the find; the system searches and
-confirms, and does not rescue. Four perception conditions (Hybrid, VLM-only,
-YOLO-only, and a fixed-sweep baseline) run the same mission in two
-campaigns of 48 missions (Section~\ref{subsec:protocol}). The first, a pilot,
-scores success by the drone's distance to a victim and could not separate the
-conditions. Diagnosing why led to a per-instance criterion and a fine-tuned
-detector, and the second campaign was pre-registered with them. The
+ROS~2 and PX4 for a lying person and to confirm the find, not to rescue. Four
+perception conditions (Hybrid, VLM-only, YOLO-only, and a fixed-sweep baseline)
+run the same mission in two campaigns of 48 missions
+(Section~\ref{subsec:protocol}). The first, a pilot, scores success by the
+drone's distance to a victim and could not separate the conditions; diagnosing
+why led to a per-instance criterion and a fine-tuned detector, and the second
+campaign was pre-registered with them. The
 contributions are (i) MissionAgent, an architecture that executes
 natural-language UAV missions through deterministic tools under action-level
 safety limits; (ii) a pre-registered measurement of three perception conditions
 against a fixed sweep, run after a pilot whose criterion saturated and found no
-gain (Hybrid 12/12 successes, 95\% confidence interval (CI) [76, 100], against
-4/12 and 3/12, the latter affected by a box-coordinate artifact; the sweep's 0/12 is a stop on a
-pedestrian at 3\,m, and a full-grid sweep reaches 12/12 with 13--18
-confirmations per mission, 11 of them false on average); and (iii) the cost of the cascade: about four times fewer vision
-calls than VLM-only, but slower than YOLO-only when YOLO-only succeeds.
+gain, in which Hybrid succeeds where YOLO-only and VLM-only mostly do not, and
+ties a sweep that traverses its whole grid on success while confirming far
+fewer false positives (Section~\ref{sec:results}); and (iii) the cost of the
+cascade: about four times fewer vision calls than VLM-only, but slower than
+YOLO-only when YOLO-only succeeds.
 
-The claim is narrower than the architecture. All 12 Hybrid missions of the
-second campaign made the same five tool calls, so tool results returned to the
-VLM, but adaptive replanning was never exercised; neither the effectiveness of
-the safety guards nor real flight was tested. What the data support is a
-measurement of the VLM confirmation step against a detector alone, a VLM alone,
-and a fixed sweep, with success scored per victim instance.
+The claim is narrower than the architecture. Adaptive replanning was never
+exercised, neither the effectiveness of the safety guards nor real flight was
+tested, and the data support a measurement of the VLM confirmation step against
+a detector alone, a VLM alone, and a fixed sweep, with success scored per victim
+instance (Section~\ref{sec:discussion}).

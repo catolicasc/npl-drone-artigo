@@ -4,16 +4,13 @@
 MissionAgent executes natural-language UAV missions through a VLM that selects
 tools and decides completion, while motion tools project setpoints onto the
 configured altitude and radius limits. In a simulated landslide, a pilot scored
-by distance could not separate four perception conditions, and the diagnosis of
-that saturation led to a per-instance criterion and a fine-tuned detector. In
-the pre-registered campaign that followed, Hybrid succeeded in 12/12 missions
-(95\% CI [76, 100]) against 4/12 for YOLO-only and 3/12 for VLM-only, with no
-false positives and about four times fewer vision calls than VLM-only. Against
-a sweep amended to traverse its whole grid, which confirms 13--18 times per mission,
-Hybrid tied on success and kept its precision: 0 against 11 false positives per
-mission (4.67 before the sweep's first true hit). The cascade buys
-precision and fewer VLM calls, not reach, and it costs time: YOLO-only is
-faster when it succeeds (19.6\,s against 25.9\,s). The next
-steps are a width/height baseline, real imagery and flight for the detector and
-the guards, perturbations that exercise replanning, and ablations that separate
-the criterion, the scenario, and the detector.
+by distance could not separate four perception conditions; diagnosing that led
+to a per-instance criterion and a fine-tuned detector. In the pre-registered
+campaign that followed, Hybrid succeeded in every mission where YOLO-only and
+VLM-only mostly failed, with no false positives and about four times fewer
+vision calls than VLM-only, and against a sweep amended to traverse its whole
+grid it tied on success and kept its precision. The cascade buys precision and
+fewer VLM calls, not reach, and it costs time: YOLO-only is faster when it
+succeeds. Next come a width/height baseline, real imagery and flight,
+perturbations that exercise replanning, and ablations that separate the
+criterion, the scenario, and the detector.

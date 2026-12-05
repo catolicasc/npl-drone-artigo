@@ -5,9 +5,8 @@
 \appendix[Reproducibility]
 
 This appendix supports Sections~\ref{sec:methodology} and~\ref{sec:results}.
-Paths are relative to the project repositories
-(\texttt{npl-drone-tracking}, the campaign and its protocol;
-\texttt{npl-drone-artigo}, the aggregated results).
+Paths are relative to the repositories \texttt{npl-drone-tracking}
+(campaign, protocol) and \texttt{npl-drone-artigo} (aggregated results).
 
 \subsection{Seeds, design, and data}
 
@@ -51,7 +50,7 @@ simulation seconds, 25 agent steps, altitude 0.5--10\,m.
 {\raggedright
 From the tracking root, \texttt{bash runs/\allowbreak c02\_\allowbreak
 deslizamento/\allowbreak lancar.sh} runs the campaign driver
-(\texttt{--retomar} repeats the invalid or missing seed--condition pairs). From
+(\texttt{--retomar} repeats invalid or missing pairs). From
 the parent repository, \texttt{python -X utf8 .zcode/\allowbreak
 skills/\allowbreak analise-\allowbreak resultados/\allowbreak
 scripts/\allowbreak agregar\_runs.py npl-\allowbreak drone-\allowbreak
@@ -59,9 +58,9 @@ tracking/\allowbreak runs/\allowbreak c02\_\allowbreak deslizamento} runs twice:
 with \texttt{--validar --protocolo c02}, then with \texttt{--protocolo c02
 --saida npl-drone-artigo/\allowbreak results/\allowbreak c02\_deslizamento
 --latex --csv --figuras} for the pre-registered analysis.\par}
-Rerunning the campaign does not reproduce the numbers exactly: the hosted VLM is
-not deterministic and the physics and rendering vary between executions; what is
-reproducible is the analysis of the recorded data. API keys live only in
+Rerunning the campaign does not reproduce the numbers exactly (the hosted VLM is
+not deterministic and physics and rendering vary); the analysis of the recorded
+data is reproducible. API keys live only in
 \texttt{.env} (precedence in E2).
 
 \subsection{Errata and amendments}
@@ -80,15 +79,15 @@ Table~\ref{tab:errata} gives the errata.
     \toprule
     Id & Change & Effect \\
     \midrule
-    E1 & Smoke batch (seed 1, four conditions) checked; simulation-to-wall-clock rate is recorded per mission and informative, never exclusionary. & none \\
-    E2 & Environment precedence (driver export $>$ \texttt{ambiente.env} $>$ \texttt{.env}); tiling and VLM confirmation exported explicitly; validator checks mode, tiling, profile. & none \\
+    E1 & Smoke batch (seed 1) checked; simulation-to-wall-clock rate recorded per mission, informative, never exclusionary. & none \\
+    E2 & Environment precedence (driver export $>$ \texttt{ambiente.env} $>$ \texttt{.env}); tiling and VLM confirmation exported explicitly; validator checks them. & none \\
     E3 & Analysis rule fixed before seeds 2--12: tests, pairing by seed, margin $-10$\,pp, TTD censored at 600\,s. & none \\
     E4 & Two families: confirmatory (H1a, H1b, H2, H3; Holm $k=4$) and exploratory (S1--S7; raw $p$, no decision). Chosen without looking at results. & none \\
-    E5 & VLM primary and fallback pinned in the environment and checked per mission. E5 stated that YOLO-only ignores the VLM check; this was wrong and E7 corrects it. & none \\
+    E5 & VLM primary and fallback pinned in the environment and checked per mission; its claim that YOLO-only ignores the VLM check was wrong (E7). & none \\
     E6 & Pool exhaustion by HTTP~429 is an infrastructure failure: mission invalid and re-executed; 23 missions reclassified by reconstruction (not by hand); the driver stops after two consecutive infrastructure failures. & 23 invalid \\
-    E7 & \texttt{LVLM\_EXTRA\_BODY} cannot change the model sent; validator rejects a fallback model without a declared backend switch and checks the VLM in the three agent conditions (YOLO-only included). & none \\
-    A1 & Fallback \texttt{gpt-5-mini} $\to$ \texttt{glm-4.6v} (effective 2026-12-04T09:29-03:00), after OpenAI billing errors. Fallback missions would be analyzed apart. & none used \\
-    A2 & Fixed sweep stops at the first detection (a script rule absent from the frozen protocol) $\to$ traverses the whole grid and records every confirmation (effective 2026-12-05T00:00-03:00). Pre-registered as H3e2 in its own family ($k=1$), declared before any mission ran under it; H1a--H3 and the $k=4$ Holm are unchanged, and the 12 pre-amendment missions keep their numbers in a separate arm. & 12 new missions \\
+    E7 & \texttt{LVLM\_EXTRA\_BODY} cannot change the model sent; validator rejects a fallback model without a declared backend switch and checks the VLM in all three agent conditions. & none \\
+    A1 & Fallback \texttt{gpt-5-mini} $\to$ \texttt{glm-4.6v} (effective 2026-12-04T09:29-03:00), after OpenAI billing errors; fallback missions would be analyzed apart. & none used \\
+    A2 & Fixed sweep stops at the first detection (a script rule absent from the frozen protocol) $\to$ traverses the whole grid and records every confirmation (effective 2026-12-05T00:00-03:00). H3e2 pre-registered in its own family ($k=1$) before any mission ran under it; H1a--H3 and the $k=4$ Holm unchanged; the 12 first-hit missions keep their numbers in a separate arm. & 12 new missions \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -109,12 +108,7 @@ posture to width/height; the sweep ran under ``any person'', and no score uses t
 A mission is invalid only for a logged infrastructure failure
 (\texttt{protocolo.md}, Section~4); abstentions and timeouts are results.
 Twenty-six missions were excluded and re-executed on the same seed and
-condition. Twenty-three failed with HTTP~429, the quota exhausted on the primary
-and fallback keys; by run
-identifier (\texttt{run\_} prefix omitted) and condition (H: Hybrid, V:
-VLM-only, Y: YOLO-only) they are 016\_4~Y; 017\_5~H, 018\_5~Y, 020\_5~V; 022\_6~V, 024\_6~H; 026\_7~Y,
-027\_7~H, 028\_7~V; 029\_8~H, 030\_8~V; 032\_9~H, 033\_9~Y, 034\_9~V;
-037\_10~V, 038\_10~Y, 039\_10~H; 040\_11~H, 041\_11~Y, 042\_11~V; 044\_12~H,
-045\_12~V, 046\_12~Y. Three more failed with a network error
-(\texttt{url\_error}) during a re-execution of seed 10: 064\_10~Y, 065\_10~H,
-066\_10~H. The fixed sweep does not call the VLM and had no exclusions.
+condition: 23 failed with HTTP~429 (quota exhausted on the primary and fallback
+keys) and 3 with a network error (\texttt{url\_error}) during a re-execution of
+seed 10. Their identifiers are in \texttt{runs.csv}. The fixed sweep does not
+call the VLM and had no exclusions.

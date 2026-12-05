@@ -6,38 +6,34 @@
 
 MissionAgent receives a mission in natural language and executes it
 through explicit tool calls decided by a VLM, with no heuristic fallback. At
-each iteration the agent sends the operator instruction, the mission memory,
-and the available tools to the VLM and receives a tool call (or a final
-answer). The tool runs deterministically against the robotic stack, its result
-is appended to the conversation and to the memory, and the cycle repeats until
-the agent invokes \tool{complete\_task} or exhausts the budget of 25 agent steps (VLM turns, each possibly with several tool
-calls).
-The short-term memory holds the home position, the target description and its
-confirmation state, the recent actions, and the visual findings.
-In the architecture of Fig.~\ref{fig:arquitetura}, the VLM selects tools, and
-only the tool layer talks to MAVROS, PX4 software-in-the-loop (SITL), and Isaac
-Sim.
+each iteration the agent sends the operator instruction, the mission memory
+(home position, target description and its confirmation state, recent actions,
+visual findings), and the available tools to the VLM and receives a tool call
+or a final answer. The tool runs deterministically, its result is appended to
+the conversation and to the memory, and the cycle repeats until the agent
+invokes \tool{complete\_task} or exhausts 25 agent steps (VLM turns, each
+possibly with several tool calls). In Fig.~\ref{fig:arquitetura}, only the tool
+layer talks to MAVROS, PX4 software-in-the-loop (SITL), and Isaac Sim.
 
 The tools fall into four groups. \emph{State}: \tool{get\_drone\_status}.
 \emph{Perception}: \tool{inspect\_camera}, \tool{detect\_person\_in\_frame},
-\tool{scan\_for\_people}, and \tool{search\_for\_target}; the last is a
-closed-loop search that varies yaw and applies the active perception mode to
-the sampled frames, so the conditions that query the VLM check the operator's
-target description, whereas YOLO-only confirms a person from the detection
-alone. \emph{Motion}: \tool{takeoff}, \tool{goto\_position},
+\tool{scan\_for\_people}, and \tool{search\_for\_target}, a closed-loop search
+that varies yaw and applies the active perception mode to the sampled frames
+(the conditions that query the VLM check the operator's target description;
+YOLO-only confirms a person from the detection alone). \emph{Motion}: \tool{takeoff}, \tool{goto\_position},
 \tool{goto\_relative}, \tool{set\_yaw}, \tool{rotate\_yaw}, and \tool{hover},
 published as local setpoints to MAVROS. \emph{Termination}: \tool{land},
 \tool{safe\_abort} (return-to-launch with fallback to landing), and
 \tool{complete\_task}. The VLM decides which tool to invoke, with which
 arguments, and when the mission is complete; it never publishes setpoints or
-detections itself. The position-changing motion tools (\tool{takeoff}, \mbox{\tool{goto\_*}}) enforce a minimum altitude, a maximum
+detections. The position-changing motion tools (\tool{takeoff}, \mbox{\tool{goto\_*}}) enforce a minimum altitude, a maximum
 altitude, and a maximum horizontal radius around home: a requested setpoint
 outside these bounds is projected back onto the envelope (horizontal component
 scaled to the radius, altitude clipped), so no position setpoint published by a
 motion tool can leave it. \tool{takeoff} refuses to act when MAVROS reports the autopilot as
 disconnected, and \mbox{\tool{goto\_*}} refuse unless the vehicle is armed in OFFBOARD
 mode. The search loop aborts on a lost connection, stale state, disarming, or an
-exceeded deadline; yaw and hover only republish the last bounded setpoint. The limits are ROS~2 parameters (0.5--10\,m of altitude in
+exceeded deadline. The limits are ROS~2 parameters (0.5--10\,m of altitude in
 both campaigns; a 15\,m radius in the pilot and 40\,m in the second campaign).
 
 \subsection{Simulation environment}
@@ -55,9 +51,9 @@ both campaigns; a 15\,m radius in the pilot and 40\,m in the second campaign).
 
 The system runs in NVIDIA Isaac Sim 6.2 (headless) with the Pegasus Simulator
 extension, PX4 in lockstep SITL, and MAVROS as the ROS~2 bridge (versions and
-rates in the Appendix). A single Iris quadrotor spawns at the origin, or where the previous mission ended on a shared boot,
-with a forward-facing RGB-D camera tilted $25^{\circ}$ downward, which
-publishes a $960\times540$ RGB stream at 15\,Hz for the perception tools.
+rates in the Appendix). A single Iris quadrotor spawns at the origin, or where the previous mission ended
+on a shared boot, with a forward-facing RGB-D camera tilted $25^{\circ}$ downward that
+publishes a $960\times540$ RGB stream at 15\,Hz to the perception tools.
 Both campaigns use a procedurally generated $160\times120$\,m landslide
 (Fig.~\ref{fig:cenario}) with a navigation mesh that animates ten pedestrians
 per mission across the clearing, road, and forest-edge zones. Only the lying victims are targets. The
@@ -84,10 +80,10 @@ returns the box of the lying person; the detector is off. \textbf{YOLO-only}:
 the highest-confidence YOLO box confirms a person without VLM confirmation; the
 VLM only plans. \textbf{Fixed sweep}: a deterministic script with no VLM that takes off
 to 3\,m and steps through up to 24 points (eight $45^{\circ}$ yaw angles at 3,
-6, and 9\,m), running YOLO at each point and stopping at the first detection
-(the \emph{first-hit sweep}). That rule was in the sweep's code, not in the
-frozen protocol. Amendment~2 (Appendix), declared before any mission ran under
-it, drops it: the \emph{full-grid sweep} traverses all 24 points and logs every confirmation, whereas the agents still
+6, and 9\,m), running YOLO at each point. It stopped at the first detection (the
+\emph{first-hit sweep}), a rule in its code and not in the frozen protocol;
+Amendment~2 (Appendix) replaced it with the \emph{full-grid sweep}, which
+traverses all 24 points and logs every confirmation, whereas the agents still
 stop at their first. We report both arms.
 A geometric posture rule on the box reached only 55.3\% recall on lying people in
 simulator frames, so the two conditions without VLM confirmation confirm any person (policy
@@ -105,9 +101,8 @@ the pilot's YOLOv8n, with 0.019 false positives per frame. The evaluation is
 simulator-to-simulator, covers 10 distinct victims, and the resolution and
 threshold were chosen on it, so the recall is optimistic and does not transfer
 to real imagery.
-The VLM is Gemini 2.5 Flash through a hosted API; the declared fallback
-(\texttt{glm-4.6v} from Amendment~1; \texttt{gpt-5-mini} before it) was never
-used in the 48 valid missions of \texttt{c02}.
+The VLM is Gemini 2.5 Flash through a hosted API; its declared fallback
+(Appendix) was never used in the 48 valid missions of \texttt{c02}.
 
 Each campaign crosses the four conditions with 12 seeds (1--12), 48 missions;
 the seed shuffles the order of the conditions. Every mission has a deadline of 600 simulation seconds, a budget of 25
@@ -115,13 +110,11 @@ agent steps (at most 24 scripted points for the sweep), and the safety limits
 above. A mission is invalid only for a logged infrastructure failure
 (simulator, autopilot, MAVROS, or VLM service unavailable); the same
 seed--condition pair is then re-executed. The pilot replaced two missions this
-way and \texttt{c02} 26, which Section~\ref{sec:results} and
-the Appendix list. The \texttt{c02} protocol, hypotheses, success criterion, and
+way and \texttt{c02} 26 (Section~\ref{sec:results}). The \texttt{c02} protocol, hypotheses, success criterion, and
 environment were frozen before its first mission. Seven dated errata and two
 amendments followed (Appendix); none alters the success criterion, and the
 analysis rule (tests, two families, Holm with $k=4$) was fixed before seeds
-2--12 ran. Amendment~2 adds one hypothesis in its own family ($k=1$) and leaves
-H1--H3 untouched.
+2--12 ran.
 
 \subsection{Success criteria and metrics}
 \label{subsec:metrics}
