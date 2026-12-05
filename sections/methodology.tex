@@ -152,16 +152,15 @@ attempts, retries and failures included), split into planning and vision, as
 mean and sample standard deviation; the SR carries a 95\% Wilson
 interval.
 
-\emph{Analysis plan.} The unit is the mission, the block is the seed, and every
+\emph{Analysis plan.} The unit is the mission and every
 contrast is paired by seed. The frozen confirmatory family has four tests under Holm
 correction ($k=4$, $\alpha=0.05$): H1a, SR(Hybrid) $-$ SR(VLM-only) $>-10$
-percentage points (pp), by an exact unconditional non-inferiority test for paired
-binaries (with 12 pairs, 12/12 against 12/12 gives $p=0.28$, so a tie does not
+percentage points (pp), by an exact unconditional paired-binary non-inferiority test
+(with 12 pairs, 12/12 against 12/12 gives $p=0.28$, so a tie does not
 demonstrate non-inferiority); H1b, fewer vision calls for Hybrid than for VLM-only
 (exact one-sided Wilcoxon signed-rank); H2, fewer false positives for Hybrid than
 for YOLO-only (same test); and H3, higher SR for Hybrid than for the first-hit sweep
-(exact one-sided McNemar). H1 requires H1a and H1b, and a hypothesis is
-supported only if the adjusted $p$ of all its components is below 0.05. Seven
-secondary contrasts (S1--S7) are exploratory: raw $p$, no adjustment, no
-decision. Intervals on differences are descriptive 95\% bootstrap percentile
-intervals (2\,000 resamples over pairs).
+(exact one-sided McNemar). H1 requires H1a and H1b; a hypothesis is
+supported only if all components have adjusted $p<0.05$. Seven
+secondary contrasts (S1--S7) are exploratory (raw $p$, no decision). H3e2 uses the same exact one-sided McNemar test as H3 ($\alpha=0.05$, at least six pairs). Difference intervals are descriptive 95\% bootstrap percentile
+intervals (2\,000 pair resamples).
