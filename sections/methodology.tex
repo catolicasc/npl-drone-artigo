@@ -80,7 +80,7 @@ returns the box of the lying person; the detector is off. \textbf{YOLO-only}:
 the highest-confidence YOLO box confirms a person without VLM confirmation; the
 VLM only plans. \textbf{Fixed sweep}: a deterministic script with no VLM that takes off
 to 3\,m and steps through up to 24 points (eight $45^{\circ}$ yaw angles at 3,
-6, and 9\,m), running YOLO at each point. It stopped at the first detection (the
+6, and 9\,m), running YOLO at each point. It originally stopped at the first detection (the
 \emph{first-hit sweep}), a rule in its code and not in the frozen protocol;
 Amendment~2 (Appendix) replaced it with the \emph{full-grid sweep}, which
 traverses all 24 points and logs every confirmation, whereas the agents still

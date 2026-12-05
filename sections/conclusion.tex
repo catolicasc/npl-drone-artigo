@@ -2,12 +2,12 @@
 \label{sec:conclusion}
 
 MissionAgent executes natural-language UAV missions through a VLM that selects
-tools and decides completion, while motion tools project setpoints onto the
-configured altitude and radius limits. In a simulated landslide, a pilot scored
+tools, while motion tools project setpoints onto the
+altitude and radius limits. In a simulated landslide, a pilot scored
 by distance could not separate four perception conditions; diagnosing that led
 to a per-instance criterion and a fine-tuned detector. In the pre-registered
-campaign that followed, Hybrid succeeded in every mission where YOLO-only and
-VLM-only mostly failed, with no false positives and about four times fewer
+campaign that followed, Hybrid succeeded in every mission, YOLO-only and
+VLM-only in a minority, with no false positives and about four times fewer
 vision calls than VLM-only, and against a sweep amended to traverse its whole
 grid it tied on success and kept its precision. The cascade buys precision and
 fewer VLM calls, not reach, and it costs time: YOLO-only is faster when it

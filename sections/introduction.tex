@@ -52,14 +52,14 @@ contributions are (i) MissionAgent, an architecture that executes
 natural-language UAV missions through deterministic tools under action-level
 safety limits; (ii) a pre-registered measurement of three perception conditions
 against a fixed sweep, run after a pilot whose criterion saturated and found no
-gain, in which Hybrid succeeds where YOLO-only and VLM-only mostly do not, and
-ties a sweep that traverses its whole grid on success while confirming far
+gain: Hybrid succeeds in every mission, YOLO-only and VLM-only in a minority, and
+ties on success a sweep amended to traverse its whole grid while confirming far
 fewer false positives (Section~\ref{sec:results}); and (iii) the cost of the
 cascade: about four times fewer vision calls than VLM-only, but slower than
 YOLO-only when YOLO-only succeeds.
 
 The claim is narrower than the architecture. Adaptive replanning was never
-exercised, neither the effectiveness of the safety guards nor real flight was
-tested, and the data support a measurement of the VLM confirmation step against
+exercised and neither guard effectiveness nor real flight was
+tested; the data support a measurement of the VLM confirmation step against
 a detector alone, a VLM alone, and a fixed sweep, with success scored per victim
 instance (Section~\ref{sec:discussion}).

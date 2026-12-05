@@ -11,7 +11,7 @@ can see, not which change mattered most.
 \textbf{Where the two stages help.} Against YOLO-only, which shares the same
 detector, Hybrid adds the VLM choosing a box and a posture, and the gain is
 precision: 12 of 12 true confirmations against 4 of 12. The aggregated files
-count confirmations and abstentions, not rejected candidates, so this is
+count confirmations and abstentions, not rejected candidates, so rejection is
 inferred from precision, not counted. Against VLM-only
 the direction reverses and the detector is what Hybrid adds: YOLO supplies the
 box geometry and the VLM only picks an index, so the coordinate artifact behind
@@ -21,8 +21,8 @@ bundles posture with box choice, which these data cannot separate: YOLO-only and
 the fixed sweep never evaluate posture (Section~\ref{subsec:metrics}).
 
 \textbf{Limitations.} (i) YOLO-only is faster than Hybrid because it confirms without
-waiting for the veto, but the means of successful missions cover 4 and 12
-missions and carry the selection of who succeeded, and the TTD contrasts
+waiting for the VLM, but those means cover 4 and 12 successful missions
+and carry the selection of who succeeded; the TTD contrasts
 (S4--S6) are not latency, because the censoring at 600\,s drives them
 (Section~\ref{sec:results}). (ii) With 12/12 (95\% CI [76, 100]), the study
 supports Hybrid being better than the alternatives here, not an error rate near
