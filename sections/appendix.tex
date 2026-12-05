@@ -13,20 +13,20 @@ Paths are relative to the repositories \texttt{npl-drone-tracking}
 Campaign \texttt{c02\_deslizamento} uses seeds 1--12 and four conditions per
 seed (\texttt{hibrido}, \texttt{yolo\_only}, \texttt{vlm\_only},
 \texttt{varredura\_fixa}), run in the order given by
-\texttt{random.Random(seed).shuffle} in the campaign driver. A simulator boot
+\texttt{random.\allowbreak Random(seed).\allowbreak shuffle} in the campaign driver. A simulator boot
 nominally serves a seed, with a new boot per re-execution: only seeds 1--3 had
 all four original conditions on one boot, and Amendment~2 ran on its own
 boot per seed. On every boot the victim and pedestrian seeds equal the campaign
 seed and the scenario profile is \texttt{c02} (five victims 18--35\,m from
 takeoff, 40\,m flight radius). The
-protocol (\texttt{runs/c02\_deslizamento/protocolo.md}) was frozen at tracking
+protocol (\texttt{runs/\allowbreak c02\_\allowbreak deslizamento/\allowbreak protocolo.md}) was frozen at tracking
 commit \texttt{e7515c6}; the data before Amendment~2 end at commit
 \texttt{db2b912} and the final campaign data are at \texttt{e1f8f3f}. The
 aggregated results (\texttt{resumo.csv}, \texttt{runs.csv}, \texttt{vlm.csv},
 \texttt{plano\_c02.csv}, \texttt{reescoragem\_y.csv}, \texttt{tabela.tex}, and
 the figures) come from the pre-registered analysis plan over the final commit and are in
-\texttt{results/c02\_deslizamento/}; the pilot data are in
-\texttt{results/c01\_deslizamento/}.
+\texttt{results/\allowbreak c02\_\allowbreak deslizamento/}; the pilot data are in
+\texttt{results/\allowbreak c01\_\allowbreak deslizamento/}.
 
 \emph{Software and hardware.} Isaac Sim 6.2.0 headless with Pegasus (PR\,\#144,
 branch \texttt{isaac6}) and a fast-step patch, render 30\,Hz and physics
@@ -72,7 +72,7 @@ effect on 2026-12-05); ``Effect'' is the effect on recorded missions
   \label{tab:errata}
   \centering
   \scriptsize
-  \setlength{\tabcolsep}{2.5pt}
+  \setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{0.9}
   \begin{tabular}{p{0.07\columnwidth}p{0.70\columnwidth}p{0.15\columnwidth}}
     \toprule
     Id & Change & Effect \\
@@ -95,17 +95,10 @@ The 48 pre-Amendment-2 valid manifests predate E7 and carry no \texttt{model\_co
 inspection of the environment, not on the manifest.
 \texttt{vlm.modelos\_usados} is \texttt{gemini-2.5-flash} in all 36 agent
 missions, \texttt{backend\_trocado} is false in all 60 valid missions, and the
-validator output over the 74 manifests that existed at E7 is identical byte for
-byte before and after it. Over the final 86 manifests it reads 60 valid and 26
-invalid by infrastructure, with no validation problem reported. The
-legacy \texttt{resumo\_agente} of the 12 first-hit sweep manifests credits the
+validator output over the 74 manifests that existed at E7 is byte-identical
+before and after it. Over the final 86 manifests it reads 60 valid and 26
+invalid by infrastructure (23 by HTTP~429 with the primary and fallback keys
+exhausted; 3 by a network error, \texttt{url\_error}, when re-executing seed 10;
+identifiers in \texttt{runs.csv}), with no validation problem reported; the
+fixed sweep, which calls no VLM, had no exclusions. The legacy \texttt{resumo\_agente} of the 12 first-hit sweep manifests credits
 posture to width/height; the sweep ran under ``any person'', and no score uses that field.
-
-\subsection{Excluded missions}
-
-Under \texttt{protocolo.md}, Section~4, only a logged infrastructure failure
-invalidates a mission; abstentions and timeouts are results. Twenty-six were excluded and re-executed on the same seed and
-condition: 23 failed with HTTP~429 (quota exhausted on the primary and fallback
-keys) and 3 with a network error (\texttt{url\_error}) during a re-execution of
-seed 10. Their identifiers are in \texttt{runs.csv}. The fixed sweep does not
-call the VLM and had no exclusions.
