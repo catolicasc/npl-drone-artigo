@@ -50,7 +50,7 @@ def main() -> None:
     d = ler(a.resumo)
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7, "pdf.fonttype": 42})
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.45, 1.75), sharey=True,
-                                   gridspec_kw={"width_ratios": [1, 1], "wspace": 0.08})
+                                   gridspec_kw={"width_ratios": [1, 1], "wspace": 0.16})
     ys = list(range(len(CONDICOES)))[::-1]
     for y, (chave, rot) in zip(ys, CONDICOES):
         r = d[chave]

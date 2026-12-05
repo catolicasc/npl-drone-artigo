@@ -4,13 +4,21 @@
 MissionAgent executes natural-language UAV missions through a VLM that selects
 tools and decides completion, while motion tools project setpoints onto the
 configured altitude and radius limits. In a simulated landslide, a pilot scored
-by distance could not separate four perception conditions, and the diagnosis of
+by distance could not separate the perception conditions, and the diagnosis of
 that saturation led to a per-instance criterion and a fine-tuned detector. In
 the pre-registered campaign that followed, Hybrid succeeded in 12/12 missions
-(95\% CI [76, 100]) against 4/12 for YOLO-only, 3/12 for VLM-only, and 0/12 for
-the fixed sweep, with no false positives and 2.92 vision calls per mission
-against 11.83 for VLM-only. The gain is attributed to the VLM vetoing the
-detector's wrong boxes, inferred from confirmation precision. It costs time: among successful missions YOLO-only is faster
-(19.60\,s against 25.89\,s). The next steps are real imagery and flight for
-the detector and the guards, perturbations that exercise replanning, and
-ablations that separate the criterion, the scenario, and the detector.
+against 4/12 for YOLO-only, 3/12 for VLM-only, and 0/12 for a sweep that
+stopped at its first confirmation; but a sweep of the whole grid, with the same
+detector, also succeeded in 12/12, in a similar time (H3e2, declared before its
+data existed, not demonstrated). The contribution of the VLM step is therefore
+precision, not recall: no false positive in 12 Hybrid missions against 11.0 per
+mission for the full-grid sweep. The advantage over VLM-only has a different
+source: it located the victim in all 10 of its confirmations, but wrote the
+vertical coordinate wrongly, which the Hybrid design avoids by having the VLM
+choose a numbered box. The result depends on three things we declared: a stop
+rule the frozen protocol did not record, that coordinate failure, and a
+geometry that separates the confirmed boxes. The next steps are a geometric
+baseline and a VLM-only run with another coordinate convention, real imagery
+and flight for the detector and the guards, perturbations that exercise
+replanning, and ablations that separate the criterion, the scenario, and the
+detector.
