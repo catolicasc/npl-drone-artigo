@@ -106,12 +106,12 @@ its boxes showed the criterion credited the wrong person; we replaced it with a
 per-instance criterion (intersection over union, IoU $\ge 0.5$, against a victim), fine-tuned the detector, and pre-registered a second 48-mission
 campaign. There Hybrid succeeded in 12/12 missions (95\% confidence interval
 [76, 100]), YOLO-only in 4/12 and VLM-only in 3/12 (box-coordinate artifact),
-each confirming once, with 2.92 vision calls per mission against
-11.83 for VLM-only, a fourfold cut at no cost in success. The fixed sweep scored 0/12 when it stopped at its first detection,
-on a pedestrian at 3\,m; a pre-registered amendment traversing the whole
-grid reached 12/12 with 13--18 confirmations per mission. Hybrid tied in
-success ($p=1.0000$) and separated on precision: 0 against 11 false positives
-per mission (4.67 before its first true hit). Replanning was not exercised: all
+each stopping at its first confirmation, with 2.92 vision calls per mission against
+11.83 for VLM-only, a fourfold cut at no cost in success. The fixed sweep scored 0/12 when it stopped at its first detection
+(a pedestrian at 3\,m); a pre-registered amendment traversing the full
+grid reached 12/12 with 13--18 confirmations per mission. Hybrid tied
+($p=1.0000$) and separated on precision: 0 against 11 false positives
+per mission (4.67 before the sweep's first true hit). Replanning was not exercised: all
 12 Hybrid missions made the same five tool calls. The evidence is one simulated
 scene and one hosted VLM.
 

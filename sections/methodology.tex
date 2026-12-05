@@ -55,8 +55,7 @@ both campaigns; a 15\,m radius in the pilot and 40\,m in the second campaign).
 
 The system runs in NVIDIA Isaac Sim 6.2 (headless) with the Pegasus Simulator
 extension, PX4 in lockstep SITL, and MAVROS as the ROS~2 bridge (versions and
-rates in the Appendix). A single Iris quadrotor spawns at the origin (on a shared boot, where the last
-mission landed)
+rates in the Appendix). A single Iris quadrotor spawns at the origin, or where the previous mission ended on a shared boot,
 with a forward-facing RGB-D camera tilted $25^{\circ}$ downward, which
 publishes a $960\times540$ RGB stream at 15\,Hz for the perception tools.
 Both campaigns use a procedurally generated $160\times120$\,m landslide
@@ -85,11 +84,11 @@ returns the box of the lying person; the detector is off. \textbf{YOLO-only}:
 the highest-confidence YOLO box confirms a person without VLM confirmation; the
 VLM only plans. \textbf{Fixed sweep}: a deterministic script with no VLM that takes off
 to 3\,m and steps through up to 24 points (eight $45^{\circ}$ yaw angles at 3,
-6, and 9\,m), running YOLO at each point and stopping at the first detection.
-That rule lived in the sweep's code, not in the frozen protocol. Amendment~2
-(Appendix), declared before any mission ran under it, drops it: the amended sweep
-traverses all 24 points and logs every confirmation, whereas the agents still
-stop at their first. We report both sweep arms.
+6, and 9\,m), running YOLO at each point and stopping at the first detection
+(the \emph{first-hit sweep}). That rule was in the sweep's code, not in the
+frozen protocol. Amendment~2 (Appendix), declared before any mission ran under
+it, drops it: the \emph{full-grid sweep} traverses all 24 points and logs every confirmation, whereas the agents still
+stop at their first. We report both arms.
 A geometric posture rule on the box reached only 55.3\% recall on lying people in
 simulator frames, so the two conditions without VLM confirmation confirm any person (policy
 ``any person'', fixed before the campaign). Their contrasts with Hybrid compare
@@ -145,9 +144,9 @@ assignment. A confirmation therefore means a lying person in two conditions
 and merely a detected person in the other two. A mission succeeds when a confirmation
 has a box with IoU $\ge 0.5$ against the annotator box of a victim instance in
 the same frame and the agent's \texttt{complete\_task} is accepted within
-600 simulation seconds. SR is the precision of a single shot where a mission ends at its first
-confirmation (agents, first-hit sweep) and recall over up to 24 points for the
-full-grid sweep. A false positive (FP) is a confirmation whose box
+600 simulation seconds. The success rate (SR) is the precision of one shot when a
+mission ends at its first confirmation (agents, first-hit sweep) and recall over
+up to 24 points for the full-grid sweep. A false positive (FP) is a confirmation whose box
 matches a pedestrian (IoU $\ge 0.5$) or nothing; an abstention is not a
 confirmation and the mission continues. Time to detection (TTD) is the
 simulation time of the first true confirmation. A mission without one is
@@ -155,17 +154,17 @@ right-censored at 600\,s in the contrasts, and Table~\ref{tab:c02} averages TTD
 only over the missions that reached it. We also report false positives and
 abstentions per mission, mission time, and VLM calls per mission (HTTP
 attempts, retries and failures included), split into planning and vision, as
-mean and sample standard deviation; the success rate (SR) carries a 95\% Wilson
+mean and sample standard deviation; the SR carries a 95\% Wilson
 interval.
 
 \emph{Analysis plan.} The unit is the mission, the block is the seed, and every
 contrast is paired by seed. The confirmatory family has four tests under Holm
 correction ($k=4$, $\alpha=0.05$): H1a, SR(Hybrid) $-$ SR(VLM-only) $>-10$
 percentage points (pp), by an exact unconditional non-inferiority test for paired
-binaries (with 12 pairs, 12/12 against 12/12 gives $p=0.28$ for non-inferiority, so a tie does not
-demonstrate it); H1b, fewer vision calls for Hybrid than for VLM-only
+binaries (with 12 pairs, 12/12 against 12/12 gives $p=0.28$, so a tie does not
+demonstrate non-inferiority); H1b, fewer vision calls for Hybrid than for VLM-only
 (exact one-sided Wilcoxon signed-rank); H2, fewer false positives for Hybrid than
-for YOLO-only (same test); and H3, higher SR for Hybrid than for the fixed sweep
+for YOLO-only (same test); and H3, higher SR for Hybrid than for the first-hit sweep
 (exact one-sided McNemar). H1 requires H1a and H1b, and a hypothesis is
 supported only if the adjusted $p$ of all its components is below 0.05. Seven
 secondary contrasts (S1--S7) are exploratory: raw $p$, no adjustment, no
