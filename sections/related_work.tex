@@ -52,9 +52,9 @@ and OT-SAR~\cite{evidence2026fusion} pairs deterministic safety gates with
 spatio-temporal detection fusion, which cut false positives by 41.3\% without a
 VLM, but has no language interface.
 Cascading a fast detector with a VLM verifier is documented outside robotics:
-in endoscopy a VLM verifier over the detector's candidates raises mean recall by
-19.1 percentage points over ten model--dataset pairs, with a 78\,ms
-pipeline~\cite{adaptive2025detector}, and in license-plate recognition a
+in endoscopy, a detector whose confidence threshold a VLM adapts per frame, with
+a VLM verifier, raises mean recall by 19.1 percentage points over ten
+model--dataset pairs, at 78\,ms~\cite{adaptive2025detector}, and in license-plate recognition a
 confidence-driven VLM fallback reaches 0.896 character-level accuracy at
 402\,ms against 0.725 at 18\,ms for the recognizer alone and 0.881 at
 1\,205\,ms for the VLM on every plate~\cite{blpr2026robust}. For UAVs the
@@ -81,11 +81,10 @@ which couples Isaac Sim with PX4 through MAVLink; GRADE~\cite{grade2023generatin
 shows the gain that animated pedestrians in Isaac Sim bring to human detectors.
 
 \textbf{Positioning.} Table~\ref{tab:comparativa} summarizes the closest
-systems; none is reported to combine four elements in one
-system evaluated in closed loop: a tool-calling agent over PX4 and ROS~2; a cascade of a YOLO
-detector followed by a frame-level VLM verdict against the operator's
-description; deterministic action-level guards; and a victim-search task among
-moving pedestrians. PEACE has the agent and the guards but reports preliminary
+systems. MissionAgent pairs a tool-calling agent over PX4 and ROS~2 and
+deterministic action-level guards with a cascade of a YOLO detector followed by a
+frame-level VLM verdict against the operator's description, on a victim-search
+task among moving pedestrians. PEACE has the agent and the guards but reports preliminary
 qualitative results; Patrol Agent has the cascade but no accessible numbers;
 WareFly-VLA has the task and the simulator but evaluates in open loop; OnFly has
 stronger guards and memory but no detector and no tools. The hybrid cascade
@@ -104,8 +103,8 @@ per-instance success criterion that scores the right person.
   $^{c}$Navigation to people and pedestrian following, not victim search.
   $^{d}$Closed loop proposed; published evaluation is open loop.
   $^{e}$Tool results feed the next VLM call; replanning was not exercised
-  (Section~\ref{sec:discussion}). $^{f}$48 pilot plus 48 pre-registered
-  missions.}
+  (Section~\ref{sec:discussion}). $^{f}$48 pilot, 48 pre-registered, and 12
+  Amendment~2 missions.}
   \label{tab:comparativa}
   \centering
   \scriptsize
@@ -121,11 +120,11 @@ per-instance success criterion that scores the right person.
     Patrol Agent~\cite{patrol2024agent} & UAV, ? & $\circ$ & \checkmark & ? & ? & $\circ$ & ? & det$\rightarrow$VLM & ? \\
     See, Point, Fly~\cite{see2025point} & UAV, sim+real & \checkmark & \checkmark & -- & -- & $\circ$ & $\circ$ & VLM & 170 trials \\
     SimpleUAV~\cite{simple2026yet} & UAV, sim & \checkmark & \checkmark & $\circ$ & $\circ$ & $\circ$ & $\circ$ & VLM+depth & benchmarks \\
-    CloudTrack~\cite{blei2025cloudtrack} & UAV SAR, real & \checkmark & $\circ$ & -- & -- & \checkmark & -- & det$\rightarrow$VLM & qualitative \\
+    CloudTrack~\cite{blei2025cloudtrack} & UAV SAR, real & \checkmark & $\circ$ & -- & -- & \checkmark & -- & det$\rightarrow$VLM & SARD, VOT22, real \\
     OnFly~\cite{onfly2026onboard} & UAV, sim+real (PX4) & \checkmark & \checkmark & -- & \checkmark & $\circ^{c}$ & geometric & VLM+depth & 150 tasks $\times$ 3 \\
     WareFly-VLA~\cite{warefly2026vla} & UAV, Isaac Sim & \checkmark & $\circ^{d}$ & -- & -- & \checkmark & -- & VLA & 507 episodes \\
     OT-SAR~\cite{evidence2026fusion} & UAV SAR, ? & -- & $\circ$ & -- & $\circ$ & \checkmark & gates & det & Monte Carlo \\
-    \textbf{MissionAgent (ours)} & UAV, Isaac Sim (PX4, ROS~2) & \checkmark & $\circ^{e}$ & \checkmark & $\circ$ & \checkmark & clamp + abort & det$\rightarrow$VLM & 48 + 48 sim.$^{f}$ \\
+    \textbf{MissionAgent (ours)} & UAV, Isaac Sim (PX4, ROS~2) & \checkmark & $\circ^{e}$ & \checkmark & $\circ$ & \checkmark & clamp + abort & det$\rightarrow$VLM & 48+48+12 sim.$^{f}$ \\
     \bottomrule
   \end{tabular}
 \end{table*}

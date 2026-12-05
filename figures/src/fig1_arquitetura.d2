@@ -1,9 +1,10 @@
 # layout: dagre
 # largura: coluna
 # Fig. 1 — arquitetura do MissionAgent, versao de coluna (3,5 in). Grade 3x2, celulas preenchidas COLUNA a COLUNA:
-#   linha 1:  operador        VLM + memoria   tools
-#   linha 2:  camera + YOLO   MAVROS/PX4      guardas (bloco unico, em serie)
-# Fluxo: operador -> VLM <-> tools -> guardas -> MAVROS/PX4 -> camera -> YOLO -> VLM.
+#   linha 1:  operador        VLM + memoria   tools (movimento + YOLO em CPU)
+#   linha 2:  (vazio)         guardas por tool   MAVROS/PX4 + Isaac Sim
+# Fluxo: operador -> VLM <-> tools -> guardas -> MAVROS/PX4+Isaac; quadros da camera: Isaac -> tools
+# (o YOLO roda nas tools, em CPU, nao dentro do simulador).
 grid-columns: 3
 grid-rows: 2
 horizontal-gap: 44
@@ -19,17 +20,16 @@ classes: {
 }
 
 operator: "Operator\ntask" { class: tool }
-sense: "Isaac Sim\ncamera, YOLO" { class: ext }
+b1: "" { style: { opacity: 0; stroke-width: 0 } }
 
 vlm: "MissionAgent\nVLM + memory" { class: agent }
-px4: "MAVROS /\nPX4" { class: ext }
+guards: "Per-tool guards\naltitude, radius\nMAVROS link\nOFFBOARD, armed" { class: guard }
 
-tools: "Deterministic\ntools" { class: tool }
-guards: "Serial guards\n1 altitude, radius\n2 MAVROS link\n3 OFFBOARD, armed" { class: guard }
+tools: "Deterministic\ntools\nmotion, YOLO" { class: tool }
+world: "MAVROS / PX4\nIsaac Sim\nworld, RGB camera" { class: ext }
 
 operator -> vlm { class: flow }
 vlm <-> tools { class: flow }
 tools -> guards { class: flow }
-guards -> px4 { class: flow }
-px4 -> sense { class: flow }
-sense -> vlm { class: feedback }
+guards -> world { class: flow }
+world -> tools { class: feedback }

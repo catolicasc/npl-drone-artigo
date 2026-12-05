@@ -32,30 +32,34 @@ waiting for the veto, but those means cover 4 and 12 missions and carry the
 selection of who succeeded. (ii) With 12/12 (95\% CI [76, 100]), the study
 supports Hybrid being better than the alternatives here, not an error rate near
 zero. (iii) The 26 missions excluded for infrastructure were re-executed on the
-same seed and condition, later and possibly under a different service state, and
-such failures are not confined to the VLM service: the 5\,min wait for disarm
-(\mbox{\texttt{armed: false}}) expired before the YOLO-only missions of seeds 5
-and 6, with no VLM involved in the wait; since Amendment~2 the campaign driver
-also aborts instead of flying on (\texttt{protocolo.md}, Section~8). Seed 5
-(\texttt{run\_018\_5}) is invalid and was re-executed. Seed 6
-(\texttt{run\_023\_6}) is one of the 48 valid missions and one of the four
-YOLO-only successes: the aircraft was on the ground at the first sample
-($z=-0.022$\,m, no setpoint refused or clamped), so what did not clear was the
-armed flag, not the aircraft. (iv) The evidence is one
+same seed and condition, possibly under a different service state. The only two
+5\,min waits for disarm (\mbox{\texttt{armed: false}}) that expired, before the
+YOLO-only missions of seeds 5 and 6, each followed a mission cut short by an
+HTTP~429 from the VLM service (\texttt{run\_017\_5}; \texttt{run\_022\_6}, ended
+in the air at $z=1.61$\,m, before Erratum~6); since Amendment~2 the driver aborts
+instead of flying on (\texttt{protocolo.md}, Section~8). Seed 5
+(\texttt{run\_018\_5}) is invalid and was re-executed; seed 6
+(\texttt{run\_023\_6}) is valid and one of the four YOLO-only successes (on the
+ground at the first sample, $z=-0.022$\,m, 0.63\,m from the origin, no setpoint
+refused or clamped), and excluding it leaves H2 at $p=0.0039$. A shared boot has
+no pose reset: YOLO-only on seed 12 (\texttt{run\_074\_12}, valid) began 5.0\,m
+from the origin, after VLM-only flew a 5\,m \tool{goto\_relative}
+(\texttt{run\_073\_12}), the only agent mission that moved after takeoff; the
+other 59 valid missions began within 1\,m. (iv) The evidence is one
 simulated scenario, 12 seeds, and one hosted, non-deterministic VLM; the
 detector was trained and evaluated in the same simulator. All 12 Hybrid
 missions used the same five tool calls, so adaptive
 replanning was not exercised, and guard effectiveness, GPU load, and obstacle
 distance were not measured. Real flight is outside this study. (v) A geometric
-rule on the box is the cheap baseline we did not run. Width/height separated the 36 boxes confirmed by Hybrid, YOLO-only, and the
-first-hit fixed sweep (12 each; pedestrians 0.06 to 1.35, victims 2.99 to 4.88,
-gap 1.64), but only confirmed boxes enter that sample. The 189 boxes of a second
-sample come only from the Amendment~2 sweep, which records every confirmation over
-the whole grid, matched at IoU $\ge 0.5$ as in the protocol: pedestrians reach
-1.26 and victims start at 1.48. The samples are disjoint, so their pedestrian
-maxima (1.35 and 1.26) need not agree; in the larger one the gap falls to 0.22,
-and a threshold of 2 would label victims between 1.48 and 2.00 as pedestrians.
-This does not contradict the pre-campaign rejection of the
+rule on the box is the cheap baseline we did not run. Width/height separated the
+36 boxes confirmed by Hybrid, YOLO-only, and the first-hit fixed sweep (12 each;
+pedestrians 0.06 to 1.35, victims 2.99 to 4.88, gap 1.64), but only confirmed
+boxes enter that sample. A second, disjoint sample comes from the Amendment~2
+sweep, which records every confirmation: 189 of its 194 boxes match an instance
+at IoU $\ge 0.5$, with pedestrians up to 1.26 and victims from 1.48. There the
+gap falls from 1.64 to 0.22, leaving a threshold less room across altitudes and
+viewpoints, yet a cut between 1.35 and 1.48 separates all 225 boxes. This does
+not contradict the pre-campaign rejection of the
 geometric posture rule (Section~\ref{subsec:protocol}): on 651 smoke-test boxes
 the rule failed by \emph{abstention} (``unknown'' for 45\% of victim boxes;
 recall 55.3\% on lying people), with 1 class swap in 651. These data do not rule

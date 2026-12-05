@@ -14,16 +14,18 @@ Paths are relative to the project repositories
 Campaign \texttt{c02\_deslizamento} uses seeds 1--12 and four conditions per
 seed (\texttt{hibrido}, \texttt{yolo\_only}, \texttt{vlm\_only},
 \texttt{varredura\_fixa}), run in the order given by
-\texttt{random.Random(seed).shuffle} in the campaign driver; one simulator boot
-serves the four conditions of a seed, with a new boot for any re-execution.
-On every boot the victim and pedestrian seeds equal the campaign
+\texttt{random.Random(seed).shuffle} in the campaign driver. A simulator boot
+nominally serves a seed, with a new boot per re-execution: only seeds 1--3 (3 of
+12) had all four original conditions on one boot, and Amendment~2 ran on its own
+boot per seed. On every boot the victim and pedestrian seeds equal the campaign
 seed and the scenario profile is \texttt{c02} (five victims 18--35\,m from
 takeoff, 40\,m flight radius). The
 protocol (\texttt{runs/c02\_deslizamento/protocolo.md}) was frozen at tracking
-commit \texttt{e7515c6}; the final campaign data are at commit
-\texttt{db2b912}. The aggregated results (\texttt{resumo.csv}, \texttt{runs.csv},
-\texttt{vlm.csv}, \texttt{plano\_c02.csv}, \texttt{tabela.tex}, and the figures)
-come from the pre-registered analysis plan over that commit and are in
+commit \texttt{e7515c6}; the data before Amendment~2 end at commit
+\texttt{db2b912} and the final campaign data are at \texttt{e1f8f3f}. The
+aggregated results (\texttt{resumo.csv}, \texttt{runs.csv}, \texttt{vlm.csv},
+\texttt{plano\_c02.csv}, \texttt{reescoragem\_y.csv}, \texttt{tabela.tex}, and
+the figures) come from the pre-registered analysis plan over the final commit and are in
 \texttt{results/c02\_deslizamento/}; the pilot data are in
 \texttt{results/c01\_deslizamento/}.
 
@@ -86,18 +88,21 @@ Table~\ref{tab:errata} gives the errata.
     E6 & Pool exhaustion by HTTP~429 is an infrastructure failure: mission invalid and re-executed; 23 missions reclassified by reconstruction (not by hand); the driver stops after two consecutive infrastructure failures. & 23 invalid \\
     E7 & \texttt{LVLM\_EXTRA\_BODY} cannot change the model sent; validator rejects a fallback model without a declared backend switch and checks the VLM in the three agent conditions (YOLO-only included). & none \\
     A1 & Fallback \texttt{gpt-5-mini} $\to$ \texttt{glm-4.6v} (effective 2026-12-04T09:29-03:00), after OpenAI billing errors. Fallback missions would be analyzed apart. & none used \\
-    A2 & Fixed sweep stops at the first detection $\to$ traverses the whole grid and records every confirmation (effective 2026-12-05T00:00-03:00). Pre-registered as H3e2 in its own family ($k=1$), declared before any mission ran under it; H1a--H3 and the $k=4$ Holm are unchanged, and the 12 pre-amendment missions keep their numbers in a separate arm. & 12 new missions \\
+    A2 & Fixed sweep stops at the first detection (a rule in the script, absent from the frozen protocol) $\to$ traverses the whole grid and records every confirmation (effective 2026-12-05T00:00-03:00). Pre-registered as H3e2 in its own family ($k=1$), declared before any mission ran under it; H1a--H3 and the $k=4$ Holm are unchanged, and the 12 pre-amendment missions keep their numbers in a separate arm. & 12 new missions \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-The 48 valid manifests predate E7 and carry no \texttt{model\_corpo} or
+The 48 pre-Amendment-2 valid manifests predate E7 and carry no \texttt{model\_corpo} or
 \texttt{corpo\_sha256} field; that no extra JSON body changed the model rests on
 inspection of the environment, not on the manifest.
 \texttt{vlm.modelos\_usados} is \texttt{gemini-2.5-flash} in all 36 agent
-missions, \texttt{backend\_trocado} is false in all 48, and the validator output
-is identical byte for byte before and after E7 (74 manifests read, 48 valid, 26
-invalid by infrastructure, no validation problem reported).
+missions, \texttt{backend\_trocado} is false in all 60 valid missions, and the
+validator output over the 74 manifests that existed at E7 is identical byte for
+byte before and after it. Over the final 86 manifests it reads 60 valid and 26
+invalid by infrastructure, with no validation problem reported. The
+legacy \texttt{resumo\_agente} of the 12 first-hit sweep manifests credits the
+posture to width/height; the sweep ran under ``any person'', and no score uses it.
 
 \subsection{Excluded missions}
 
