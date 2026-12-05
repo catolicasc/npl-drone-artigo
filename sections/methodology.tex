@@ -54,9 +54,8 @@ both campaigns; a 15\,m radius in the pilot and 40\,m in the second campaign).
 \end{figure*}
 
 The system runs in NVIDIA Isaac Sim 6.2 (headless) with the Pegasus Simulator
-extension, PX4-Autopilot v1.14.4 in SITL mode, and MAVROS as the ROS~2 bridge
-over Fast DDS; autopilot and simulator run in lockstep, with rendering at
-30\,Hz and physics at 250\,Hz. A single Iris quadrotor spawns at the origin
+extension, PX4 in lockstep SITL, and MAVROS as the ROS~2 bridge (versions and
+rates in the Appendix). A single Iris quadrotor spawns at the origin
 with a forward-facing RGB-D camera tilted $25^{\circ}$ downward, which
 publishes a $960\times540$ RGB stream at 15\,Hz for the perception tools.
 Both campaigns use a procedurally generated $160\times120$\,m landslide
@@ -65,10 +64,9 @@ per mission across the clearing, road, and forest-edge zones. Only the lying vic
 pilot (\texttt{c01}) places four victims on the slope, mud fan, and southern
 clearing, with at least one within the 15\,m flight radius of takeoff in every
 seed. The second campaign (\texttt{c02}) places five victims in five zones
-18--35\,m from takeoff, none within 15\,m; pedestrian trajectories are recorded
-at 2\,Hz, and the Isaac instance annotator supplies, for each confirmed frame,
-the 2-D bounding box of every person synchronized with the image, together with
-the 6-DoF drone pose. A seed fixes the placement of both groups; pedestrian
+18--35\,m from takeoff, none within 15\,m. The Isaac instance annotator
+supplies, for each confirmed frame, the 2-D bounding box of every person
+synchronized with the image, together with the drone pose. A seed fixes the placement of both groups; pedestrian
 motion is not matched across conditions.
 
 \subsection{Experimental protocol}
@@ -97,12 +95,11 @@ complete perception strategies and do not isolate the box source.
 
 The pilot detector is YOLOv8n at 640\,px. For \texttt{c02} the detector is a
 YOLOv8s fine-tuned on one class, \texttt{person}, at 960\,px with confidence
-0.5, NMS at intersection over union (IoU) 0.7, no tiling, on CPU (weights sha256 prefix \texttt{2331d7a2},
-recorded in full per mission). Its training data are simulator frames from seeds
-101--110 and the public HERIDAL set~\cite{bozic2019heridal} (330 images); the
-campaign seeds are never
-in training. On held-out seeds 111--112 (578 lying-victim instances, IoU
-$\ge 0.5$) it recalls 91.5\% (Wilson interval [89.0, 93.5]) against 1.2\% for
+0.5 (remaining settings and the weights hash in the Appendix). Its training data
+are simulator frames from seeds 101--110 and the public HERIDAL
+set~\cite{bozic2019heridal} (330 images); the campaign seeds are never in
+training. On held-out seeds 111--112 (578 lying-victim instances,
+intersection over union, IoU, $\ge 0.5$) it recalls 91.5\% (Wilson interval [89.0, 93.5]) against 1.2\% for
 the pilot's YOLOv8n, with 0.019 false positives per frame. The evaluation is
 simulator-to-simulator, covers 10 distinct victims, and the resolution and
 threshold were chosen on it, so the recall is optimistic and does not transfer
@@ -112,8 +109,7 @@ The VLM is Gemini 2.5 Flash through a hosted API; the declared fallback
 used in the 48 valid missions of \texttt{c02}.
 
 Each campaign crosses the four conditions with 12 seeds (1--12), 48 missions;
-the seed shuffles the order of the conditions, and the four conditions of a seed
-share one simulator boot, with a new boot for any re-execution. Every mission has a deadline of 600 simulation seconds, a budget of 25
+the seed shuffles the order of the conditions. Every mission has a deadline of 600 simulation seconds, a budget of 25
 agent steps (at most 24 scripted points for the sweep), and the safety limits
 above. A mission is invalid only for a logged infrastructure failure
 (simulator, autopilot, MAVROS, or VLM service unavailable); the same
@@ -121,9 +117,9 @@ seed--condition pair is then re-executed. The pilot replaced two missions this
 way and \texttt{c02} 26, which Section~\ref{sec:results} and
 the Appendix list. The \texttt{c02} protocol, hypotheses, success criterion, and
 environment were frozen before its first mission. Seven dated errata and two
-amendments followed (Appendix): the analysis rule (tests, two families, Holm
-with $k=4$) was fixed before seeds 2--12 ran, and none alters the success
-criterion. Amendment~2 adds one hypothesis in its own family ($k=1$) and leaves
+amendments followed (Appendix); none alters the success criterion, and the
+analysis rule (tests, two families, Holm with $k=4$) was fixed before seeds
+2--12 ran. Amendment~2 adds one hypothesis in its own family ($k=1$) and leaves
 H1--H3 untouched.
 
 \subsection{Success criteria and metrics}

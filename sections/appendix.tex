@@ -18,20 +18,20 @@ seed (\texttt{hibrido}, \texttt{yolo\_only}, \texttt{vlm\_only},
 serves the four conditions of a seed, with a new boot for any re-execution.
 On every boot the victim and pedestrian seeds equal the campaign
 seed and the scenario profile is \texttt{c02} (five victims 18--35\,m from
-takeoff, 40\,m flight radius). The task text is identical in all conditions. The
+takeoff, 40\,m flight radius). The
 protocol (\texttt{runs/c02\_deslizamento/protocolo.md}) was frozen at tracking
 commit \texttt{e7515c6}; the final campaign data are at commit
 \texttt{db2b912}. The aggregated results (\texttt{resumo.csv}, \texttt{runs.csv},
 \texttt{vlm.csv}, \texttt{plano\_c02.csv}, \texttt{tabela.tex}, and the figures)
-were produced by the pre-registered analysis plan over that commit and are in
-\texttt{results/c02\_deslizamento/}. The pilot data are in
+come from the pre-registered analysis plan over that commit and are in
+\texttt{results/c02\_deslizamento/}; the pilot data are in
 \texttt{results/c01\_deslizamento/}.
 
 \emph{Software and hardware.} Isaac Sim 6.2.0 headless with Pegasus (PR\,\#144,
 branch \texttt{isaac6}) and a fast-step patch, render 30\,Hz and physics
 250\,Hz, on an RTX\,5090 under Windows 11; PX4 v1.14.4 in lockstep SITL with
 MAVROS 2.14.0 on ROS~2 Jazzy, WSL Ubuntu 24.04; camera $960\times540$ RGB at
-15\,Hz, pitch $25^{\circ}$. Detector: YOLOv8s fine-tune, one class,
+15\,Hz, pitch $25^{\circ}$; pedestrian trajectories recorded at 2\,Hz. Detector: YOLOv8s fine-tune, one class,
 \texttt{imgsz} 960, conf 0.5, NMS IoU 0.7, no tiling, CPU, Ultralytics 8.4.224
 and PyTorch 2.15.0, weights sha256 \texttt{2331d7a25b6ec377\allowbreak
 e4ac014110a3bdd0\allowbreak 0bae91a307af19a5\allowbreak 56cfd20eaf1f0a5b},
@@ -49,20 +49,18 @@ simulation seconds, 25 agent steps, altitude 0.5--10\,m.
 {\raggedright
 From the tracking root, \texttt{bash runs/\allowbreak c02\_\allowbreak
 deslizamento/\allowbreak lancar.sh} runs the campaign driver
-(\texttt{--retomar} skips every valid seed--condition pair and repeats the
-invalid or missing ones). From the parent repository, \texttt{python -X utf8
-.zcode/\allowbreak skills/\allowbreak analise-\allowbreak
-resultados/\allowbreak scripts/\allowbreak agregar\_runs.py npl-\allowbreak
-drone-\allowbreak tracking/\allowbreak runs/\allowbreak c02\_\allowbreak
-deslizamento} is run twice: with \texttt{--validar --protocolo c02} to
-validate, then with \texttt{--protocolo c02 --saida
-npl-drone-artigo/\allowbreak results/\allowbreak c02\_deslizamento --latex
---csv --figuras} for the pre-registered analysis.\par}
-Rerunning the campaign does not reproduce the numbers
-exactly: the hosted VLM is not deterministic and the physics and rendering vary
-between executions. What is reproducible is the analysis of the recorded data.
-Environment precedence is driver export, then \texttt{ambiente.env}, then
-\texttt{.env}; keys live only in \texttt{.env}.
+(\texttt{--retomar} repeats the invalid or missing seed--condition pairs). From
+the parent repository, \texttt{python -X utf8 .zcode/\allowbreak
+skills/\allowbreak analise-\allowbreak resultados/\allowbreak
+scripts/\allowbreak agregar\_runs.py npl-\allowbreak drone-\allowbreak
+tracking/\allowbreak runs/\allowbreak c02\_\allowbreak deslizamento} runs twice:
+with \texttt{--validar --protocolo c02}, then with \texttt{--protocolo c02
+--saida npl-drone-artigo/\allowbreak results/\allowbreak c02\_deslizamento
+--latex --csv --figuras} for the pre-registered analysis.\par}
+Rerunning the campaign does not reproduce the numbers exactly: the hosted VLM is
+not deterministic and the physics and rendering vary between executions; what is
+reproducible is the analysis of the recorded data. Keys live only in
+\texttt{.env} (precedence in E2).
 
 \subsection{Errata and amendments}
 
@@ -76,7 +74,7 @@ Table~\ref{tab:errata} gives the errata.
   \centering
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
-  \begin{tabular}{p{0.07\columnwidth}p{0.55\columnwidth}p{0.28\columnwidth}}
+  \begin{tabular}{p{0.07\columnwidth}p{0.70\columnwidth}p{0.15\columnwidth}}
     \toprule
     Id & Change & Effect \\
     \midrule
@@ -94,12 +92,12 @@ Table~\ref{tab:errata} gives the errata.
 \end{table}
 
 The 48 valid manifests predate E7 and carry no \texttt{model\_corpo} or
-\texttt{corpo\_sha256} field. For them the evidence that no extra JSON body
-changed the model comes from inspection of the environment, not from the
-manifest; \texttt{vlm.modelos\_usados} is \texttt{gemini-2.5-flash} in all 36
-agent missions and \texttt{backend\_trocado} is false in all 48. The validator
-output is identical byte for byte before and after E7 (74 manifests read, 48
-valid, 26 invalid by infrastructure, no validation problem reported).
+\texttt{corpo\_sha256} field; that no extra JSON body changed the model rests on
+inspection of the environment, not on the manifest.
+\texttt{vlm.modelos\_usados} is \texttt{gemini-2.5-flash} in all 36 agent
+missions, \texttt{backend\_trocado} is false in all 48, and the validator output
+is identical byte for byte before and after E7 (74 manifests read, 48 valid, 26
+invalid by infrastructure, no validation problem reported).
 
 \subsection{Excluded missions}
 
@@ -107,7 +105,7 @@ A mission is invalid only for a logged infrastructure failure
 (\texttt{protocolo.md}, Section~4); abstentions and timeouts are results.
 Twenty-six missions were excluded and re-executed on the same seed and
 condition. Twenty-three failed with HTTP~429, the quota exhausted on the primary
-and fallback keys (\texttt{infra: vlm indisponivel (http\_429)}); by run
+and fallback keys; by run
 identifier (\texttt{run\_} prefix omitted) and condition (H: Hybrid, V:
 VLM-only, Y: YOLO-only) they are 016\_4~Y; 017\_5~H, 018\_5~Y, 020\_5~V; 022\_6~V, 024\_6~H; 026\_7~Y,
 027\_7~H, 028\_7~V; 029\_8~H, 030\_8~V; 032\_9~H, 033\_9~Y, 034\_9~V;

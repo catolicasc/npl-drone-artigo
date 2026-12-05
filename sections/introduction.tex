@@ -35,9 +35,9 @@ separated from platform-specific execution.
     \figorph{figures/fig1_arquitetura.pdf}{4.6cm}
     \caption{MissionAgent architecture. A tool-calling loop drives the VLM,
     which invokes deterministic tools over ROS~2/MAVROS; PX4 and Isaac Sim
-    provide the autopilot and the simulated world. Guards are per-tool preconditions on position
-    setpoints, not a check of every setpoint: altitude and radius on the position
-    tools, link on \tool{takeoff}, OFFBOARD and armed on \mbox{\tool{goto\_*}}.}
+    provide the autopilot and the simulated world. Guards are per-tool
+    preconditions on position setpoints, not a check of every setpoint
+    (Section~\ref{subsec:architecture}).}
     \label{fig:arquitetura}
 \end{figure}
 

@@ -97,9 +97,9 @@ MissionAgent: A Pre-Registered Comparison of Detector-to-VLM Confirmation for UA
 Vision-Language Models (VLMs) let operators state UAV missions in natural
 language, but how to turn an objective into executed perception remains open.
 This paper presents MissionAgent, an architecture in which a VLM
-selects and invokes robotic tools and keeps a short-term mission memory, with
-tool results returned to the VLM, while deterministic tools enforce altitude and radius
-limits. We measure it on victim search in a simulated landslide (NVIDIA Isaac
+selects and invokes robotic tools and keeps short-term mission memory, with
+tool results returned to it, while deterministic tools enforce altitude and radius
+limits. We measure it on victim search in a simulated landslide (Isaac
 Sim, ROS~2, PX4) with four perception conditions: Hybrid (YOLO detector with
 VLM confirmation), VLM-only, YOLO-only, and a fixed sweep. A 48-mission pilot
 scored by distance could not separate them (48 of 48), and re-scoring
