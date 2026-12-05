@@ -161,6 +161,8 @@ demonstrate non-inferiority); H1b, fewer vision calls for Hybrid than for VLM-on
 (exact one-sided Wilcoxon signed-rank); H2, fewer false positives for Hybrid than
 for YOLO-only (same test); and H3, higher SR for Hybrid than for the first-hit sweep
 (exact one-sided McNemar). H1 requires H1a and H1b; a hypothesis is
-supported only if all components have adjusted $p<0.05$. Seven
-secondary contrasts (S1--S7) are exploratory (raw $p$, no decision). H3e2 uses the same exact one-sided McNemar test as H3 ($\alpha=0.05$, at least six pairs). Difference intervals are descriptive 95\% bootstrap percentile
-intervals (2\,000 pair resamples).
+supported only if all its tests have adjusted $p<0.05$. H3e2 (Hybrid vs.~full-grid
+sweep) uses H3's exact one-sided McNemar test ($\alpha=0.05$,
+at least six pairs). Seven secondary contrasts (S1--S7) are exploratory
+(raw $p$, no decision). Difference intervals are descriptive 95\%
+percentile bootstrap (2\,000 pair resamples).
