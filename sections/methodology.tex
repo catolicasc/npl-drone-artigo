@@ -106,11 +106,12 @@ The VLM is Gemini 2.5 Flash through a hosted API; the declared fallback
 (\texttt{glm-4.6v} from Amendment~1; \texttt{gpt-5-mini} before it) was never
 used in the 48 valid missions of the pre-registered design.
 
-% #133 (nao corrigido; reportado ao pesquisador): na c02 so as seeds 1--3 compartilharam um unico
-% boot nas 48 missoes validas (n. de gt_session_id por seed: 1,1,1,2,2,2,2,2,2,3,2,2); MF-5 do Antigravity.
 Each campaign crosses the four conditions with 12 seeds (1--12), 48 missions (60 in \texttt{c02}, with the full-grid sweep of Amendment~2);
-the seed shuffles the order of the conditions and a seed shares one simulator
-boot. Every mission has a deadline of 600 simulation seconds, a budget of 25
+the seed shuffles the order of the conditions. Each seed was served by two to
+four simulator boots (re-executions and the Amendment~2 arm added boots; the
+session of each run is in its \texttt{ground\_truth.json}). Between missions the
+driver waits up to 5\,min for the autopilot to report disarmed; twice the wait expired
+and the next mission ran anyway (driver log). Every mission has a deadline of 600 simulation seconds, a budget of 25
 agent steps (at most 24 scripted points for the sweep), and the safety limits
 above. A mission is invalid only for a logged infrastructure failure
 (simulator, autopilot, MAVROS, or VLM service unavailable) and is then

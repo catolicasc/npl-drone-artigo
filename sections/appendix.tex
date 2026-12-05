@@ -10,12 +10,11 @@ results).
 
 \subsection{Seeds, design, and data}
 
-% #133 (nao corrigido; reportado): "one simulator boot serves a seed" so vale para as seeds 1--3 (ver methodology.tex).
 Campaign \texttt{c02\_deslizamento} uses seeds 1--12 and four conditions per
 seed (\texttt{hibrido}, \texttt{yolo\_only}, \texttt{vlm\_only},
 \texttt{varredura\_fixa}), run in the order given by
-\texttt{random.Random(seed).shuffle} in the campaign driver; one simulator boot
-serves a seed. On every boot the victim and pedestrian seeds equal the campaign
+\texttt{random.Random(seed).shuffle} in the campaign driver; each seed was served by
+two to four simulator boots. On every boot the victim and pedestrian seeds equal the campaign
 seed and the scenario profile is \texttt{c02} (five victims 18--35\,m from
 takeoff, 40\,m flight radius). The task text is identical in all conditions. The
 protocol (\texttt{runs/c02\_deslizamento/protocolo.md}) was frozen at tracking

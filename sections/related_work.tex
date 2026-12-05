@@ -27,9 +27,9 @@ detector fires, but reports no platform, numbers, or safety mechanism.
 literature fixes the detector but not the agent: the SARD
 dataset~\cite{automatic2021person} documents the failure modes that motivate a
 second opinion (dark vegetation, shadows, overlapping bodies), and
-OT-SAR~\cite{evidence2026fusion}, the only such stack we found with
-deterministic safety gates and an evaluated reduction in false positives
-(41.3\%, through detection fusion rather than a VLM), has no language interface.
+OT-SAR~\cite{evidence2026fusion} pairs deterministic safety gates with an
+evaluated reduction in false positives (41.3\%, through detection fusion rather
+than a VLM), but offers no language interface.
 Cascading a fast detector with a VLM verifier is documented outside robotics: in
 endoscopy it raises mean recall by 19.1 percentage points with precision
 changing by $-0.7$ to $+1.7$ points~\cite{adaptive2025detector}, and in
@@ -47,8 +47,8 @@ automaton (100\% safety on a Spot robot where language constraints alone reach
 couples Isaac Sim with PX4.
 
 \textbf{Positioning.} Table~\ref{tab:comparativa} summarizes the closest
-systems. No work we found combines four elements in one system evaluated in
-closed loop: a tool-calling agent over PX4 and ROS~2; a YOLO detector followed by
+systems. None of them is reported to combine four elements in one system
+evaluated in closed loop: a tool-calling agent over PX4 and ROS~2; a YOLO detector followed by
 a frame-level VLM verdict against the operator's description; deterministic
 action-level guards; and a person-search task among moving pedestrians. The
 cascade itself is not new; ours is a pre-registered measurement, under a
