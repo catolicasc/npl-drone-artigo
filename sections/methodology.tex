@@ -106,11 +106,11 @@ The VLM is Gemini 2.5 Flash through a hosted API; the declared fallback
 (\texttt{glm-4.6v} from Amendment~1; \texttt{gpt-5-mini} before it) was never
 used in the 48 valid missions of the pre-registered design.
 
-Each campaign crosses the four conditions with 12 seeds (1--12), 48 missions (60 in \texttt{c02}, with the full-grid sweep of Amendment~2);
+Each campaign crosses the four conditions with 12 seeds (1--12), 48 missions (60 in \texttt{c02}, adding the full-grid sweep of Amendment~2);
 the seed shuffles the order of the conditions. Each seed was served by two to
-four simulator boots (re-executions and the Amendment~2 arm added boots; the
-session of each run is in its \texttt{ground\_truth.json}). Between missions the
-driver waits up to 5\,min for the autopilot to report disarmed; twice the wait expired
+four simulator boots (re-executions and the full-grid arm added boots; each run's
+session is in its \texttt{ground\_truth.json}). Between missions the
+driver waits up to 5\,min for the autopilot to report disarmed; the wait expired twice,
 and the next mission ran anyway (driver log). Every mission has a deadline of 600 simulation seconds, a budget of 25
 agent steps (at most 24 scripted points for the sweep), and the safety limits
 above. A mission is invalid only for a logged infrastructure failure
@@ -118,9 +118,9 @@ above. A mission is invalid only for a logged infrastructure failure
 re-executed on the same seed and condition: two missions in the pilot, 26 in
 \texttt{c02} (Appendix). The \texttt{c02} protocol, hypotheses, success criterion, and
 environment were frozen before its first mission. Seven dated errata and two
-amendments followed (Appendix): the analysis rule (tests, two families, Holm with
-$k=4$) was fixed before seeds 2--12 ran, and none alters the pre-registered hypotheses or the
-success criterion (Amendment~2 adds one contrast).
+amendments followed (Appendix), and none changes a pre-registered hypothesis or the
+success criterion; Amendment~2 only adds one contrast. The analysis rule (tests, two
+families, Holm with $k=4$) was fixed before seeds 2--12 ran.
 
 \emph{Amendment~2 (the full-grid sweep).} The 12 first-hit sweep missions each
 stopped at the first confirmation, at the first height (3\,m); all 12 confirmed
@@ -130,7 +130,7 @@ described the sweep only as a fixed grid of 24 points at three heights. On
 2026-12-04 we declared Amendment~2, effective for missions started
 from 2026-12-05 00:00 ($-03$:00): the sweep runs the full grid and registers
 every confirmation, with the same success criterion, the same detector, and the
-same 600\,s ceiling. The 12 first-hit missions stay valid as their own arm. The
+same 600\,s deadline. The 12 first-hit missions stay valid as their own arm. The
 12 full-grid missions (seeds 1--12) were run afterwards, each on its own
 simulator boot, not interleaved with the other conditions.
 

@@ -11,19 +11,19 @@ results).
 \subsection{Seeds, design, and data}
 
 Campaign \texttt{c02\_deslizamento} uses seeds 1--12 and four conditions per
-seed (\texttt{hibrido}, \texttt{yolo\_only}, \texttt{vlm\_only},
+seed (\texttt{hibrido}, \texttt{vlm\_only}, \texttt{yolo\_only},
 \texttt{varredura\_fixa}), run in the order given by
-\texttt{random.Random(seed).shuffle} in the campaign driver; each seed was served by
-two to four simulator boots. On every boot the victim and pedestrian seeds equal the campaign
+\texttt{random.Random(seed).shuffle} in the campaign driver. Each seed was served by
+two to four simulator boots; on every boot the victim and pedestrian seeds equal the campaign
 seed and the scenario profile is \texttt{c02} (five victims 18--35\,m from
 takeoff, 40\,m flight radius). The task text is identical in all conditions. The
 protocol (\texttt{runs/c02\_deslizamento/protocolo.md}) was frozen at tracking
-commit \texttt{e7515c6}; the final campaign data, including the 12 full-grid
+commit \texttt{e7515c6}; the campaign data, including the 12 full-grid
 missions of Amendment~2 (\texttt{varredura\_fixa[emenda2]} in the files), are at
-commit \texttt{e1f8f3f}. The aggregated results (\texttt{resumo.csv},
+tracking commit \texttt{e1f8f3f}. The aggregated results (\texttt{resumo.csv},
 \texttt{runs.csv}, \texttt{vlm.csv}, \texttt{plano\_c02.csv},
 \texttt{reescoragem\_y.csv}, \texttt{tabela.tex}, and the figures) were produced
-by the pre-registered analysis plan over that commit and are in
+by the pre-registered analysis plan from that commit and are in
 \texttt{results/c02\_deslizamento/}; the pilot data are in
 \texttt{results/c01\_deslizamento/}. Counts that no aggregated file holds
 (confirmations by class, false positives before the first true one,
@@ -82,7 +82,7 @@ missions and \texttt{backend\_trocado} is false in all 48.
 
 The grid fits the budget by a wide margin: the 12 full-grid missions visited
 24 of 24 points, and the longest took 55.71\,s of simulation against the
-600\,s ceiling (mean $52.9\pm1.1$\,s;
+600\,s deadline (mean $52.9\pm1.1$\,s;
 \texttt{grade\_pontos\_percorridos} in \texttt{resumo.csv}). The fallback of
 the class criterion by projection was never triggered in \texttt{c02}: all 46
 confirmations of the 48 design missions and all 194 of the full-grid sweep were

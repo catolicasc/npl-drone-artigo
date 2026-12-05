@@ -90,21 +90,21 @@ natural-language missions, but context-aware execution remains open.
 MissionAgent is an agent in which a VLM selects robotic tools and keeps a
 short-term mission memory, while deterministic tools enforce altitude and radius
 limits. We ask what its VLM confirmation step adds to a search that already
-finds the victims. In a simulated landslide (Isaac Sim, ROS~2, PX4), 12 seeds
-were run under five conditions: Hybrid (a YOLO detector, with the VLM choosing
-among numbered boxes), VLM-only, YOLO-only, and a fixed sweep with the same
-detector that either stops at its first confirmation or covers the full grid
-(Amendment~2). The campaign was pre-registered and scored per victim instance.
-Hybrid succeeded in 12/12 (95\% CI [76, 100]) against 4/12 for YOLO-only, 3/12
-for VLM-only, and 0/12 for the first-hit sweep (pre-registered H3 supported),
-but that sweep stopped on a pedestrian at its first hit, a rule absent from the
-frozen protocol. The full-grid sweep (H3e2, declared before its data existed)
-also succeeded in 12/12 (not demonstrated, $p=1.0000$). They differ in
-precision: no false positives in 12 Hybrid missions against 11.0 per mission for
-the sweep. VLM-only located a real victim in all 10 confirmations but wrote a
-wrong vertical coordinate in six of its seven false ones; Hybrid avoids this:
-the VLM picks a numbered box and never writes coordinates. The evidence is one
-simulated scene and one hosted VLM.
+finds the victims. In a simulated landslide (Isaac Sim, ROS~2, PX4), five
+conditions were compared on 12 seeds: Hybrid (a YOLO detector, with the VLM
+choosing among numbered boxes), VLM-only, YOLO-only, and a fixed sweep with the
+same detector that either stops at its first confirmation (first-hit) or covers
+the full grid. The campaign was pre-registered and scored per victim instance.
+Hybrid succeeded in 12/12 missions (95\% CI [76, 100]) against 4/12 for
+YOLO-only, 3/12 for VLM-only, and 0/12 for the first-hit sweep (hypothesis H3
+supported), but that sweep stopped on a pedestrian at its first hit, a rule
+absent from the frozen protocol. The full-grid sweep also succeeded in 12/12
+(H3e2, declared before its data existed: not demonstrated, $p=1.0000$), but
+differs in precision: 11.0 false positives per mission against none in 12 Hybrid
+missions. VLM-only located a real victim in all 10 confirmations but wrote a
+wrong vertical coordinate in six of its seven failures; Hybrid avoids this
+because the VLM picks a numbered box and never writes coordinates. The evidence
+is one simulated scene and one hosted VLM.
 
 \end{abstract}
 
