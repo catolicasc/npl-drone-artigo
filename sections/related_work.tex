@@ -30,7 +30,7 @@ over an explicit tool interface: Agentic UAVs~\cite{agentic2025uavs} describes
 tool-calling GPT-4 over ROS~2 and PX4 with a YOLO11 detector but evaluates scene
 classification, not executed missions; PEACE~\cite{peace2026planner} binds tools
 to MAVLink and clamps altitude and geofence independently of the LLM, but plans
-in a single pass and reports no success, latency, or safety metric; and Patrol
+in a single pass; and Patrol
 Agent~\cite{patrol2024agent} triggers an on-board VLM only when a coarse
 detector fires, but reports no platform, numbers, or safety mechanism.
 
@@ -55,7 +55,7 @@ Safety Chip~\cite{plug2023safety} checks each proposed action against an LTL
 automaton (100\% safety on a Spot robot where language constraints alone reach
 34\%). Text-level monitors are not enough: on a VLA policy, up to 95\% of
 implied-harm instructions executed without an alert~\cite{what2026guard}, an
-argument for a guard on the action, as our per-tool preconditions are. We build on the Pegasus
+argument for guarding the action itself, as our per-tool preconditions do. We build on the Pegasus
 Simulator~\cite{pegasus2023simulator}, which couples Isaac Sim with PX4.
 
 \textbf{Positioning.} Table~\ref{tab:comparativa} summarizes the closest
@@ -98,7 +98,7 @@ scored per victim instance.
     See, Point, Fly~\cite{see2025point} & UAV, sim+real & \checkmark & \checkmark & -- & -- & $\circ$ & $\circ$ & VLM & 170 trials \\
     OnFly~\cite{onfly2026onboard} & UAV, sim+real (PX4) & \checkmark & \checkmark & -- & \checkmark & $\circ^{c}$ & geometric & VLM+depth & 150 tasks $\times$ 3 \\
     WareFly-VLA~\cite{warefly2026vla} & UAV, Isaac Sim & \checkmark & $\circ^{d}$ & -- & -- & \checkmark & -- & VLA & 507 episodes \\
-    OT-SAR~\cite{evidence2026fusion} & UAV SAR, ? & -- & $\circ$ & -- & $\circ$ & \checkmark & gates & det & Monte Carlo \\
+    OT-SAR~\cite{evidence2026fusion} & UAV, ? & -- & $\circ$ & -- & $\circ$ & \checkmark & gates & det & Monte Carlo \\
     \textbf{MissionAgent (ours)} & UAV, Isaac Sim (PX4, ROS~2) & \checkmark & $\circ^{e}$ & \checkmark & $\circ$ & \checkmark & clamp + abort & det$\rightarrow$VLM & 108 sim. missions$^{f}$ \\
     \bottomrule
   \end{tabular}
