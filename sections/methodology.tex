@@ -99,7 +99,7 @@ YOLOv8s fine-tuned on one class, \texttt{person}, at 960\,px with confidence
 are simulator frames from seeds 101--110 and the public HERIDAL
 set~\cite{bozic2019heridal} (330 images); the campaign seeds are never in
 training. On held-out seeds 111--112 (578 lying-victim instances,
-intersection over union, IoU, $\ge 0.5$) it recalls 91.5\% (Wilson interval [89.0, 93.5]) against 1.2\% for
+matched at intersection over union (IoU) $\ge 0.5$) it recalls 91.5\% (Wilson interval [89.0, 93.5]) against 1.2\% for
 the pilot's YOLOv8n, with 0.019 false positives per frame. The evaluation is
 simulator-to-simulator, covers 10 distinct victims, and the resolution and
 threshold were chosen on it, so the recall is optimistic and does not transfer

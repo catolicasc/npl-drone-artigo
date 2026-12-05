@@ -31,9 +31,9 @@ faster than Hybrid (19.6\,s against 25.9\,s) because it confirms without
 waiting for the veto, but those means cover 4 and 12 missions and carry the
 selection of who succeeded. (ii) With 12/12 (95\% CI [76, 100]), the study
 supports Hybrid being better than the alternatives here, not an error rate near
-zero. (iii) Infrastructure failures are not exclusive to the VLM conditions,
-and the 26 excluded missions were re-executed on the same seed and condition,
-later and possibly under a different service state. The 5\,min wait for disarm
+zero. (iii) The 26 missions excluded for infrastructure were re-executed on the
+same seed and condition, later and possibly under a different service state, and
+such failures are not confined to the VLM service: the 5\,min wait for disarm
 (\mbox{\texttt{armed: false}}) expired before the YOLO-only missions of seeds 5
 and 6, with no VLM involved in the wait; since Amendment~2 the campaign driver
 also aborts instead of flying on (\texttt{protocolo.md}, Section~8). Seed 5
@@ -53,7 +53,7 @@ gap 1.64), but only confirmed boxes enter that sample. The 189 boxes of a second
 sample come only from the Amendment~2 sweep, which records every confirmation over
 the whole grid, matched at IoU $\ge 0.5$ as in the protocol: pedestrians reach
 1.26 and victims start at 1.48. The samples are disjoint, so their pedestrian
-maxima (1.35 and 1.26) need not nest; in the larger one the gap falls to 0.22,
+maxima (1.35 and 1.26) need not agree; in the larger one the gap falls to 0.22,
 and a threshold of 2 would label victims between 1.48 and 2.00 as pedestrians.
 This does not contradict the pre-campaign rejection of the
 geometric posture rule (Section~\ref{subsec:protocol}): on 651 smoke-test boxes
