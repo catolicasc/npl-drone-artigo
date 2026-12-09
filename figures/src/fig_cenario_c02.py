@@ -8,11 +8,10 @@ Escreve figures/fig_cenario_c02.pdf (vetor, imagens embutidas) e .png.
 
 Paineis:
   (a) terreno inteiro, 160 m x 120 m (render do Blender do mesmo USD)
-  (b) a cicatriz do deslizamento vista de 10 m (Isaac Sim)
-  (c) vista da camera embarcada a 6 m, com entulho e um pedestre
+  (b) drone Iris com a camera RealSense D455
+  (c) quadro da camera com a confirmacao da missao hibrida
 
-Todas as fontes sao arquivos versionados do repo npl-drone-tracking; nenhuma
-imagem e ilustrativa. O quadro confirmado tem figura propria
+As vistas do terreno e do drone vem do tracking. O quadro anotado tambem tem uma figura propria
 (figures/src/fig_confirmacao_c02.py).
 """
 import argparse
@@ -24,15 +23,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from PIL import Image
 
-TRACKING = Path("C:/projs/msc/npl-drone-mestrado/npl-drone-tracking")
+ARTIGO = Path(__file__).resolve().parents[2]
+TRACKING = ARTIGO.parent / "npl-drone-tracking"
 
 PAINEIS = [
     (TRACKING / "docs/img/cenario_deslizamento_vista_geral.jpg",
      "(a) terrain, 160 m $\\times$ 120 m"),
-    (TRACKING / "docs/img/cenario_deslizamento_drone_10m.jpg",
-     "(b) landslide scar, 10 m"),
-    (TRACKING / "docs/img/cenario_deslizamento_isaac_voo_6m.jpg",
-     "(c) onboard camera, 6 m"),
+    (TRACKING / "docs/img/drone_iris_d455_34.jpg",
+     "(b) Iris with RealSense D455"),
+    (ARTIGO / "figures/fig_confirmacao_c02.png",
+     "(c) confirmed frame, hybrid"),
 ]
 
 FONTE_PT = 8
@@ -57,6 +57,8 @@ def main() -> None:
         ax = fig.add_axes([x0, alt_rotulo / (alt_painel + alt_rotulo), 1 / n,
                            alt_painel / (alt_painel + alt_rotulo)])
         img = Image.open(caminho).convert("RGB")
+        if caminho.name == "fig_confirmacao_c02.png":
+            img = img.crop((0, 0, img.width, 355))
         ax.imshow(img, interpolation="lanczos")
         ax.set_xticks([])
         ax.set_yticks([])
